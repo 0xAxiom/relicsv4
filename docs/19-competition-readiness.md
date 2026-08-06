@@ -74,5 +74,17 @@ A review packet should include real outputs, not prose alone:
 - docs link check: `node scripts/check-links.mjs`
 - secret scan before any commit: `npm run secrets:scan`
 
+For a local machine-readable packet, run:
+
+```bash
+npm run hook:readiness
+```
+
+This writes `output/hook-readiness/latest/release-evidence.json` and
+`output/hook-readiness/latest/hook-readiness.md` with command stdout/stderr, exit codes, and
+`submissionStatus: not-submitted`. Add `-- --full-suite` when you want the packet command to run
+the full `forge test` suite in addition to the focused hook tests. The generated packet directory
+is intentionally gitignored; it is a local review artifact, not public proof by itself.
+
 For deployed hooks, add separate deployment evidence from receipts and live RPC reads. Never copy
 addresses, salts, tx hashes, or manifests from another project as placeholder proof.

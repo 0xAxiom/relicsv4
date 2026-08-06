@@ -13,6 +13,7 @@ apps/web/next-env.d.ts
 
 # Generated art previews (regenerate with the GenerateExamples script)
 output/examples/*.svg
+output/hook-readiness/
 
 # Playwright
 apps/web/playwright-report/
