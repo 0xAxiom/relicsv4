@@ -22,7 +22,8 @@ which reverts unless the deployed address carries exactly these bits (`0x1440`).
 plain `new ExampleV4Hook(...)` almost always reverts and you must deploy via a mined CREATE2 salt.
 The unit suite pins the explicit permission struct and verifies that the three enabled external
 observation callbacks revert with `BaseHook.NotPoolManager` when called directly instead of through
-the PoolManager.
+the PoolManager. `npm run hook:risk` also parses the source permission struct, recomputes the
+`0x1440` mask, and fails closed if any return-delta or higher-risk callback is accidentally enabled.
 
 ## One-shot binding, before initialize
 

@@ -1,0 +1,78 @@
+# 19 — Competition and hook-readiness packet
+
+This repo can be used as a local evidence bundle for a Uniswap v4 hook experiment, but a local
+bundle is not a submission, listing, audit, route approval, or proof of acceptance. Before writing
+anything public about a contest, grant, Hooklist entry, or routing review, verify the current rules
+and schema from public upstream sources at the time of submission.
+
+The safe default is: **prepare facts locally; submit nothing automatically.**
+
+## What this packet checks today
+
+`ExampleV4Hook` is intentionally observation-only:
+
+| Enabled callback | Purpose | Risk note |
+| --- | --- | --- |
+| `afterInitialize` | Reject a wrong opening price after the canonical pool initializes. | Low; one-time lifecycle guard. |
+| `afterAddLiquidity` | Observe liquidity events and update bounded art state. | Low; returns zero delta. |
+| `afterSwap` | Observe swap deltas and update bounded art state. | Medium; hot-path state update, but no returned delta. |
+
+Everything else stays off, especially:
+
+- `beforeSwap`
+- `beforeRemoveLiquidity`
+- all four return-delta flags
+- donate callbacks
+
+The required address mask is therefore still `0x1440`.
+
+## Local static gate
+
+Run:
+
+```bash
+npm run hook:risk
+```
+
+The script parses `src/ExampleV4Hook.sol`, extracts `getHookPermissions()`, and fails closed unless:
+
+1. the enabled permissions exactly match `afterInitialize + afterAddLiquidity + afterSwap`,
+2. the computed low-14-bit mask is `0x1440`,
+3. no return-delta hook is enabled, and
+4. the permission risk score remains in the low self-review band.
+
+This is a static source check. It complements, but does not replace, Foundry unit/fuzz/invariant
+tests, gas profiling, fork rehearsal, source verification, independent review, and live runtime
+checks.
+
+## Public-source intake before any external claim
+
+Before claiming eligibility for any current competition or registry process:
+
+1. read the live official competition/rules page,
+2. record the URL and access date in a local review note,
+3. verify allowed chains, deadline, judging criteria, submission form, licensing, and required
+   artifacts,
+4. check whether unaudited educational examples are eligible,
+5. remove any unsupported wording like "approved", "accepted", "safe", "audited", "endorsed",
+   or "production-ready", and
+6. keep `submissionStatus` as `not-submitted` until a human explicitly performs the external
+   action.
+
+If the rules require deployment, signing, payment, or account submission, stop: those are outside
+this repo's autonomous loop.
+
+## Evidence bundle checklist
+
+A review packet should include real outputs, not prose alone:
+
+- `npm run hook:risk`
+- `forge build`
+- focused hook tests, e.g. `forge test --match-contract ExampleV4HookTest`
+- full feasible Solidity suite, `forge test`
+- renderer size gate if renderer code changed: `forge build --sizes | grep -E "Renderer"`
+- docs link check: `node scripts/check-links.mjs`
+- secret scan before any commit: `npm run secrets:scan`
+
+For deployed hooks, add separate deployment evidence from receipts and live RPC reads. Never copy
+addresses, salts, tx hashes, or manifests from another project as placeholder proof.

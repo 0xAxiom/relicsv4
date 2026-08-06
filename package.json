@@ -17,6 +17,7 @@
     "web:typecheck": "npm run typecheck --workspace @relics-v4-starter/web",
     "web:test": "npm run test --workspace @relics-v4-starter/web",
     "web:test:unit": "npm run test:unit --workspace @relics-v4-starter/web",
+    "hook:risk": "node scripts/check-hook-risk.mjs",
     "secrets:scan": "bash scripts/secret-scan.sh"
   }
 }

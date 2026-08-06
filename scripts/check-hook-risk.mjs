@@ -1,0 +1,104 @@
+#!/usr/bin/env node
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, resolve } from 'node:path';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const repoRoot = resolve(__dirname, '..');
+const hookPath = join(repoRoot, 'src', 'ExampleV4Hook.sol');
+
+const source = readFileSync(hookPath, 'utf8');
+const match = source.match(/function\s+getHookPermissions\s*\([^)]*\)\s+public\s+pure\s+override\s+returns\s*\(Hooks\.Permissions\s+memory\)\s*{[\s\S]*?return\s+Hooks\.Permissions\s*\(\s*{([\s\S]*?)}\s*\)\s*;\s*}/m);
+
+if (!match) {
+  throw new Error('Could not locate ExampleV4Hook.getHookPermissions() return struct');
+}
+
+const permissionBlock = match[1];
+const permissions = Object.fromEntries(
+  [...permissionBlock.matchAll(/(beforeInitialize|afterInitialize|beforeAddLiquidity|afterAddLiquidity|beforeRemoveLiquidity|afterRemoveLiquidity|beforeSwap|afterSwap|beforeDonate|afterDonate|beforeSwapReturnDelta|afterSwapReturnDelta|afterAddLiquidityReturnDelta|afterRemoveLiquidityReturnDelta)\s*:\s*(true|false)/g)].map(
+    ([, name, value]) => [name, value === 'true'],
+  ),
+);
+
+const orderedFlags = [
+  ['beforeInitialize', 1 << 13, 'LOW', 1],
+  ['afterInitialize', 1 << 12, 'LOW', 1],
+  ['beforeAddLiquidity', 1 << 11, 'MEDIUM', 2],
+  ['afterAddLiquidity', 1 << 10, 'LOW', 1],
+  ['beforeRemoveLiquidity', 1 << 9, 'HIGH', 4],
+  ['afterRemoveLiquidity', 1 << 8, 'LOW', 1],
+  ['beforeSwap', 1 << 7, 'HIGH', 4],
+  ['afterSwap', 1 << 6, 'MEDIUM', 2],
+  ['beforeDonate', 1 << 5, 'LOW', 1],
+  ['afterDonate', 1 << 4, 'LOW', 1],
+  ['beforeSwapReturnDelta', 1 << 3, 'CRITICAL', 5],
+  ['afterSwapReturnDelta', 1 << 2, 'HIGH', 4],
+  ['afterAddLiquidityReturnDelta', 1 << 1, 'HIGH', 4],
+  ['afterRemoveLiquidityReturnDelta', 1 << 0, 'HIGH', 4],
+];
+
+const expected = {
+  beforeInitialize: false,
+  afterInitialize: true,
+  beforeAddLiquidity: false,
+  afterAddLiquidity: true,
+  beforeRemoveLiquidity: false,
+  afterRemoveLiquidity: false,
+  beforeSwap: false,
+  afterSwap: true,
+  beforeDonate: false,
+  afterDonate: false,
+  beforeSwapReturnDelta: false,
+  afterSwapReturnDelta: false,
+  afterAddLiquidityReturnDelta: false,
+  afterRemoveLiquidityReturnDelta: false,
+};
+
+const errors = [];
+for (const [name] of orderedFlags) {
+  if (!(name in permissions)) errors.push(`missing permission field ${name}`);
+  if (permissions[name] !== expected[name]) {
+    errors.push(`${name}=${permissions[name]} but expected ${expected[name]}`);
+  }
+}
+
+const enabled = orderedFlags.filter(([name]) => permissions[name]);
+const permissionMask = enabled.reduce((mask, [, bit]) => mask | bit, 0);
+const permissionRiskScore = enabled.reduce((score, [, , , points]) => score + points, 0);
+
+const returnDeltaFlags = orderedFlags
+  .filter(([name]) => name.includes('ReturnDelta') && permissions[name])
+  .map(([name]) => name);
+if (returnDeltaFlags.length > 0) errors.push(`return-delta flags enabled: ${returnDeltaFlags.join(', ')}`);
+if (permissionMask !== 0x1440) errors.push(`permission mask 0x${permissionMask.toString(16)} != expected 0x1440`);
+
+const checks = {
+  expectedMask: '0x1440',
+  actualMask: `0x${permissionMask.toString(16).padStart(4, '0')}`,
+  enabledPermissions: enabled.map(([name, bit, level]) => ({ name, bit: `0x${bit.toString(16)}`, risk: level })),
+  returnDeltaFlagsEnabled: returnDeltaFlags,
+  permissionRiskScore,
+  releasePacketDiscipline: {
+    submissionStatus: 'not-submitted',
+    note: 'This is a local static readiness check only. It is not an audit, deployment proof, Hooklist listing, routing approval, or competition acceptance.',
+  },
+  checklist: [
+    { item: 'Observation-only permissions match afterInitialize + afterAddLiquidity + afterSwap', pass: permissionMask === 0x1440 },
+    { item: 'No beforeSwap / remove-liquidity / return-delta hook powers enabled', pass: returnDeltaFlags.length === 0 && !permissions.beforeSwap && !permissions.beforeRemoveLiquidity },
+    { item: 'Permission score stays in low/medium self-review band before external launch claims', pass: permissionRiskScore <= 5 },
+    { item: 'External current competition rules still require separate public-source verification before any submission wording', pass: true },
+  ],
+};
+
+console.log(JSON.stringify(checks, null, 2));
+
+if (errors.length > 0) {
+  console.error(`\nHook risk check failed:\n- ${errors.join('\n- ')}`);
+  process.exit(1);
+}
+
+if (permissionRiskScore > 5) {
+  console.error(`\nHook permission risk score ${permissionRiskScore} exceeds low band; keep professional review language in public docs.`);
+  process.exit(1);
+}
