@@ -10,6 +10,10 @@ import { PoolKey } from "@uniswap/v4-core/src/types/PoolKey.sol";
 import { PoolId } from "@uniswap/v4-core/src/types/PoolId.sol";
 import { IHooks } from "@uniswap/v4-core/src/interfaces/IHooks.sol";
 import { TickMath } from "@uniswap/v4-core/src/libraries/TickMath.sol";
+import { Hooks } from "@uniswap/v4-core/src/libraries/Hooks.sol";
+import { BalanceDeltaLibrary } from "@uniswap/v4-core/src/types/BalanceDelta.sol";
+import { SwapParams, ModifyLiquidityParams } from "@uniswap/v4-core/src/types/PoolOperation.sol";
+import { BaseHook } from "@openzeppelin/uniswap-hooks/src/base/BaseHook.sol";
 
 contract ExampleV4HookTest is HookTestBase {
     MintableERC20 internal tokenA;
@@ -35,10 +39,64 @@ contract ExampleV4HookTest is HookTestBase {
         assertEq(uint160(address(hook)) & 0x3FFF, 0x1440, "low 14 bits must equal 0x1440");
     }
 
+    function test_permissionsEnableObservationOnlyAndNoReturnDeltas() public {
+        ExampleV4Hook hook = _mineAndDeployHook(address(tokenA));
+        Hooks.Permissions memory permissions = hook.getHookPermissions();
+
+        assertFalse(permissions.beforeInitialize);
+        assertTrue(permissions.afterInitialize);
+        assertFalse(permissions.beforeAddLiquidity);
+        assertTrue(permissions.afterAddLiquidity);
+        assertFalse(permissions.beforeRemoveLiquidity);
+        assertFalse(permissions.afterRemoveLiquidity);
+        assertFalse(permissions.beforeSwap);
+        assertTrue(permissions.afterSwap);
+        assertFalse(permissions.beforeDonate);
+        assertFalse(permissions.afterDonate);
+        assertFalse(permissions.beforeSwapReturnDelta, "NoOp return-delta flag must stay disabled");
+        assertFalse(permissions.afterSwapReturnDelta);
+        assertFalse(permissions.afterAddLiquidityReturnDelta);
+        assertFalse(permissions.afterRemoveLiquidityReturnDelta);
+    }
+
+    function test_directExternalObservationCallbacksRequirePoolManager() public {
+        ExampleV4Hook hook = _mineAndDeployHook(address(tokenA));
+        (Currency c0, Currency c1) = _sorted(address(tokenA), address(tokenB));
+        PoolKey memory key = _poolKey(hook, c0, c1);
+
+        vm.expectRevert(BaseHook.NotPoolManager.selector);
+        hook.afterInitialize(address(this), key, TickMath.getSqrtPriceAtTick(0), 0);
+
+        vm.expectRevert(BaseHook.NotPoolManager.selector);
+        hook.afterAddLiquidity(
+            address(this),
+            key,
+            ModifyLiquidityParams({
+                tickLower: -600, tickUpper: 600, liquidityDelta: 1e21, salt: bytes32(0)
+            }),
+            BalanceDeltaLibrary.ZERO_DELTA,
+            BalanceDeltaLibrary.ZERO_DELTA,
+            ""
+        );
+
+        vm.expectRevert(BaseHook.NotPoolManager.selector);
+        hook.afterSwap(
+            address(this),
+            key,
+            SwapParams({
+                zeroForOne: false,
+                amountSpecified: -1e15,
+                sqrtPriceLimitX96: TickMath.MAX_SQRT_PRICE - 1
+            }),
+            BalanceDeltaLibrary.ZERO_DELTA,
+            ""
+        );
+    }
+
     // ---- binding + init price ----
 
     function test_bindThenInitAtExpectedPrice() public {
-        (ExampleV4Hook hook, PoolKey memory key,) = _boundPool(address(tokenA), 0);
+        (ExampleV4Hook hook,,) = _boundPool(address(tokenA), 0);
         assertTrue(hook.isPoolBound());
         IExampleHook.MarketState memory s = hook.getMarketState();
         assertEq(s.lastTick, 0);

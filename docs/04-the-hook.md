@@ -11,7 +11,7 @@ function getHookPermissions() public pure override returns (Hooks.Permissions me
         afterInitialize: true,
         afterAddLiquidity: true,
         afterSwap: true,
-        // everything else false
+        // everything else false, including every return-delta flag
         ...
     });
 }
@@ -20,6 +20,9 @@ function getHookPermissions() public pure override returns (Hooks.Permissions me
 `BaseHook`'s constructor calls `Hooks.validateHookPermissions(this, getHookPermissions())`,
 which reverts unless the deployed address carries exactly these bits (`0x1440`). That is why a
 plain `new ExampleV4Hook(...)` almost always reverts and you must deploy via a mined CREATE2 salt.
+The unit suite pins the explicit permission struct and verifies that the three enabled external
+observation callbacks revert with `BaseHook.NotPoolManager` when called directly instead of through
+the PoolManager.
 
 ## One-shot binding, before initialize
 
