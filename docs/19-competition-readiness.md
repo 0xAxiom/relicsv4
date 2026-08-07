@@ -69,6 +69,7 @@ A review packet should include real outputs, not prose alone:
 - `npm run hook:risk`
 - `forge build`
 - focused hook tests, e.g. `forge test --match-contract ExampleV4HookTest`
+- focused hook gas profile, e.g. `forge test --match-contract ExampleV4HookTest --gas-report`
 - full feasible Solidity suite, `forge test`
 - renderer size gate if renderer code changed: `forge build --sizes | grep -E "Renderer"`
 - docs link check: `node scripts/check-links.mjs`

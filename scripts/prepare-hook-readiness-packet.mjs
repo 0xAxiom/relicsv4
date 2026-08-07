@@ -66,6 +66,12 @@ const commands = [
     args: ['test', '--match-contract', 'ExampleV4HookTest'],
     why: 'focused callback, binding, permission, and signal-classification tests',
   },
+  {
+    id: 'hook-gas-report',
+    command: 'forge',
+    args: ['test', '--match-contract', 'ExampleV4HookTest', '--gas-report'],
+    why: 'focused gas evidence for bounded v4 callbacks before any competition/readiness claim',
+  },
   ...(includeFullSuite
     ? [
         {
