@@ -81,14 +81,24 @@ For a local machine-readable packet, run:
 npm run hook:readiness
 ```
 
-This writes `output/hook-readiness/latest/release-evidence.json` and
-`output/hook-readiness/latest/hook-readiness.md` with command stdout/stderr, exit codes,
-`submissionStatus: not-submitted`, the current Git HEAD/origin/status, the changed-file list at
-packet time, a SHA-256 digest of `src/ExampleV4Hook.sol`, and the parsed `hook:risk` summary. The
-packet is written through a temporary directory and then moved into place so a failed run does not
-leave mixed old/new evidence. Add `-- --full-suite` when you want the packet command to run the
-full `forge test` suite in addition to the focused hook tests. The generated packet directory is
-intentionally gitignored; it is a local review artifact, not public proof by itself.
+This writes:
+
+- `output/hook-readiness/latest/release-evidence.json` — command stdout/stderr, exit codes,
+  `submissionStatus: not-submitted`, current Git HEAD/origin/status, changed-file list at packet
+  time, a SHA-256 digest of `src/ExampleV4Hook.sol`, and the parsed `hook:risk` summary.
+- `output/hook-readiness/latest/hook-readiness.md` — a human-readable copy of the same evidence.
+- `output/hook-readiness/latest/hooklist-local-draft.json` — a local Hooklist/competition intake
+  draft with deployment fields deliberately left null and `liveUpstreamSchemaChecked: false`.
+- `output/hook-readiness/latest/routing-local-draft.json` — a separate local routing-review draft
+  that keeps routing facts and required live quote/swap checks separate from Hooklist or contest
+  review.
+
+The draft files are scaffolding for human review, not submissions and not schema-valid proof that a
+live upstream process will accept them. The packet is written through a temporary directory and then
+moved into place so a failed run does not leave mixed old/new evidence. Add `-- --full-suite` when
+you want the packet command to run the full `forge test` suite in addition to the focused hook
+tests. The generated packet directory is intentionally gitignored; it is a local review artifact,
+not public proof by itself.
 
 For deployed hooks, add separate deployment evidence from receipts and live RPC reads. Never copy
 addresses, salts, tx hashes, or manifests from another project as placeholder proof.

@@ -159,6 +159,74 @@ const packet = {
   },
 };
 
+const enabledPermissionNames = hookRisk?.enabledPermissions?.map((permission) => permission.name) ?? [];
+const noReturnDeltaFlags = (hookRisk?.returnDeltaFlagsEnabled?.length ?? 1) === 0;
+const reviewDraftCaveat =
+  'Local draft only: this file is not a Hooklist entry, routing allowlist intake, competition submission, audit, deployment proof, or approval. Re-check live upstream schemas and rules before copying any value into an external process.';
+
+const hooklistDraft = {
+  schemaVersion: 1,
+  generatedAt: packet.generatedAt,
+  submissionStatus: 'not-submitted',
+  destination: 'human-reviewed-hooklist-or-competition-intake-only',
+  caveat: reviewDraftCaveat,
+  liveUpstreamSchemaChecked: false,
+  repository: packet.repository,
+  sourcePath: packet.hook,
+  hookSourceSha256: packet.hookSourceSha256,
+  deploymentStatus: 'not-deployed-by-this-packet',
+  hookAddress: null,
+  chainId: null,
+  permissions: {
+    expectedMask: hookRisk?.expectedMask ?? null,
+    actualMask: hookRisk?.actualMask ?? null,
+    enabled: enabledPermissionNames,
+    noReturnDeltaFlags,
+    permissionRiskScore: hookRisk?.permissionRiskScore ?? null,
+  },
+  propertiesForHumanReview: {
+    dynamicFee: false,
+    requiresCustomSwapData: false,
+    returnsDelta: false,
+    swapAccess: 'none-in-hook-source; routers still need route testing before public claims',
+    upgradeable: 'not-assessed-from-runtime; requires deployed-bytecode/proxy-slot checks',
+  },
+  requiredBeforeExternalUse: [
+    'Verify the current public Hooklist/competition schema and issue template.',
+    'Populate real deployed hook address, chain id, source verification, and runtime code evidence from receipts/RPC reads.',
+    'Run exact-input and exact-output quote checks through the intended router path.',
+    'Remove or qualify any field unsupported by live source, tests, or runtime evidence.',
+    'Get explicit human authorization before submitting anything externally.',
+  ],
+};
+
+const routingDraft = {
+  schemaVersion: 1,
+  generatedAt: packet.generatedAt,
+  submissionStatus: 'not-submitted',
+  destination: 'human-reviewed-routing-intake-only',
+  caveat: reviewDraftCaveat,
+  repository: packet.repository,
+  sourcePath: packet.hook,
+  deploymentStatus: 'not-deployed-by-this-packet',
+  routingFactsFromLocalSource: {
+    customSwapDataRequired: false,
+    returnDeltaHook: !noReturnDeltaFlags,
+    beforeSwapEnabled: hookRisk ? enabledPermissionNames.includes('beforeSwap') : null,
+    afterSwapEnabled: hookRisk ? enabledPermissionNames.includes('afterSwap') : null,
+    expectedMask: hookRisk?.expectedMask ?? null,
+    actualMask: hookRisk?.actualMask ?? null,
+  },
+  localEvidenceFiles: ['release-evidence.json', 'hook-readiness.md', 'hooklist-local-draft.json'],
+  requiredBeforeExternalUse: [
+    'Re-check the current routing intake destination and questions from public sources.',
+    'Attach deployment manifest, source verification, runtime code hash, and proxy/upgrade checks for the actual hook.',
+    'Run live quote and swap-path tests for buy and sell routes on the intended chain.',
+    'Document hookData behavior, access restrictions, partial-fill behavior, and fee bounds from live tests.',
+    'Keep routing review separate from Hooklist/competition review; neither implies the other.',
+  ],
+};
+
 function fence(text) {
   const trimmed = text.trim();
   return trimmed.length > 0 ? `\n\`\`\`text\n${trimmed}\n\`\`\`\n` : '\n_(no output)_\n';
@@ -185,6 +253,8 @@ const markdown = `# Hook readiness packet\n\nGenerated: ${packet.generatedAt}\n\
 rmSync(tmpOutputDir, { recursive: true, force: true });
 mkdirSync(tmpOutputDir, { recursive: true });
 writeFileSync(resolve(tmpOutputDir, 'release-evidence.json'), `${JSON.stringify(packet, null, 2)}\n`);
+writeFileSync(resolve(tmpOutputDir, 'hooklist-local-draft.json'), `${JSON.stringify(hooklistDraft, null, 2)}\n`);
+writeFileSync(resolve(tmpOutputDir, 'routing-local-draft.json'), `${JSON.stringify(routingDraft, null, 2)}\n`);
 writeFileSync(resolve(tmpOutputDir, 'hook-readiness.md'), markdown);
 rmSync(outputDir, { recursive: true, force: true });
 mkdirSync(dirname(outputDir), { recursive: true });
