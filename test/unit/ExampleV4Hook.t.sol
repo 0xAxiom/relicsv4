@@ -11,11 +11,14 @@ import { PoolId } from "@uniswap/v4-core/src/types/PoolId.sol";
 import { IHooks } from "@uniswap/v4-core/src/interfaces/IHooks.sol";
 import { TickMath } from "@uniswap/v4-core/src/libraries/TickMath.sol";
 import { Hooks } from "@uniswap/v4-core/src/libraries/Hooks.sol";
-import { BalanceDeltaLibrary } from "@uniswap/v4-core/src/types/BalanceDelta.sol";
+import { BalanceDeltaLibrary, toBalanceDelta } from "@uniswap/v4-core/src/types/BalanceDelta.sol";
 import { SwapParams, ModifyLiquidityParams } from "@uniswap/v4-core/src/types/PoolOperation.sol";
 import { BaseHook } from "@openzeppelin/uniswap-hooks/src/base/BaseHook.sol";
 
 contract ExampleV4HookTest is HookTestBase {
+    uint256 internal constant AFTER_SWAP_CALLBACK_GAS_CEILING = 100_000;
+    uint256 internal constant AFTER_ADD_LIQUIDITY_CALLBACK_GAS_CEILING = 100_000;
+
     MintableERC20 internal tokenA;
     MintableERC20 internal tokenB;
 
@@ -201,6 +204,54 @@ contract ExampleV4HookTest is HookTestBase {
         _swap(key, false, -1e15);
         bytes32 e2 = hook.getMarketState().entropy;
         assertTrue(e0 != e1 && e1 != e2, "entropy must advance");
+    }
+
+    // ---- focused callback gas ceilings ----
+
+    function test_afterSwapDirectCallbackStaysBelowHardGasCeiling() public {
+        (ExampleV4Hook hook, PoolKey memory key,) = _boundPool(address(tokenA), 0);
+        _addLiquidity(key, -600, 600, 1e21);
+
+        uint256 beforeGas = gasleft();
+        vm.prank(address(manager));
+        hook.afterSwap(
+            address(swapRouter),
+            key,
+            SwapParams({
+                zeroForOne: false,
+                amountSpecified: -1e15,
+                sqrtPriceLimitX96: TickMath.MAX_SQRT_PRICE - 1
+            }),
+            toBalanceDelta(1e15, -1e15),
+            ""
+        );
+        uint256 gasUsed = beforeGas - gasleft();
+
+        assertLt(gasUsed, AFTER_SWAP_CALLBACK_GAS_CEILING, "afterSwap callback over gas ceiling");
+    }
+
+    function test_afterAddLiquidityDirectCallbackStaysBelowHardGasCeiling() public {
+        (ExampleV4Hook hook, PoolKey memory key,) = _boundPool(address(tokenA), 0);
+
+        uint256 beforeGas = gasleft();
+        vm.prank(address(manager));
+        hook.afterAddLiquidity(
+            address(modifyRouter),
+            key,
+            ModifyLiquidityParams({
+                tickLower: -600, tickUpper: 600, liquidityDelta: 1e21, salt: bytes32(0)
+            }),
+            BalanceDeltaLibrary.ZERO_DELTA,
+            BalanceDeltaLibrary.ZERO_DELTA,
+            ""
+        );
+        uint256 gasUsed = beforeGas - gasleft();
+
+        assertLt(
+            gasUsed,
+            AFTER_ADD_LIQUIDITY_CALLBACK_GAS_CEILING,
+            "afterAddLiquidity callback over gas ceiling"
+        );
     }
 
     // ---- helper ----

@@ -88,7 +88,9 @@ it — you never touch the PoolKey validation or the callback wiring. See
 drawdown band, a recovery band, an EMA volatility, and a rolling entropy hash) and reads block
 data. There are **no arrays**, **no loops over user input**, **no external calls into untrusted
 code**, **no NFT reads/writes**, and **no renderer calls**. Every swap's hook cost stays O(1) and
-predictable — see lessons in [10](10-twenty-lessons.md).
+predictable — see lessons in [10](10-twenty-lessons.md). The unit suite includes direct
+PoolManager-pranked callback gas ceiling tests for `_afterSwap` and `_afterAddLiquidity`, each
+pinned below the 100,000 gas hard ceiling used by the readiness checklist.
 
 The holder-growth signal is NOT computed here: it is a token fact, so `ExampleArtNFT` reads
 `token.activeHolderCount()` and injects it into `MarketState.holderCount` at render time.
