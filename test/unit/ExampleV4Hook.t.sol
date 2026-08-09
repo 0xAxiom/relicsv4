@@ -154,6 +154,31 @@ contract ExampleV4HookTest is HookTestBase {
         manager.initialize(spoof, TickMath.getSqrtPriceAtTick(0));
     }
 
+    function test_callbackRejectsPoolKeyThatDoesNotNameThisHook() public {
+        (ExampleV4Hook hook, PoolKey memory key,) = _boundPool(address(tokenA), 0);
+        PoolKey memory wrongHookKey = PoolKey({
+            currency0: key.currency0,
+            currency1: key.currency1,
+            fee: key.fee,
+            tickSpacing: key.tickSpacing,
+            hooks: IHooks(address(0))
+        });
+
+        vm.prank(address(manager));
+        vm.expectRevert(ExampleV4Hook.HookAddressMismatch.selector);
+        hook.afterSwap(
+            address(swapRouter),
+            wrongHookKey,
+            SwapParams({
+                zeroForOne: false,
+                amountSpecified: -1e15,
+                sqrtPriceLimitX96: TickMath.MAX_SQRT_PRICE - 1
+            }),
+            BalanceDeltaLibrary.ZERO_DELTA,
+            ""
+        );
+    }
+
     // ---- observation, both orderings ----
 
     function test_buyClassification_artIsCurrency0() public {
