@@ -73,12 +73,49 @@ const returnDeltaFlags = orderedFlags
 if (returnDeltaFlags.length > 0) errors.push(`return-delta flags enabled: ${returnDeltaFlags.join(', ')}`);
 if (permissionMask !== 0x1440) errors.push(`permission mask 0x${permissionMask.toString(16)} != expected 0x1440`);
 
+const callbackSource = [
+  source.match(/function\s+_afterInitialize[\s\S]*?\n    }\n\n    function\s+_afterSwap/)?.[0] ?? '',
+  source.match(/function\s+_afterSwap[\s\S]*?\n    }\n\n    function\s+_afterAddLiquidity/)?.[0] ?? '',
+  source.match(/function\s+_afterAddLiquidity[\s\S]*?\n    }\n\n    \/\/ =+/)?.[0] ?? '',
+].join('\n');
+const externalCallSignals = [...callbackSource.matchAll(/\b([A-Za-z_][A-Za-z0-9_]*)\s*\.\s*([A-Za-z_][A-Za-z0-9_]*)\s*\(/g)]
+  .map(([, object, method]) => `${object}.${method}`)
+  .filter((call) => !call.startsWith('BaseHook.'));
+const trustedPoolManagerReads = externalCallSignals.filter((call) => call === 'poolManager.getSlot0').length;
+const knownInternalOrLibraryCalls = new Set(['abi.encode', 'key.toId', 'delta.amount0', 'delta.amount1']);
+const untrustedExternalCallSignals = externalCallSignals.filter(
+  (call) => call !== 'poolManager.getSlot0' && !knownInternalOrLibraryCalls.has(call),
+);
+const stateWrites = [...source.matchAll(/\b(canonicalPoolId|currency0|currency1|poolFee|poolTickSpacing|expectedSqrtPriceX96|expectedInitialTick|artTokenIsCurrency0|isPoolBound|_state)\s*=/g)].map(
+  ([, name]) => name,
+);
+const sourceRiskScore = {
+  permissions: permissionRiskScore,
+  externalCalls: untrustedExternalCallSignals.length > 0 ? 3 : trustedPoolManagerReads > 0 ? 1 : 0,
+  stateComplexity: new Set(stateWrites).size >= 6 ? 2 : 1,
+  upgradeMechanism: /delegatecall|upgradeTo|implementation\(|EIP1967|UUPS|TransparentUpgradeableProxy/i.test(source) ? 5 : 0,
+  tokenHandling: /\.transfer\(|\.transferFrom\(|\.safeTransfer\(|\.safeTransferFrom\(|settle\(|take\(/.test(callbackSource) ? 3 : 0,
+};
+sourceRiskScore.total = Object.values(sourceRiskScore).reduce((sum, value) => sum + value, 0);
+const sourceRiskBand = sourceRiskScore.total <= 5 ? 'low' : sourceRiskScore.total <= 12 ? 'medium' : sourceRiskScore.total <= 20 ? 'high' : 'critical';
+
 const checks = {
   expectedMask: '0x1440',
   actualMask: `0x${permissionMask.toString(16).padStart(4, '0')}`,
   enabledPermissions: enabled.map(([name, bit, level]) => ({ name, bit: `0x${bit.toString(16)}`, risk: level })),
   returnDeltaFlagsEnabled: returnDeltaFlags,
   permissionRiskScore,
+  sourceRiskScore,
+  sourceRiskBand,
+  sourceRiskNotes: [
+    trustedPoolManagerReads > 0
+      ? `${trustedPoolManagerReads} trusted PoolManager.getSlot0 read(s) inside observation callbacks`
+      : 'no PoolManager reads detected inside observation callbacks',
+    untrustedExternalCallSignals.length > 0
+      ? `untrusted/external-looking callback call signals: ${untrustedExternalCallSignals.join(', ')}`
+      : 'no untrusted external-call signal detected inside observation callbacks',
+    'composite source risk is an automated heuristic for review triage, not an audit verdict',
+  ],
   releasePacketDiscipline: {
     submissionStatus: 'not-submitted',
     note: 'This is a local static readiness check only. It is not an audit, deployment proof, Hooklist listing, routing approval, or competition acceptance.',
@@ -87,6 +124,8 @@ const checks = {
     { item: 'Observation-only permissions match afterInitialize + afterAddLiquidity + afterSwap', pass: permissionMask === 0x1440 },
     { item: 'No beforeSwap / remove-liquidity / return-delta hook powers enabled', pass: returnDeltaFlags.length === 0 && !permissions.beforeSwap && !permissions.beforeRemoveLiquidity },
     { item: 'Permission score stays in low/medium self-review band before external launch claims', pass: permissionRiskScore <= 5 },
+    { item: 'Composite source risk score remains below high-risk band for local experiment packaging', pass: sourceRiskScore.total <= 12 },
+    { item: 'No untrusted external-call signal detected in observation callbacks', pass: untrustedExternalCallSignals.length === 0 },
     { item: 'External current competition rules still require separate public-source verification before any submission wording', pass: true },
   ],
 };
@@ -100,5 +139,10 @@ if (errors.length > 0) {
 
 if (permissionRiskScore > 5) {
   console.error(`\nHook permission risk score ${permissionRiskScore} exceeds low band; keep professional review language in public docs.`);
+  process.exit(1);
+}
+
+if (sourceRiskScore.total > 12) {
+  console.error(`\nComposite source risk score ${sourceRiskScore.total} is ${sourceRiskBand}; local readiness packet should not pass without deeper review.`);
   process.exit(1);
 }

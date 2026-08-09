@@ -184,6 +184,11 @@ const hooklistDraft = {
     noReturnDeltaFlags,
     permissionRiskScore: hookRisk?.permissionRiskScore ?? null,
   },
+  sourceRisk: {
+    score: hookRisk?.sourceRiskScore ?? null,
+    band: hookRisk?.sourceRiskBand ?? null,
+    notes: hookRisk?.sourceRiskNotes ?? [],
+  },
   propertiesForHumanReview: {
     dynamicFee: false,
     requiresCustomSwapData: false,
@@ -238,6 +243,7 @@ const hookRiskLines = hookRisk
       `- Expected mask: ${hookRisk.expectedMask}`,
       `- Actual mask: ${hookRisk.actualMask}`,
       `- Permission risk score: ${hookRisk.permissionRiskScore}`,
+      `- Composite source risk score: ${hookRisk.sourceRiskScore?.total ?? 'n/a'} (${hookRisk.sourceRiskBand ?? 'n/a'})`,
       `- Return-delta flags enabled: ${hookRisk.returnDeltaFlagsEnabled.length > 0 ? hookRisk.returnDeltaFlagsEnabled.join(', ') : 'none'}`,
       `- Enabled permissions: ${hookRisk.enabledPermissions.map((permission) => permission.name).join(', ')}`,
     ].join('\n')

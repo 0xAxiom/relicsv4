@@ -41,6 +41,13 @@ The script parses `src/ExampleV4Hook.sol`, extracts `getHookPermissions()`, and 
 3. no return-delta hook is enabled, and
 4. the permission risk score remains in the low self-review band.
 
+It also emits a composite source-risk score using the v4 security-foundations categories:
+permissions, callback external-call surface, mutable-state complexity, upgradeability signals, and
+token-handling signals. For the starter hook this is still an automated triage heuristic, not an
+audit verdict. A medium composite score means exactly what it says: local experiment packaging can
+continue, but any real deployment or competition wording still needs independent review and live
+source/rules verification.
+
 This is a static source check. It complements, but does not replace, Foundry unit/fuzz/invariant
 tests, gas profiling, fork rehearsal, source verification, independent review, and live runtime
 checks.
@@ -85,7 +92,8 @@ This writes:
 
 - `output/hook-readiness/latest/release-evidence.json` — command stdout/stderr, exit codes,
   `submissionStatus: not-submitted`, current Git HEAD/origin/status, changed-file list at packet
-  time, a SHA-256 digest of `src/ExampleV4Hook.sol`, and the parsed `hook:risk` summary.
+  time, a SHA-256 digest of `src/ExampleV4Hook.sol`, and the parsed `hook:risk` summary including
+  permission and composite source-risk scores.
 - `output/hook-readiness/latest/hook-readiness.md` — a human-readable copy of the same evidence.
 - `output/hook-readiness/latest/hooklist-local-draft.json` — a local Hooklist/competition intake
   draft with deployment fields deliberately left null and `liveUpstreamSchemaChecked: false`.
