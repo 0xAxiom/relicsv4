@@ -2,10 +2,21 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
+import process from 'node:process';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(__dirname, '..');
-const hookPath = join(repoRoot, 'src', 'ExampleV4Hook.sol');
+const args = process.argv.slice(2);
+
+function readArg(name, fallback) {
+  const exact = args.indexOf(name);
+  if (exact !== -1) return args[exact + 1];
+  const prefixed = args.find((arg) => arg.startsWith(`${name}=`));
+  if (prefixed) return prefixed.slice(name.length + 1);
+  return fallback;
+}
+
+const hookPath = resolve(repoRoot, readArg('--hook-source', join(repoRoot, 'src', 'ExampleV4Hook.sol')));
 
 const source = readFileSync(hookPath, 'utf8');
 const match = source.match(/function\s+getHookPermissions\s*\([^)]*\)\s+public\s+pure\s+override\s+returns\s*\(Hooks\.Permissions\s+memory\)\s*{[\s\S]*?return\s+Hooks\.Permissions\s*\(\s*{([\s\S]*?)}\s*\)\s*;\s*}/m);

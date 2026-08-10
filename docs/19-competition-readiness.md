@@ -32,6 +32,7 @@ Run:
 
 ```bash
 npm run hook:risk
+npm run hook:risk:fixtures
 ```
 
 The script parses `src/ExampleV4Hook.sol`, extracts `getHookPermissions()`, and fails closed unless:
@@ -51,6 +52,13 @@ source/rules verification.
 This is a static source check. It complements, but does not replace, Foundry unit/fuzz/invariant
 tests, gas profiling, fork rehearsal, source verification, independent review, and live runtime
 checks.
+
+`npm run hook:risk:fixtures` exercises the static gate against temporary mutated copies of the
+hook source. The current source must pass, while a synthetic `beforeSwap` enablement, a synthetic
+`beforeSwapReturnDelta` enablement, and a synthetic `afterSwap` removal must all fail with the
+expected reason. This keeps the local competition/readiness gate honest: it is not enough for the
+happy-path source to pass; the guard itself has to prove it catches the high-risk permission drift
+called out by the v4 security checklist.
 
 ## Public-source intake before any external claim
 
@@ -74,6 +82,7 @@ this repo's autonomous loop.
 A review packet should include real outputs, not prose alone:
 
 - `npm run hook:risk`
+- `npm run hook:risk:fixtures`
 - `forge build`
 - focused hook tests, e.g. `forge test --match-contract ExampleV4HookTest`
 - focused hook gas profile, e.g. `forge test --match-contract ExampleV4HookTest --gas-report`

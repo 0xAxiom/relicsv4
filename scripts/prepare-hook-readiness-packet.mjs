@@ -55,6 +55,12 @@ const commands = [
     why: 'static permission/risk gate for the observation-only hook',
   },
   {
+    id: 'hook-risk-fixtures',
+    command: 'npm',
+    args: ['run', 'hook:risk:fixtures'],
+    why: 'fixture-backed proof that high-risk permission drift is rejected by the static gate',
+  },
+  {
     id: 'forge-build',
     command: 'forge',
     args: ['build'],
