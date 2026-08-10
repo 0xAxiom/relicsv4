@@ -1,0 +1,91 @@
+#!/usr/bin/env node
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
+
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const args = process.argv.slice(2);
+
+function readArg(name, fallback) {
+  const exact = args.indexOf(name);
+  if (exact !== -1) return args[exact + 1];
+  const prefixed = args.find((arg) => arg.startsWith(`${name}=`));
+  if (prefixed) return prefixed.slice(name.length + 1);
+  return fallback;
+}
+
+const packetDir = resolve(repoRoot, readArg('--packet-dir', 'output/hook-readiness/latest'));
+const requiredFiles = [
+  'release-evidence.json',
+  'hook-readiness.md',
+  'hooklist-local-draft.json',
+  'routing-local-draft.json',
+];
+
+function fail(message) {
+  console.error(`Hook readiness packet check failed: ${message}`);
+  process.exit(1);
+}
+
+function readJson(file) {
+  const path = resolve(packetDir, file);
+  if (!existsSync(path)) fail(`missing ${file} in ${packetDir}`);
+  try {
+    return JSON.parse(readFileSync(path, 'utf8'));
+  } catch (error) {
+    fail(`${file} is not valid JSON: ${error.message}`);
+  }
+}
+
+for (const file of requiredFiles) {
+  if (!existsSync(resolve(packetDir, file))) fail(`missing ${file} in ${packetDir}`);
+}
+
+const evidence = readJson('release-evidence.json');
+const hooklistDraft = readJson('hooklist-local-draft.json');
+const routingDraft = readJson('routing-local-draft.json');
+const markdown = readFileSync(resolve(packetDir, 'hook-readiness.md'), 'utf8');
+
+const errors = [];
+function expect(condition, message) {
+  if (!condition) errors.push(message);
+}
+
+expect(evidence.submissionStatus === 'not-submitted', 'release evidence must remain not-submitted');
+expect(evidence.scope === 'local-readiness-evidence-only', 'release evidence scope must stay local-only');
+expect(evidence.summary?.pass === true, 'release evidence summary must pass before packet is reusable');
+expect(Array.isArray(evidence.commands) && evidence.commands.length >= 5, 'release evidence must include command evidence');
+expect(evidence.commands.every((command) => typeof command.command === 'string' && typeof command.status === 'number'), 'every command must record command text and exit status');
+expect(evidence.commands.every((command) => command.pass === (command.status === 0)), 'command pass flags must match zero exit status');
+expect(evidence.hookRisk?.actualMask === '0x1440', 'hook risk actual mask must be 0x1440');
+expect(evidence.hookRisk?.expectedMask === '0x1440', 'hook risk expected mask must be 0x1440');
+expect((evidence.hookRisk?.returnDeltaFlagsEnabled ?? []).length === 0, 'return-delta flags must be empty');
+expect(evidence.hookRisk?.permissionRiskScore <= 5, 'permission risk score must remain in low band');
+expect(evidence.hookRisk?.sourceRiskScore?.total <= 12, 'composite source risk must remain below high band');
+expect(evidence.caveat?.includes('not an audit'), 'release caveat must explicitly say not an audit');
+expect(evidence.caveat?.includes('competition acceptance'), 'release caveat must explicitly avoid competition-acceptance claims');
+
+expect(hooklistDraft.submissionStatus === 'not-submitted', 'hooklist draft must remain not-submitted');
+expect(hooklistDraft.liveUpstreamSchemaChecked === false, 'hooklist draft must require live upstream schema re-check');
+expect(hooklistDraft.deploymentStatus === 'not-deployed-by-this-packet', 'hooklist draft must not imply deployment');
+expect(hooklistDraft.hookAddress === null && hooklistDraft.chainId === null, 'hooklist draft must leave deployment identifiers null');
+expect(hooklistDraft.permissions?.actualMask === evidence.hookRisk?.actualMask, 'hooklist draft mask must match hook risk output');
+expect(hooklistDraft.propertiesForHumanReview?.returnsDelta === false, 'hooklist draft must mark returnsDelta false for the starter hook');
+expect(hooklistDraft.propertiesForHumanReview?.upgradeable !== false, 'hooklist draft must not assert non-upgradeability without deployed runtime checks');
+
+expect(routingDraft.submissionStatus === 'not-submitted', 'routing draft must remain not-submitted');
+expect(routingDraft.destination === 'human-reviewed-routing-intake-only', 'routing draft must stay separate from Hooklist/competition intake');
+expect(routingDraft.deploymentStatus === 'not-deployed-by-this-packet', 'routing draft must not imply deployment');
+expect(routingDraft.routingFactsFromLocalSource?.returnDeltaHook === false, 'routing draft must record no return-delta hook from local source');
+expect(routingDraft.routingFactsFromLocalSource?.beforeSwapEnabled === false, 'routing draft must record beforeSwap disabled');
+expect(routingDraft.routingFactsFromLocalSource?.afterSwapEnabled === true, 'routing draft must record afterSwap enabled');
+
+expect(markdown.includes('Status: **not-submitted**'), 'markdown must show not-submitted status');
+expect(markdown.includes('This packet is not an audit'), 'markdown must include caveat');
+expect(markdown.includes('## Command evidence'), 'markdown must include command evidence section');
+
+if (errors.length > 0) fail(`\n- ${errors.join('\n- ')}`);
+
+console.log(`Hook readiness packet check passed for ${packetDir}`);
+console.log(`Validated files: ${requiredFiles.join(', ')}`);
+console.log(`Commands recorded: ${evidence.commands.length}; hook mask: ${evidence.hookRisk.actualMask}; source risk: ${evidence.hookRisk.sourceRiskScore.total} (${evidence.hookRisk.sourceRiskBand})`);

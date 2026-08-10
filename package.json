@@ -19,6 +19,7 @@
     "web:test:unit": "npm run test:unit --workspace @relics-v4-starter/web",
     "hook:risk": "node scripts/check-hook-risk.mjs",
     "hook:readiness": "node scripts/prepare-hook-readiness-packet.mjs",
+    "hook:readiness:check": "node scripts/check-hook-readiness-packet.mjs",
     "secrets:scan": "bash scripts/secret-scan.sh"
   }
 }

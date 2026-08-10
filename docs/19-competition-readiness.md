@@ -86,6 +86,7 @@ For a local machine-readable packet, run:
 
 ```bash
 npm run hook:readiness
+npm run hook:readiness:check
 ```
 
 This writes:
@@ -100,6 +101,12 @@ This writes:
 - `output/hook-readiness/latest/routing-local-draft.json` — a separate local routing-review draft
   that keeps routing facts and required live quote/swap checks separate from Hooklist or contest
   review.
+
+`npm run hook:readiness:check` is a fixture-backed guard for the generated packet. It validates
+that the packet still says `submissionStatus: not-submitted`, keeps deployment identifiers null,
+preserves the Hooklist/routing separation, carries command evidence, pins the local hook mask to
+`0x1440`, and refuses any packet that implies audit, deployment, routing approval, or competition
+acceptance from local-only evidence.
 
 The draft files are scaffolding for human review, not submissions and not schema-valid proof that a
 live upstream process will accept them. The packet is written through a temporary directory and then
