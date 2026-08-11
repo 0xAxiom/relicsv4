@@ -114,8 +114,10 @@ This writes:
 `npm run hook:readiness:check` is a fixture-backed guard for the generated packet. It validates
 that the packet still says `submissionStatus: not-submitted`, keeps deployment identifiers null,
 preserves the Hooklist/routing separation, carries command evidence, pins the local hook mask to
-`0x1440`, and refuses any packet that implies audit, deployment, routing approval, or competition
-acceptance from local-only evidence.
+`0x1440`, matches the current checkout's Git HEAD and `src/ExampleV4Hook.sol` SHA-256, and refuses
+any packet that implies audit, deployment, routing approval, or competition acceptance from
+local-only evidence. If the hook source or commit moves, regenerate the packet instead of reusing
+stale command output.
 
 The draft files are scaffolding for human review, not submissions and not schema-valid proof that a
 live upstream process will accept them. The packet is written through a temporary directory and then

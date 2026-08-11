@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { createHash } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
@@ -15,6 +17,7 @@ function readArg(name, fallback) {
 }
 
 const packetDir = resolve(repoRoot, readArg('--packet-dir', 'output/hook-readiness/latest'));
+const hookSourcePath = resolve(repoRoot, 'src/ExampleV4Hook.sol');
 const requiredFiles = [
   'release-evidence.json',
   'hook-readiness.md',
@@ -45,6 +48,11 @@ const evidence = readJson('release-evidence.json');
 const hooklistDraft = readJson('hooklist-local-draft.json');
 const routingDraft = readJson('routing-local-draft.json');
 const markdown = readFileSync(resolve(packetDir, 'hook-readiness.md'), 'utf8');
+const currentHookSourceSha256 = createHash('sha256').update(readFileSync(hookSourcePath, 'utf8')).digest('hex');
+const currentGitHead = spawnSync('git', ['rev-parse', 'HEAD'], {
+  cwd: repoRoot,
+  encoding: 'utf8',
+}).stdout?.trim();
 
 const errors = [];
 function expect(condition, message) {
@@ -54,6 +62,11 @@ function expect(condition, message) {
 expect(evidence.submissionStatus === 'not-submitted', 'release evidence must remain not-submitted');
 expect(evidence.scope === 'local-readiness-evidence-only', 'release evidence scope must stay local-only');
 expect(evidence.summary?.pass === true, 'release evidence summary must pass before packet is reusable');
+expect(evidence.git?.head === currentGitHead, 'release evidence Git HEAD must match the current checkout; regenerate the packet');
+expect(
+  evidence.hookSourceSha256 === currentHookSourceSha256,
+  'release evidence hook source hash must match the current ExampleV4Hook.sol; regenerate the packet',
+);
 expect(Array.isArray(evidence.commands) && evidence.commands.length >= 5, 'release evidence must include command evidence');
 expect(evidence.commands.every((command) => typeof command.command === 'string' && typeof command.status === 'number'), 'every command must record command text and exit status');
 expect(evidence.commands.every((command) => command.pass === (command.status === 0)), 'command pass flags must match zero exit status');
@@ -68,6 +81,7 @@ expect(evidence.caveat?.includes('competition acceptance'), 'release caveat must
 expect(hooklistDraft.submissionStatus === 'not-submitted', 'hooklist draft must remain not-submitted');
 expect(hooklistDraft.liveUpstreamSchemaChecked === false, 'hooklist draft must require live upstream schema re-check');
 expect(hooklistDraft.deploymentStatus === 'not-deployed-by-this-packet', 'hooklist draft must not imply deployment');
+expect(hooklistDraft.hookSourceSha256 === evidence.hookSourceSha256, 'hooklist draft hook source hash must match release evidence');
 expect(hooklistDraft.hookAddress === null && hooklistDraft.chainId === null, 'hooklist draft must leave deployment identifiers null');
 expect(hooklistDraft.permissions?.actualMask === evidence.hookRisk?.actualMask, 'hooklist draft mask must match hook risk output');
 expect(hooklistDraft.propertiesForHumanReview?.returnsDelta === false, 'hooklist draft must mark returnsDelta false for the starter hook');
@@ -76,6 +90,7 @@ expect(hooklistDraft.propertiesForHumanReview?.upgradeable !== false, 'hooklist 
 expect(routingDraft.submissionStatus === 'not-submitted', 'routing draft must remain not-submitted');
 expect(routingDraft.destination === 'human-reviewed-routing-intake-only', 'routing draft must stay separate from Hooklist/competition intake');
 expect(routingDraft.deploymentStatus === 'not-deployed-by-this-packet', 'routing draft must not imply deployment');
+expect(routingDraft.sourcePath === evidence.hook, 'routing draft source path must match release evidence');
 expect(routingDraft.routingFactsFromLocalSource?.returnDeltaHook === false, 'routing draft must record no return-delta hook from local source');
 expect(routingDraft.routingFactsFromLocalSource?.beforeSwapEnabled === false, 'routing draft must record beforeSwap disabled');
 expect(routingDraft.routingFactsFromLocalSource?.afterSwapEnabled === true, 'routing draft must record afterSwap enabled');
@@ -89,3 +104,4 @@ if (errors.length > 0) fail(`\n- ${errors.join('\n- ')}`);
 console.log(`Hook readiness packet check passed for ${packetDir}`);
 console.log(`Validated files: ${requiredFiles.join(', ')}`);
 console.log(`Commands recorded: ${evidence.commands.length}; hook mask: ${evidence.hookRisk.actualMask}; source risk: ${evidence.hookRisk.sourceRiskScore.total} (${evidence.hookRisk.sourceRiskBand})`);
+console.log(`Current hook source SHA-256: ${currentHookSourceSha256}`);
