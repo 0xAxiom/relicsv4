@@ -3,7 +3,7 @@
   "description": "Clean-room educational starter for fully on-chain generative art powered by Uniswap v4 hooks. Not audited; not affiliated with any production project.",
   "generatedBy": "scripts/gen-manifest.mjs",
   "policy": "Built from an explicit allowlist (PUBLIC_EXPORT_ALLOWLIST.md). Contains no production addresses, keys, proofs, or private material. Third-party source is referenced via submodules, not vendored.",
-  "fileCount": 119,
+  "fileCount": 120,
   "files": [
     {
       "path": ".env.example",
@@ -469,7 +469,7 @@
     },
     {
       "path": "docs/19-competition-readiness.md",
-      "sha256": "be4cff83b82deecd051e5a7d2d50e236922428deaa7db6317a9ee10b7e939b5d",
+      "sha256": "c9302cd6218a044c4b4920876f44744c2834fc14b05997cd1aaf7a6ac3d430ed",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
@@ -602,7 +602,14 @@
     },
     {
       "path": "scripts/check-hook-readiness-packet.mjs",
-      "sha256": "cdd3f3e8525aa830de97bfac3c564dd6fa493c3b9391aef6a201123d80b62973",
+      "sha256": "65c4a2d4899b3a182856182a1a526e82bc36c202893a5060a97451557f7cecb8",
+      "provenance": "original-clean-room",
+      "license": "MIT",
+      "publicSafe": true
+    },
+    {
+      "path": "scripts/check-hook-risk-fixtures.mjs",
+      "sha256": "56df4c39a17a0558b67d5395883fcee0eaeb54cfb3de66dd1dfc14c28a7c8d1d",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true

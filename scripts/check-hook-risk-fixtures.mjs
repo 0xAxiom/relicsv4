@@ -55,9 +55,18 @@ const fixtures = [
     mustInclude: 'beforeSwap=true but expected false',
   },
   {
-    name: 'return-delta-rejected',
+    name: 'before-remove-liquidity-rejected',
     path: writeFixture(
-      'return-delta-rejected',
+      'before-remove-liquidity-rejected',
+      mutateOnce('beforeRemoveLiquidity', 'beforeRemoveLiquidity: false,', 'beforeRemoveLiquidity: true,'),
+    ),
+    shouldPass: false,
+    mustInclude: 'beforeRemoveLiquidity=true but expected false',
+  },
+  {
+    name: 'before-swap-return-delta-rejected',
+    path: writeFixture(
+      'before-swap-return-delta-rejected',
       mutateOnce(
         'beforeSwapReturnDelta',
         'beforeSwapReturnDelta: false,',
@@ -66,6 +75,41 @@ const fixtures = [
     ),
     shouldPass: false,
     mustInclude: 'return-delta flags enabled: beforeSwapReturnDelta',
+  },
+  {
+    name: 'after-swap-return-delta-rejected',
+    path: writeFixture(
+      'after-swap-return-delta-rejected',
+      mutateOnce('afterSwapReturnDelta', 'afterSwapReturnDelta: false,', 'afterSwapReturnDelta: true,'),
+    ),
+    shouldPass: false,
+    mustInclude: 'return-delta flags enabled: afterSwapReturnDelta',
+  },
+  {
+    name: 'after-add-liquidity-return-delta-rejected',
+    path: writeFixture(
+      'after-add-liquidity-return-delta-rejected',
+      mutateOnce(
+        'afterAddLiquidityReturnDelta',
+        'afterAddLiquidityReturnDelta: false,',
+        'afterAddLiquidityReturnDelta: true,',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'return-delta flags enabled: afterAddLiquidityReturnDelta',
+  },
+  {
+    name: 'after-remove-liquidity-return-delta-rejected',
+    path: writeFixture(
+      'after-remove-liquidity-return-delta-rejected',
+      mutateOnce(
+        'afterRemoveLiquidityReturnDelta',
+        'afterRemoveLiquidityReturnDelta: false',
+        'afterRemoveLiquidityReturnDelta: true',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'return-delta flags enabled: afterRemoveLiquidityReturnDelta',
   },
   {
     name: 'after-swap-removal-rejected',
