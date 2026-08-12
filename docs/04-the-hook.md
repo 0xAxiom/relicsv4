@@ -35,6 +35,8 @@ function bindCanonicalPool(bytes32 poolId, address c0, address c1, uint24 fee,
 - Callable **once** (`CanonicalPoolAlreadyBound` otherwise).
 - Records the full PoolKey identity **and** the exact opening price you intend.
 - Requires the art token to be one of the currencies.
+- Recomputes `PoolId` from the provided currencies, fee, tick spacing, and `hooks == address(this)`
+  before writing state, so a stale or hand-copied pool id cannot be bound to mismatched fields.
 
 Binding *before* the pool is initialized is what lets the hook reject a wrong opening price:
 

@@ -120,6 +120,36 @@ contract ExampleV4HookTest is HookTestBase {
         );
     }
 
+    function test_bindRejectsPoolIdThatDoesNotMatchPoolKeyFields() public {
+        ExampleV4Hook hook = _mineAndDeployHook(address(tokenA));
+        (Currency c0, Currency c1) = _sorted(address(tokenA), address(tokenB));
+        PoolKey memory key = _poolKey(hook, c0, c1);
+        PoolKey memory wrongFeeKey = PoolKey({
+            currency0: c0,
+            currency1: c1,
+            fee: 500,
+            tickSpacing: TICK_SPACING,
+            hooks: IHooks(address(hook))
+        });
+        bytes32 providedPoolId = PoolId.unwrap(wrongFeeKey.toId());
+        bytes32 expectedPoolId = PoolId.unwrap(key.toId());
+
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                ExampleV4Hook.PoolIdMismatch.selector, expectedPoolId, providedPoolId
+            )
+        );
+        hook.bindCanonicalPool(
+            providedPoolId,
+            Currency.unwrap(c0),
+            Currency.unwrap(c1),
+            key.fee,
+            key.tickSpacing,
+            TickMath.getSqrtPriceAtTick(0),
+            0
+        );
+    }
+
     function test_initAtUnexpectedPriceReverts() public {
         ExampleV4Hook hook = _mineAndDeployHook(address(tokenA));
         (Currency c0, Currency c1) = _sorted(address(tokenA), address(tokenB));

@@ -7,6 +7,7 @@ import { Hooks } from "@uniswap/v4-core/src/libraries/Hooks.sol";
 import { IPoolManager } from "@uniswap/v4-core/src/interfaces/IPoolManager.sol";
 import { PoolKey } from "@uniswap/v4-core/src/types/PoolKey.sol";
 import { PoolId } from "@uniswap/v4-core/src/types/PoolId.sol";
+import { IHooks } from "@uniswap/v4-core/src/interfaces/IHooks.sol";
 import { Currency } from "@uniswap/v4-core/src/types/Currency.sol";
 import { BalanceDelta, BalanceDeltaLibrary } from "@uniswap/v4-core/src/types/BalanceDelta.sol";
 import { SwapParams, ModifyLiquidityParams } from "@uniswap/v4-core/src/types/PoolOperation.sol";
@@ -65,6 +66,7 @@ contract ExampleV4Hook is BaseHook, Ownable, IExampleHook {
 
     error ZeroAddress();
     error InvalidPool();
+    error PoolIdMismatch(bytes32 expectedPoolId, bytes32 providedPoolId);
     error InvalidInitialPrice();
     error CanonicalPoolAlreadyBound();
     error ArtTokenNotInPool();
@@ -154,6 +156,16 @@ contract ExampleV4Hook is BaseHook, Ownable, IExampleHook {
         if (poolId == bytes32(0) || currency0_ == currency1_) revert InvalidPool();
         if (expectedSqrtPriceX96_ == 0) revert InvalidInitialPrice();
         if (currency0_ != artToken && currency1_ != artToken) revert ArtTokenNotInPool();
+
+        PoolKey memory expectedKey = PoolKey({
+            currency0: Currency.wrap(currency0_),
+            currency1: Currency.wrap(currency1_),
+            fee: fee,
+            tickSpacing: tickSpacing,
+            hooks: IHooks(address(this))
+        });
+        bytes32 expectedPoolId = PoolId.unwrap(expectedKey.toId());
+        if (poolId != expectedPoolId) revert PoolIdMismatch(expectedPoolId, poolId);
 
         canonicalPoolId = poolId;
         currency0 = currency0_;
