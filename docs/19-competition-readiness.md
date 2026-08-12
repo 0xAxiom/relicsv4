@@ -83,6 +83,7 @@ A review packet should include real outputs, not prose alone:
 
 - `npm run hook:risk`
 - `npm run hook:risk:fixtures`
+- `npm run hook:readiness:fixtures`
 - `forge build`
 - focused hook tests, e.g. `forge test --match-contract ExampleV4HookTest`
 - focused hook gas profile, e.g. `forge test --match-contract ExampleV4HookTest --gas-report`
@@ -111,13 +112,18 @@ This writes:
   that keeps routing facts and required live quote/swap checks separate from Hooklist or contest
   review.
 
-`npm run hook:readiness:check` is a fixture-backed guard for the generated packet. It validates
+`npm run hook:readiness:check` is a deterministic guard for the generated packet. It validates
 that the packet still says `submissionStatus: not-submitted`, keeps deployment identifiers null,
 preserves the Hooklist/routing separation, carries command evidence, pins the local hook mask to
 `0x1440`, matches the current checkout's Git HEAD and `src/ExampleV4Hook.sol` SHA-256, and refuses
 any packet that implies audit, deployment, routing approval, or competition acceptance from
 local-only evidence. If the hook source or commit moves, regenerate the packet instead of reusing
 stale command output.
+
+`npm run hook:readiness:fixtures` fixture-tests the packet checker itself against temporary local
+packets. The valid local packet must pass, while stale Git/source hashes, return-delta drift,
+deployment claims, and Hooklist/routing conflation must fail with the expected reason. This keeps
+the local readiness evidence from becoming another stale witness.
 
 The draft files are scaffolding for human review, not submissions and not schema-valid proof that a
 live upstream process will accept them. The packet is written through a temporary directory and then

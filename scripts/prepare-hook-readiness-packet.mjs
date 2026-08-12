@@ -61,6 +61,12 @@ const commands = [
     why: 'fixture-backed proof that high-risk permission drift is rejected by the static gate',
   },
   {
+    id: 'hook-readiness-fixtures',
+    command: 'npm',
+    args: ['run', 'hook:readiness:fixtures'],
+    why: 'fixture-backed proof that stale packets, deployment claims, return-delta drift, and routing conflation are rejected',
+  },
+  {
     id: 'forge-build',
     command: 'forge',
     args: ['build'],

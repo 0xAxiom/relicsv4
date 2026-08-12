@@ -1,0 +1,178 @@
+#!/usr/bin/env node
+import { createHash } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { dirname } from 'node:path';
+
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const checker = resolve(repoRoot, 'scripts', 'check-hook-readiness-packet.mjs');
+const hookSource = readFileSync(resolve(repoRoot, 'src', 'ExampleV4Hook.sol'), 'utf8');
+const hookSourceSha256 = createHash('sha256').update(hookSource).digest('hex');
+const gitHead = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: repoRoot, encoding: 'utf8' }).stdout.trim();
+const tempRoot = mkdtempSync(join(tmpdir(), 'relics-hook-readiness-packet-'));
+
+function basePacket() {
+  const generatedAt = new Date('2026-01-01T00:00:00.000Z').toISOString();
+  const evidence = {
+    schemaVersion: 2,
+    generatedAt,
+    repository: 'relics-v4-starter',
+    hook: 'src/ExampleV4Hook.sol',
+    hookSourceSha256,
+    git: { head: gitHead, origin: 'https://github.com/0xAxiom/relicsv4.git', status: '## main...origin/main', changedFiles: [] },
+    submissionStatus: 'not-submitted',
+    scope: 'local-readiness-evidence-only',
+    caveat:
+      'This packet is not an audit, deployment proof, Hooklist listing, routing approval, competition submission, or competition acceptance.',
+    commands: [
+      'npm run hook:risk',
+      'npm run hook:risk:fixtures',
+      'forge build',
+      'forge test --match-contract ExampleV4HookTest',
+      'git diff --check',
+    ].map((command) => ({ command, status: 0, pass: true })),
+    hookRisk: {
+      actualMask: '0x1440',
+      expectedMask: '0x1440',
+      returnDeltaFlagsEnabled: [],
+      permissionRiskScore: 4,
+      sourceRiskScore: { total: 7 },
+      sourceRiskBand: 'medium',
+    },
+    summary: { pass: true, passed: 5, failed: 0, fullSuiteIncluded: false },
+  };
+
+  const hooklistDraft = {
+    schemaVersion: 1,
+    generatedAt,
+    submissionStatus: 'not-submitted',
+    destination: 'human-reviewed-hooklist-or-competition-intake-only',
+    caveat: 'Local draft only: not a submission, audit, deployment proof, or approval.',
+    liveUpstreamSchemaChecked: false,
+    repository: 'relics-v4-starter',
+    sourcePath: 'src/ExampleV4Hook.sol',
+    hookSourceSha256,
+    deploymentStatus: 'not-deployed-by-this-packet',
+    hookAddress: null,
+    chainId: null,
+    permissions: { actualMask: '0x1440' },
+    propertiesForHumanReview: { returnsDelta: false, upgradeable: 'requires deployed-bytecode/proxy-slot checks' },
+  };
+
+  const routingDraft = {
+    schemaVersion: 1,
+    generatedAt,
+    submissionStatus: 'not-submitted',
+    destination: 'human-reviewed-routing-intake-only',
+    caveat: 'Local draft only: not a routing approval.',
+    sourcePath: 'src/ExampleV4Hook.sol',
+    deploymentStatus: 'not-deployed-by-this-packet',
+    routingFactsFromLocalSource: { returnDeltaHook: false, beforeSwapEnabled: false, afterSwapEnabled: true },
+  };
+
+  const markdown = `# Hook readiness packet\n\nStatus: **not-submitted**\n\n> This packet is not an audit, deployment proof, Hooklist listing, routing approval, competition submission, or competition acceptance.\n\n## Command evidence\n`;
+
+  return { evidence, hooklistDraft, routingDraft, markdown };
+}
+
+function writePacket(name, mutate = () => {}) {
+  const dir = join(tempRoot, name);
+  const packet = basePacket();
+  mutate(packet);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, 'release-evidence.json'), `${JSON.stringify(packet.evidence, null, 2)}\n`, { flag: 'wx' });
+  writeFileSync(join(dir, 'hooklist-local-draft.json'), `${JSON.stringify(packet.hooklistDraft, null, 2)}\n`, { flag: 'wx' });
+  writeFileSync(join(dir, 'routing-local-draft.json'), `${JSON.stringify(packet.routingDraft, null, 2)}\n`, { flag: 'wx' });
+  writeFileSync(join(dir, 'hook-readiness.md'), packet.markdown, { flag: 'wx' });
+  return dir;
+}
+
+function runChecker(packetDir) {
+  return spawnSync(process.execPath, [checker, '--packet-dir', packetDir], {
+    cwd: repoRoot,
+    encoding: 'utf8',
+  });
+}
+
+function expect(condition, message, details = '') {
+  if (!condition) {
+    console.error(`Hook readiness packet fixture check failed: ${message}`);
+    if (details) console.error(details);
+    process.exit(1);
+  }
+}
+
+const fixtures = [
+  {
+    name: 'valid-local-packet-accepted',
+    shouldPass: true,
+    mustInclude: 'Hook readiness packet check passed',
+  },
+  {
+    name: 'stale-git-head-rejected',
+    mutate: (packet) => {
+      packet.evidence.git.head = '0000000000000000000000000000000000000000';
+    },
+    shouldPass: false,
+    mustInclude: 'Git HEAD must match the current checkout',
+  },
+  {
+    name: 'stale-hook-source-hash-rejected',
+    mutate: (packet) => {
+      packet.evidence.hookSourceSha256 = '0'.repeat(64);
+      packet.hooklistDraft.hookSourceSha256 = '0'.repeat(64);
+    },
+    shouldPass: false,
+    mustInclude: 'hook source hash must match the current ExampleV4Hook.sol',
+  },
+  {
+    name: 'return-delta-drift-rejected',
+    mutate: (packet) => {
+      packet.evidence.hookRisk.returnDeltaFlagsEnabled = ['beforeSwapReturnDelta'];
+      packet.routingDraft.routingFactsFromLocalSource.returnDeltaHook = true;
+    },
+    shouldPass: false,
+    mustInclude: 'return-delta flags must be empty',
+  },
+  {
+    name: 'deployment-claim-rejected',
+    mutate: (packet) => {
+      packet.hooklistDraft.deploymentStatus = 'deployed';
+      packet.hooklistDraft.hookAddress = '0x0000000000000000000000000000000000001440';
+    },
+    shouldPass: false,
+    mustInclude: 'hooklist draft must not imply deployment',
+  },
+  {
+    name: 'routing-hooklist-conflation-rejected',
+    mutate: (packet) => {
+      packet.routingDraft.destination = 'human-reviewed-hooklist-or-competition-intake-only';
+    },
+    shouldPass: false,
+    mustInclude: 'routing draft must stay separate from Hooklist/competition intake',
+  },
+];
+
+try {
+  const results = fixtures.map((fixture) => {
+    const packetDir = writePacket(fixture.name, fixture.mutate);
+    const result = runChecker(packetDir);
+    const combined = `${result.stdout}\n${result.stderr}`;
+    const passed = result.status === 0;
+    expect(
+      passed === fixture.shouldPass,
+      `${fixture.name} expected ${fixture.shouldPass ? 'pass' : 'fail'} but exit was ${result.status}`,
+      combined,
+    );
+    expect(combined.includes(fixture.mustInclude), `${fixture.name} output missing ${JSON.stringify(fixture.mustInclude)}`, combined);
+    return { name: fixture.name, status: result.status, verdict: fixture.shouldPass ? 'accepted' : 'rejected' };
+  });
+
+  console.log('Hook readiness packet fixture checks passed');
+  for (const result of results) console.log(`- ${result.name}: ${result.verdict} (exit ${result.status})`);
+} finally {
+  rmSync(tempRoot, { recursive: true, force: true });
+}
