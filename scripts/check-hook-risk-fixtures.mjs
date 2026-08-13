@@ -120,6 +120,19 @@ const fixtures = [
     shouldPass: false,
     mustInclude: 'afterSwap=false but expected true',
   },
+  {
+    name: 'tx-origin-rejected',
+    path: writeFixture(
+      'tx-origin-rejected',
+      mutateOnce(
+        'tx.origin guard',
+        'function getMarketState() external view returns (MarketState memory) {',
+        'function unsafeOriginProbe() external view returns (address) { return tx.origin; }\n\n    function getMarketState() external view returns (MarketState memory) {',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'tx.origin authorization signal detected',
+  },
 ];
 
 try {

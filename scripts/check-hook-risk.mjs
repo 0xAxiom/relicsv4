@@ -83,6 +83,8 @@ const returnDeltaFlags = orderedFlags
   .map(([name]) => name);
 if (returnDeltaFlags.length > 0) errors.push(`return-delta flags enabled: ${returnDeltaFlags.join(', ')}`);
 if (permissionMask !== 0x1440) errors.push(`permission mask 0x${permissionMask.toString(16)} != expected 0x1440`);
+const usesTxOrigin = /\btx\s*\.\s*origin\b/.test(source);
+if (usesTxOrigin) errors.push('tx.origin authorization signal detected; hooks must not rely on transaction origin');
 
 const callbackSource = [
   source.match(/function\s+_afterInitialize[\s\S]*?\n    }\n\n    function\s+_afterSwap/)?.[0] ?? '',
@@ -125,6 +127,9 @@ const checks = {
     untrustedExternalCallSignals.length > 0
       ? `untrusted/external-looking callback call signals: ${untrustedExternalCallSignals.join(', ')}`
       : 'no untrusted external-call signal detected inside observation callbacks',
+    usesTxOrigin
+      ? 'tx.origin signal detected in hook source; this is forbidden for authorization'
+      : 'no tx.origin signal detected in hook source',
     'composite source risk is an automated heuristic for review triage, not an audit verdict',
   ],
   releasePacketDiscipline: {
@@ -137,6 +142,7 @@ const checks = {
     { item: 'Permission score stays in low/medium self-review band before external launch claims', pass: permissionRiskScore <= 5 },
     { item: 'Composite source risk score remains below high-risk band for local experiment packaging', pass: sourceRiskScore.total <= 12 },
     { item: 'No untrusted external-call signal detected in observation callbacks', pass: untrustedExternalCallSignals.length === 0 },
+    { item: 'No tx.origin authorization signal detected in hook source', pass: !usesTxOrigin },
     { item: 'External current competition rules still require separate public-source verification before any submission wording', pass: true },
   ],
 };
