@@ -38,6 +38,37 @@ function mutateOnce(label, from, to) {
   return source.replace(from, to);
 }
 
+const expectedPermissions = {
+  beforeInitialize: false,
+  afterInitialize: true,
+  beforeAddLiquidity: false,
+  afterAddLiquidity: true,
+  beforeRemoveLiquidity: false,
+  afterRemoveLiquidity: false,
+  beforeSwap: false,
+  afterSwap: true,
+  beforeDonate: false,
+  afterDonate: false,
+  beforeSwapReturnDelta: false,
+  afterSwapReturnDelta: false,
+  afterAddLiquidityReturnDelta: false,
+  afterRemoveLiquidityReturnDelta: false,
+};
+
+function permissionDriftFixture(name, expectedValue) {
+  const fromWithComma = `${name}: ${expectedValue},`;
+  const fromTerminal = `${name}: ${expectedValue}`;
+  const hasComma = source.includes(fromWithComma);
+  const from = hasComma ? fromWithComma : fromTerminal;
+  const to = hasComma ? `${name}: ${!expectedValue},` : `${name}: ${!expectedValue}`;
+  return {
+    name: `${name}-drift-rejected`,
+    path: writeFixture(`${name}-drift-rejected`, mutateOnce(name, from, to)),
+    shouldPass: false,
+    mustInclude: `${name}=${!expectedValue} but expected ${expectedValue}`,
+  };
+}
+
 const fixtures = [
   {
     name: 'current-source-passes',
@@ -45,87 +76,15 @@ const fixtures = [
     shouldPass: true,
     mustInclude: '"actualMask": "0x1440"',
   },
-  {
-    name: 'before-swap-rejected',
-    path: writeFixture(
-      'before-swap-rejected',
-      mutateOnce('beforeSwap', 'beforeSwap: false,', 'beforeSwap: true,'),
-    ),
-    shouldPass: false,
-    mustInclude: 'beforeSwap=true but expected false',
-  },
-  {
-    name: 'before-remove-liquidity-rejected',
-    path: writeFixture(
-      'before-remove-liquidity-rejected',
-      mutateOnce('beforeRemoveLiquidity', 'beforeRemoveLiquidity: false,', 'beforeRemoveLiquidity: true,'),
-    ),
-    shouldPass: false,
-    mustInclude: 'beforeRemoveLiquidity=true but expected false',
-  },
-  {
-    name: 'before-swap-return-delta-rejected',
-    path: writeFixture(
-      'before-swap-return-delta-rejected',
-      mutateOnce(
-        'beforeSwapReturnDelta',
-        'beforeSwapReturnDelta: false,',
-        'beforeSwapReturnDelta: true,',
-      ),
-    ),
-    shouldPass: false,
-    mustInclude: 'return-delta flags enabled: beforeSwapReturnDelta',
-  },
-  {
-    name: 'after-swap-return-delta-rejected',
-    path: writeFixture(
-      'after-swap-return-delta-rejected',
-      mutateOnce('afterSwapReturnDelta', 'afterSwapReturnDelta: false,', 'afterSwapReturnDelta: true,'),
-    ),
-    shouldPass: false,
-    mustInclude: 'return-delta flags enabled: afterSwapReturnDelta',
-  },
-  {
-    name: 'after-add-liquidity-return-delta-rejected',
-    path: writeFixture(
-      'after-add-liquidity-return-delta-rejected',
-      mutateOnce(
-        'afterAddLiquidityReturnDelta',
-        'afterAddLiquidityReturnDelta: false,',
-        'afterAddLiquidityReturnDelta: true,',
-      ),
-    ),
-    shouldPass: false,
-    mustInclude: 'return-delta flags enabled: afterAddLiquidityReturnDelta',
-  },
-  {
-    name: 'after-remove-liquidity-return-delta-rejected',
-    path: writeFixture(
-      'after-remove-liquidity-return-delta-rejected',
-      mutateOnce(
-        'afterRemoveLiquidityReturnDelta',
-        'afterRemoveLiquidityReturnDelta: false',
-        'afterRemoveLiquidityReturnDelta: true',
-      ),
-    ),
-    shouldPass: false,
-    mustInclude: 'return-delta flags enabled: afterRemoveLiquidityReturnDelta',
-  },
-  {
-    name: 'after-swap-removal-rejected',
-    path: writeFixture(
-      'after-swap-removal-rejected',
-      mutateOnce('afterSwap', 'afterSwap: true,', 'afterSwap: false,'),
-    ),
-    shouldPass: false,
-    mustInclude: 'afterSwap=false but expected true',
-  },
+  ...Object.entries(expectedPermissions).map(([name, expectedValue]) =>
+    permissionDriftFixture(name, expectedValue),
+  ),
   {
     name: 'tx-origin-rejected',
     path: writeFixture(
       'tx-origin-rejected',
       mutateOnce(
-        'tx.origin guard',
+        'tx-origin guard',
         'function getMarketState() external view returns (MarketState memory) {',
         'function unsafeOriginProbe() external view returns (address) { return tx.origin; }\n\n    function getMarketState() external view returns (MarketState memory) {',
       ),

@@ -55,12 +55,11 @@ tests, gas profiling, fork rehearsal, source verification, independent review, a
 checks.
 
 `npm run hook:risk:fixtures` exercises the static gate against temporary mutated copies of the
-hook source. The current source must pass, while synthetic `beforeSwap` and `beforeRemoveLiquidity`
-enablement, each of the four return-delta flags, synthetic `tx.origin` usage, and a synthetic
-`afterSwap` removal must all fail with the expected reason. This keeps the local
-competition/readiness gate honest: it is not enough for the happy-path source to pass; the guard
-itself has to prove it catches the high-risk permission and authorization drift called out by the
-v4 security checklist.
+hook source. The current source must pass, while every synthetic one-bit permission drift across all
+14 v4 hook flags and synthetic `tx.origin` usage must fail with the expected reason. This keeps the
+local competition/readiness gate honest: it is not enough for the happy-path source to pass; the
+guard itself has to prove it catches permission and authorization drift across the whole v4 flag
+matrix called out by the v4 security checklist.
 
 ## Public-source intake before any external claim
 
