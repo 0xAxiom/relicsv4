@@ -93,6 +93,23 @@ const callbackSource = [
   source.match(/function\s+_afterSwap[\s\S]*?\n    }\n\n    function\s+_afterAddLiquidity/)?.[0] ?? '',
   source.match(/function\s+_afterAddLiquidity[\s\S]*?\n    }\n\n    \/\/ =+/)?.[0] ?? '',
 ].join('\n');
+const callbackBodies = {
+  _afterInitialize: source.match(/function\s+_afterInitialize[\s\S]*?\n    }\n\n    function\s+_afterSwap/)?.[0] ?? '',
+  _afterSwap: source.match(/function\s+_afterSwap[\s\S]*?\n    }\n\n    function\s+_afterAddLiquidity/)?.[0] ?? '',
+  _afterAddLiquidity: source.match(/function\s+_afterAddLiquidity[\s\S]*?\n    }\n\n    \/\/ =+/)?.[0] ?? '',
+};
+const callbacksMissingPoolKeyValidation = Object.entries(callbackBodies)
+  .filter(([, body]) => !/\b_validatePoolKey\s*\(\s*key\s*\)\s*;/.test(body))
+  .map(([name]) => name);
+if (callbacksMissingPoolKeyValidation.length > 0) {
+  errors.push(`callback(s) missing full PoolKey validation: ${callbacksMissingPoolKeyValidation.join(', ')}`);
+}
+const afterSwapReturnsZeroDelta = /return\s*\(\s*BaseHook\.afterSwap\.selector\s*,\s*0\s*\)\s*;/.test(callbackBodies._afterSwap);
+if (!afterSwapReturnsZeroDelta) errors.push('_afterSwap must return BaseHook.afterSwap.selector with zero int128 delta');
+const afterAddLiquidityReturnsZeroDelta = /return\s*\(\s*BaseHook\.afterAddLiquidity\.selector\s*,\s*BalanceDeltaLibrary\.ZERO_DELTA\s*\)\s*;/.test(callbackBodies._afterAddLiquidity);
+if (!afterAddLiquidityReturnsZeroDelta) {
+  errors.push('_afterAddLiquidity must return BaseHook.afterAddLiquidity.selector with BalanceDeltaLibrary.ZERO_DELTA');
+}
 const externalCallSignals = [...callbackSource.matchAll(/\b([A-Za-z_][A-Za-z0-9_]*)\s*\.\s*([A-Za-z_][A-Za-z0-9_]*)\s*\(/g)]
   .map(([, object, method]) => `${object}.${method}`)
   .filter((call) => !call.startsWith('BaseHook.'));
@@ -147,6 +164,12 @@ const checks = {
     tokenHandlingSignals.length > 0
       ? `token-handling/delta-settlement signal(s) detected inside observation callbacks: ${tokenHandlingSignals.join(', ')}`
       : 'no token transfer or PoolManager settlement signal detected inside observation callbacks',
+    callbacksMissingPoolKeyValidation.length > 0
+      ? `callback(s) missing full PoolKey validation: ${callbacksMissingPoolKeyValidation.join(', ')}`
+      : 'all enabled observation callbacks call _validatePoolKey(key)',
+    afterSwapReturnsZeroDelta && afterAddLiquidityReturnsZeroDelta
+      ? 'afterSwap and afterAddLiquidity return zero deltas'
+      : 'one or more observation callbacks no longer returns the expected zero delta',
     'composite source risk is an automated heuristic for review triage, not an audit verdict',
   ],
   releasePacketDiscipline: {
@@ -162,6 +185,8 @@ const checks = {
     { item: 'No tx.origin authorization signal detected in hook source', pass: !usesTxOrigin },
     { item: 'No block.timestamp signal detected in hook source', pass: !usesBlockTimestamp },
     { item: 'No token transfer or PoolManager settlement signal detected in observation callbacks', pass: tokenHandlingSignals.length === 0 },
+    { item: 'All enabled observation callbacks validate the full PoolKey before writing state', pass: callbacksMissingPoolKeyValidation.length === 0 },
+    { item: 'Observation callbacks return zero deltas only', pass: afterSwapReturnsZeroDelta && afterAddLiquidityReturnsZeroDelta },
     { item: 'External current competition rules still require separate public-source verification before any submission wording', pass: true },
   ],
 };

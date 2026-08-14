@@ -118,6 +118,45 @@ const fixtures = [
     shouldPass: false,
     mustInclude: 'token-handling/delta-settlement signal detected inside observation callbacks',
   },
+  {
+    name: 'missing-poolkey-validation-rejected',
+    path: writeFixture(
+      'missing-poolkey-validation-rejected',
+      mutateOnce(
+        'callback PoolKey validation guard',
+        '        _validatePoolKey(key);\n        (, int24 tick,,) = poolManager.getSlot0(key.toId());',
+        '        (, int24 tick,,) = poolManager.getSlot0(key.toId());',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'callback(s) missing full PoolKey validation',
+  },
+  {
+    name: 'after-swap-nonzero-delta-rejected',
+    path: writeFixture(
+      'after-swap-nonzero-delta-rejected',
+      mutateOnce(
+        'afterSwap zero delta guard',
+        '        return (BaseHook.afterSwap.selector, 0);',
+        '        return (BaseHook.afterSwap.selector, 1);',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: '_afterSwap must return BaseHook.afterSwap.selector with zero int128 delta',
+  },
+  {
+    name: 'after-add-liquidity-nonzero-delta-rejected',
+    path: writeFixture(
+      'after-add-liquidity-nonzero-delta-rejected',
+      mutateOnce(
+        'afterAddLiquidity zero delta guard',
+        '        return (BaseHook.afterAddLiquidity.selector, BalanceDeltaLibrary.ZERO_DELTA);',
+        '        return (BaseHook.afterAddLiquidity.selector, BalanceDelta.wrap(1));',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: '_afterAddLiquidity must return BaseHook.afterAddLiquidity.selector with BalanceDeltaLibrary.ZERO_DELTA',
+  },
 ];
 
 try {
