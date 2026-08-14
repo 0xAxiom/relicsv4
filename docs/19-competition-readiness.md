@@ -40,8 +40,10 @@ The script parses `src/ExampleV4Hook.sol`, extracts `getHookPermissions()`, and 
 1. the enabled permissions exactly match `afterInitialize + afterAddLiquidity + afterSwap`,
 2. the computed low-14-bit mask is `0x1440`,
 3. no return-delta hook is enabled,
-4. no `tx.origin` authorization signal is present in the hook source, and
-5. the permission risk score remains in the low self-review band.
+4. no `tx.origin` authorization signal is present in the hook source,
+5. no `block.timestamp` signal is present in the hook source,
+6. no token-transfer or PoolManager `sync` / `settle` / `take` signal appears inside the observation callbacks, and
+7. the permission risk score remains in the low self-review band.
 
 It also emits a composite source-risk score using the v4 security-foundations categories:
 permissions, callback external-call surface, mutable-state complexity, upgradeability signals, and
@@ -56,10 +58,11 @@ checks.
 
 `npm run hook:risk:fixtures` exercises the static gate against temporary mutated copies of the
 hook source. The current source must pass, while every synthetic one-bit permission drift across all
-14 v4 hook flags and synthetic `tx.origin` usage must fail with the expected reason. This keeps the
-local competition/readiness gate honest: it is not enough for the happy-path source to pass; the
-guard itself has to prove it catches permission and authorization drift across the whole v4 flag
-matrix called out by the v4 security checklist.
+14 v4 hook flags, synthetic `tx.origin` usage, synthetic `block.timestamp` usage, and synthetic
+callback-local token handling must fail with the expected reason. This keeps the local
+competition/readiness gate honest: it is not enough for the happy-path source to pass; the guard
+itself has to prove it catches permission, authorization, entropy, and token-accounting drift across
+the whole v4 flag matrix called out by the v4 security checklist.
 
 ## Public-source intake before any external claim
 

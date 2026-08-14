@@ -85,6 +85,8 @@ if (returnDeltaFlags.length > 0) errors.push(`return-delta flags enabled: ${retu
 if (permissionMask !== 0x1440) errors.push(`permission mask 0x${permissionMask.toString(16)} != expected 0x1440`);
 const usesTxOrigin = /\btx\s*\.\s*origin\b/.test(source);
 if (usesTxOrigin) errors.push('tx.origin authorization signal detected; hooks must not rely on transaction origin');
+const usesBlockTimestamp = /\bblock\s*\.\s*timestamp\b/.test(source);
+if (usesBlockTimestamp) errors.push('block.timestamp signal detected; hook entropy and authorization must not depend on timestamps');
 
 const callbackSource = [
   source.match(/function\s+_afterInitialize[\s\S]*?\n    }\n\n    function\s+_afterSwap/)?.[0] ?? '',
@@ -99,6 +101,15 @@ const knownInternalOrLibraryCalls = new Set(['abi.encode', 'key.toId', 'delta.am
 const untrustedExternalCallSignals = externalCallSignals.filter(
   (call) => call !== 'poolManager.getSlot0' && !knownInternalOrLibraryCalls.has(call),
 );
+const tokenHandlingSignals = [
+  ...callbackSource.matchAll(/\.\s*(transfer|transferFrom|safeTransfer|safeTransferFrom)\s*\(/g),
+  ...callbackSource.matchAll(/\b(sync|settle|take)\s*\(/g),
+].map((match) => match[1]);
+if (tokenHandlingSignals.length > 0) {
+  errors.push(
+    `token-handling/delta-settlement signal detected inside observation callbacks: ${tokenHandlingSignals.join(', ')}`,
+  );
+}
 const stateWrites = [...source.matchAll(/\b(canonicalPoolId|currency0|currency1|poolFee|poolTickSpacing|expectedSqrtPriceX96|expectedInitialTick|artTokenIsCurrency0|isPoolBound|_state)\s*=/g)].map(
   ([, name]) => name,
 );
@@ -107,7 +118,7 @@ const sourceRiskScore = {
   externalCalls: untrustedExternalCallSignals.length > 0 ? 3 : trustedPoolManagerReads > 0 ? 1 : 0,
   stateComplexity: new Set(stateWrites).size >= 6 ? 2 : 1,
   upgradeMechanism: /delegatecall|upgradeTo|implementation\(|EIP1967|UUPS|TransparentUpgradeableProxy/i.test(source) ? 5 : 0,
-  tokenHandling: /\.transfer\(|\.transferFrom\(|\.safeTransfer\(|\.safeTransferFrom\(|settle\(|take\(/.test(callbackSource) ? 3 : 0,
+  tokenHandling: tokenHandlingSignals.length > 0 ? 3 : 0,
 };
 sourceRiskScore.total = Object.values(sourceRiskScore).reduce((sum, value) => sum + value, 0);
 const sourceRiskBand = sourceRiskScore.total <= 5 ? 'low' : sourceRiskScore.total <= 12 ? 'medium' : sourceRiskScore.total <= 20 ? 'high' : 'critical';
@@ -130,6 +141,12 @@ const checks = {
     usesTxOrigin
       ? 'tx.origin signal detected in hook source; this is forbidden for authorization'
       : 'no tx.origin signal detected in hook source',
+    usesBlockTimestamp
+      ? 'block.timestamp signal detected in hook source; this is forbidden for hook entropy/authorization'
+      : 'no block.timestamp signal detected in hook source',
+    tokenHandlingSignals.length > 0
+      ? `token-handling/delta-settlement signal(s) detected inside observation callbacks: ${tokenHandlingSignals.join(', ')}`
+      : 'no token transfer or PoolManager settlement signal detected inside observation callbacks',
     'composite source risk is an automated heuristic for review triage, not an audit verdict',
   ],
   releasePacketDiscipline: {
@@ -143,6 +160,8 @@ const checks = {
     { item: 'Composite source risk score remains below high-risk band for local experiment packaging', pass: sourceRiskScore.total <= 12 },
     { item: 'No untrusted external-call signal detected in observation callbacks', pass: untrustedExternalCallSignals.length === 0 },
     { item: 'No tx.origin authorization signal detected in hook source', pass: !usesTxOrigin },
+    { item: 'No block.timestamp signal detected in hook source', pass: !usesBlockTimestamp },
+    { item: 'No token transfer or PoolManager settlement signal detected in observation callbacks', pass: tokenHandlingSignals.length === 0 },
     { item: 'External current competition rules still require separate public-source verification before any submission wording', pass: true },
   ],
 };

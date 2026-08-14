@@ -92,6 +92,32 @@ const fixtures = [
     shouldPass: false,
     mustInclude: 'tx.origin authorization signal detected',
   },
+  {
+    name: 'block-timestamp-rejected',
+    path: writeFixture(
+      'block-timestamp-rejected',
+      mutateOnce(
+        'block timestamp guard',
+        'function getMarketState() external view returns (MarketState memory) {',
+        'function unsafeTimestampProbe() external view returns (uint256) { return block.timestamp; }\n\n    function getMarketState() external view returns (MarketState memory) {',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'block.timestamp signal detected',
+  },
+  {
+    name: 'callback-token-handling-rejected',
+    path: writeFixture(
+      'callback-token-handling-rejected',
+      mutateOnce(
+        'callback token handling guard',
+        '_state = _evolveState(_state, e);\n        emit SwapObserved',
+        'IERC20(artToken).transfer(address(0), 1);\n        _state = _evolveState(_state, e);\n        emit SwapObserved',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'token-handling/delta-settlement signal detected inside observation callbacks',
+  },
 ];
 
 try {
