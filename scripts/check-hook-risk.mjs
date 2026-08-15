@@ -127,6 +127,10 @@ if (tokenHandlingSignals.length > 0) {
     `token-handling/delta-settlement signal detected inside observation callbacks: ${tokenHandlingSignals.join(', ')}`,
   );
 }
+const hookDataSignals = [...callbackSource.matchAll(/\bhookData\b/g)].map((match) => match[0]);
+if (hookDataSignals.length > 0) {
+  errors.push('hookData signal detected inside observation callbacks; starter routing must not require custom swap data');
+}
 const stateWrites = [...source.matchAll(/\b(canonicalPoolId|currency0|currency1|poolFee|poolTickSpacing|expectedSqrtPriceX96|expectedInitialTick|artTokenIsCurrency0|isPoolBound|_state)\s*=/g)].map(
   ([, name]) => name,
 );
@@ -164,6 +168,9 @@ const checks = {
     tokenHandlingSignals.length > 0
       ? `token-handling/delta-settlement signal(s) detected inside observation callbacks: ${tokenHandlingSignals.join(', ')}`
       : 'no token transfer or PoolManager settlement signal detected inside observation callbacks',
+    hookDataSignals.length > 0
+      ? 'hookData signal detected inside observation callbacks; custom swap data would need routing review'
+      : 'no hookData signal detected inside observation callbacks',
     callbacksMissingPoolKeyValidation.length > 0
       ? `callback(s) missing full PoolKey validation: ${callbacksMissingPoolKeyValidation.join(', ')}`
       : 'all enabled observation callbacks call _validatePoolKey(key)',
@@ -185,6 +192,7 @@ const checks = {
     { item: 'No tx.origin authorization signal detected in hook source', pass: !usesTxOrigin },
     { item: 'No block.timestamp signal detected in hook source', pass: !usesBlockTimestamp },
     { item: 'No token transfer or PoolManager settlement signal detected in observation callbacks', pass: tokenHandlingSignals.length === 0 },
+    { item: 'No hookData dependency in observation callbacks', pass: hookDataSignals.length === 0 },
     { item: 'All enabled observation callbacks validate the full PoolKey before writing state', pass: callbacksMissingPoolKeyValidation.length === 0 },
     { item: 'Observation callbacks return zero deltas only', pass: afterSwapReturnsZeroDelta && afterAddLiquidityReturnsZeroDelta },
     { item: 'External current competition rules still require separate public-source verification before any submission wording', pass: true },

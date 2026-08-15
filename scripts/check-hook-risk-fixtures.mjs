@@ -119,6 +119,19 @@ const fixtures = [
     mustInclude: 'token-handling/delta-settlement signal detected inside observation callbacks',
   },
   {
+    name: 'callback-hookdata-dependency-rejected',
+    path: writeFixture(
+      'callback-hookdata-dependency-rejected',
+      mutateOnce(
+        'callback hookData guard',
+        '        bytes calldata\n    )\n        internal\n        override\n        returns (bytes4, int128)\n    {\n        _validatePoolKey(key);',
+        '        bytes calldata hookData\n    )\n        internal\n        override\n        returns (bytes4, int128)\n    {\n        _validatePoolKey(key);\n        bytes32 customSwapDataHash = keccak256(hookData);\n        customSwapDataHash;',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'hookData signal detected inside observation callbacks',
+  },
+  {
     name: 'missing-poolkey-validation-rejected',
     path: writeFixture(
       'missing-poolkey-validation-rejected',
