@@ -132,6 +132,19 @@ const fixtures = [
     mustInclude: 'hookData signal detected inside observation callbacks',
   },
   {
+    name: 'callback-loop-rejected',
+    path: writeFixture(
+      'callback-loop-rejected',
+      mutateOnce(
+        'callback loop guard',
+        '_state = _evolveState(_state, e);\n        emit SwapObserved',
+        'for (uint256 i = 0; i < 2; ++i) {\n            _state.entropy = keccak256(abi.encode(_state.entropy, i));\n        }\n        _state = _evolveState(_state, e);\n        emit SwapObserved',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'loop signal detected inside observation callbacks',
+  },
+  {
     name: 'missing-poolkey-validation-rejected',
     path: writeFixture(
       'missing-poolkey-validation-rejected',
