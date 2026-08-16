@@ -87,6 +87,14 @@ const usesTxOrigin = /\btx\s*\.\s*origin\b/.test(source);
 if (usesTxOrigin) errors.push('tx.origin authorization signal detected; hooks must not rely on transaction origin');
 const usesBlockTimestamp = /\bblock\s*\.\s*timestamp\b/.test(source);
 if (usesBlockTimestamp) errors.push('block.timestamp signal detected; hook entropy and authorization must not depend on timestamps');
+const dangerousRuntimeControlSignals = [
+  ...source.matchAll(/\b(delegatecall|selfdestruct)\b/gi),
+].map((match) => match[1]);
+if (dangerousRuntimeControlSignals.length > 0) {
+  errors.push(
+    `dangerous runtime-control signal detected in hook source: ${dangerousRuntimeControlSignals.join(', ')}`,
+  );
+}
 
 const callbackSource = [
   source.match(/function\s+_afterInitialize[\s\S]*?\n    }\n\n    function\s+_afterSwap/)?.[0] ?? '',
@@ -144,7 +152,11 @@ const sourceRiskScore = {
   permissions: permissionRiskScore,
   externalCalls: untrustedExternalCallSignals.length > 0 ? 3 : trustedPoolManagerReads > 0 ? 1 : 0,
   stateComplexity: new Set(stateWrites).size >= 6 ? 2 : 1,
-  upgradeMechanism: /delegatecall|upgradeTo|implementation\(|EIP1967|UUPS|TransparentUpgradeableProxy/i.test(source) ? 5 : 0,
+  upgradeMechanism:
+    dangerousRuntimeControlSignals.length > 0
+      || /upgradeTo|implementation\(|EIP1967|UUPS|TransparentUpgradeableProxy/i.test(source)
+      ? 5
+      : 0,
   tokenHandling: tokenHandlingSignals.length > 0 ? 3 : 0,
 };
 sourceRiskScore.total = Object.values(sourceRiskScore).reduce((sum, value) => sum + value, 0);
@@ -171,6 +183,9 @@ const checks = {
     usesBlockTimestamp
       ? 'block.timestamp signal detected in hook source; this is forbidden for hook entropy/authorization'
       : 'no block.timestamp signal detected in hook source',
+    dangerousRuntimeControlSignals.length > 0
+      ? `dangerous runtime-control signal(s) detected in hook source: ${dangerousRuntimeControlSignals.join(', ')}`
+      : 'no delegatecall or selfdestruct signal detected in hook source',
     tokenHandlingSignals.length > 0
       ? `token-handling/delta-settlement signal(s) detected inside observation callbacks: ${tokenHandlingSignals.join(', ')}`
       : 'no token transfer or PoolManager settlement signal detected inside observation callbacks',
@@ -200,6 +215,7 @@ const checks = {
     { item: 'No untrusted external-call signal detected in observation callbacks', pass: untrustedExternalCallSignals.length === 0 },
     { item: 'No tx.origin authorization signal detected in hook source', pass: !usesTxOrigin },
     { item: 'No block.timestamp signal detected in hook source', pass: !usesBlockTimestamp },
+    { item: 'No delegatecall or selfdestruct signal detected in hook source', pass: dangerousRuntimeControlSignals.length === 0 },
     { item: 'No token transfer or PoolManager settlement signal detected in observation callbacks', pass: tokenHandlingSignals.length === 0 },
     { item: 'No hookData dependency in observation callbacks', pass: hookDataSignals.length === 0 },
     { item: 'No loop signal in observation callbacks', pass: loopSignals.length === 0 },

@@ -106,6 +106,32 @@ const fixtures = [
     mustInclude: 'block.timestamp signal detected',
   },
   {
+    name: 'delegatecall-rejected',
+    path: writeFixture(
+      'delegatecall-rejected',
+      mutateOnce(
+        'delegatecall guard',
+        'function getMarketState() external view returns (MarketState memory) {',
+        'function unsafeDelegatecallProbe(address target) external returns (bool ok) { (ok,) = target.delegatecall(""); }\n\n    function getMarketState() external view returns (MarketState memory) {',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'dangerous runtime-control signal detected in hook source',
+  },
+  {
+    name: 'selfdestruct-rejected',
+    path: writeFixture(
+      'selfdestruct-rejected',
+      mutateOnce(
+        'selfdestruct guard',
+        'function getMarketState() external view returns (MarketState memory) {',
+        'function unsafeSelfdestructProbe(address payable recipient) external { selfdestruct(recipient); }\n\n    function getMarketState() external view returns (MarketState memory) {',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'dangerous runtime-control signal detected in hook source',
+  },
+  {
     name: 'callback-token-handling-rejected',
     path: writeFixture(
       'callback-token-handling-rejected',
