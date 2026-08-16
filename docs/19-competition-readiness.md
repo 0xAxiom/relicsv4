@@ -45,10 +45,11 @@ The script parses `src/ExampleV4Hook.sol`, extracts `getHookPermissions()`, and 
 6. no `delegatecall` or `selfdestruct` signal is present in the hook source,
 7. no token-transfer or PoolManager `sync` / `settle` / `take` signal appears inside the observation callbacks,
 8. no observation callback reads `hookData` or creates a custom swap-data dependency,
-9. no `for` / `while` / `do` loop signal appears inside observation callbacks,
-10. every enabled observation callback still calls `_validatePoolKey(key)` before it can write state,
-11. `afterSwap` and `afterAddLiquidity` still return zero deltas, and
-12. the permission risk score remains in the low self-review band.
+9. no observation callback reads `msg.sender` or a router `sender` value for identity/routing,
+10. no `for` / `while` / `do` loop signal appears inside observation callbacks,
+11. every enabled observation callback still calls `_validatePoolKey(key)` before it can write state,
+12. `afterSwap` and `afterAddLiquidity` still return zero deltas, and
+13. the permission risk score remains in the low self-review band.
 
 It also emits a composite source-risk score using the v4 security-foundations categories:
 permissions, callback external-call surface, mutable-state complexity, upgradeability signals, and
@@ -65,12 +66,13 @@ checks.
 hook source. The current source must pass, while every synthetic one-bit permission drift across all
 14 v4 hook flags, synthetic `tx.origin` usage, synthetic `block.timestamp` usage, synthetic
 `delegatecall` / `selfdestruct` runtime-control signals, synthetic callback-local token handling,
-synthetic hookData dependence, synthetic callback loops, missing PoolKey validation, and non-zero
-observation callback deltas must fail with the expected reason. This keeps the local
+synthetic hookData dependence, synthetic sender-identity dependence, synthetic callback loops,
+missing PoolKey validation, and non-zero observation callback deltas must fail with the expected
+reason. This keeps the local
 competition/readiness gate honest: it is not enough for the happy-path source to pass; the guard
 itself has to prove it catches permission, authorization, entropy, runtime-control,
-token-accounting, routing-data, boundedness, pool-validation, and zero-delta drift across the whole
-v4 flag matrix called out by the v4 security checklist.
+token-accounting, routing-data, sender-identity, boundedness, pool-validation, and zero-delta drift
+across the whole v4 flag matrix called out by the v4 security checklist.
 
 ## Public-source intake before any external claim
 

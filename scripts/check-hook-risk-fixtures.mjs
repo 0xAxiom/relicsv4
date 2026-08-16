@@ -158,6 +158,19 @@ const fixtures = [
     mustInclude: 'hookData signal detected inside observation callbacks',
   },
   {
+    name: 'callback-sender-identity-rejected',
+    path: writeFixture(
+      'callback-sender-identity-rejected',
+      mutateOnce(
+        'callback sender identity guard',
+        '        bytes calldata\n    )\n        internal\n        override\n        returns (bytes4, int128)\n    {\n        _validatePoolKey(key);',
+        '        bytes calldata\n    )\n        internal\n        override\n        returns (bytes4, int128)\n    {\n        address sender = msg.sender;\n        if (sender == address(0)) revert ZeroAddress();\n        _validatePoolKey(key);',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'sender identity signal detected inside observation callbacks',
+  },
+  {
     name: 'callback-loop-rejected',
     path: writeFixture(
       'callback-loop-rejected',

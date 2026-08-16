@@ -139,6 +139,15 @@ const hookDataSignals = [...callbackSource.matchAll(/\bhookData\b/g)].map((match
 if (hookDataSignals.length > 0) {
   errors.push('hookData signal detected inside observation callbacks; starter routing must not require custom swap data');
 }
+const senderIdentitySignals = [
+  ...callbackSource.matchAll(/\bmsg\s*\.\s*sender\b/g),
+  ...callbackSource.matchAll(/\bsender\b/g),
+].map((match) => match[0]);
+if (senderIdentitySignals.length > 0) {
+  errors.push(
+    'sender identity signal detected inside observation callbacks; starter hook must not authorize or classify users from msg.sender/router sender',
+  );
+}
 const loopSignals = [...callbackSource.matchAll(/\b(for|while|do)\b/g)].map((match) => match[1]);
 if (loopSignals.length > 0) {
   errors.push(
@@ -192,6 +201,9 @@ const checks = {
     hookDataSignals.length > 0
       ? 'hookData signal detected inside observation callbacks; custom swap data would need routing review'
       : 'no hookData signal detected inside observation callbacks',
+    senderIdentitySignals.length > 0
+      ? 'sender identity signal detected inside observation callbacks; router/user identity handling would need explicit routing review'
+      : 'no msg.sender or router sender identity signal detected inside observation callbacks',
     loopSignals.length > 0
       ? `loop signal(s) detected inside observation callbacks: ${loopSignals.join(', ')}`
       : 'no loop signal detected inside observation callbacks',
@@ -218,6 +230,7 @@ const checks = {
     { item: 'No delegatecall or selfdestruct signal detected in hook source', pass: dangerousRuntimeControlSignals.length === 0 },
     { item: 'No token transfer or PoolManager settlement signal detected in observation callbacks', pass: tokenHandlingSignals.length === 0 },
     { item: 'No hookData dependency in observation callbacks', pass: hookDataSignals.length === 0 },
+    { item: 'No msg.sender/router sender identity dependency in observation callbacks', pass: senderIdentitySignals.length === 0 },
     { item: 'No loop signal in observation callbacks', pass: loopSignals.length === 0 },
     { item: 'All enabled observation callbacks validate the full PoolKey before writing state', pass: callbacksMissingPoolKeyValidation.length === 0 },
     { item: 'Observation callbacks return zero deltas only', pass: afterSwapReturnsZeroDelta && afterAddLiquidityReturnsZeroDelta },
