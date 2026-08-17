@@ -43,13 +43,15 @@ The script parses `src/ExampleV4Hook.sol`, extracts `getHookPermissions()`, and 
 4. no `tx.origin` authorization signal is present in the hook source,
 5. no `block.timestamp` signal is present in the hook source,
 6. no `delegatecall` or `selfdestruct` signal is present in the hook source,
-7. no token-transfer or PoolManager `sync` / `settle` / `take` signal appears inside the observation callbacks,
-8. no observation callback reads `hookData` or creates a custom swap-data dependency,
-9. no observation callback reads `msg.sender` or a router `sender` value for identity/routing,
-10. no `for` / `while` / `do` loop signal appears inside observation callbacks,
-11. every enabled observation callback still calls `_validatePoolKey(key)` before it can write state,
-12. `afterSwap` and `afterAddLiquidity` still return zero deltas, and
-13. the permission risk score remains in the low self-review band.
+7. no untrusted external-call signal appears inside the observation hot path (callbacks plus `_evolveState`),
+8. no token-transfer or PoolManager `sync` / `settle` / `take` signal appears inside the observation hot path,
+9. no observation hot path reads `hookData` or creates a custom swap-data dependency,
+10. no observation hot path reads `msg.sender` or a router `sender` value for identity/routing,
+11. no `for` / `while` / `do` loop signal appears inside observation callbacks or `_evolveState`,
+12. `_evolveState` is located and included in the hot-path scan, so the customizable mapping seam cannot quietly add loops, token settlement, sender identity, or unreviewed external-call dependencies,
+13. every enabled observation callback still calls `_validatePoolKey(key)` before it can write state,
+14. `afterSwap` and `afterAddLiquidity` still return zero deltas, and
+15. the permission risk score remains in the low self-review band.
 
 It also emits a composite source-risk score using the v4 security-foundations categories:
 permissions, callback external-call surface, mutable-state complexity, upgradeability signals, and
@@ -67,12 +69,13 @@ hook source. The current source must pass, while every synthetic one-bit permiss
 14 v4 hook flags, synthetic `tx.origin` usage, synthetic `block.timestamp` usage, synthetic
 `delegatecall` / `selfdestruct` runtime-control signals, synthetic callback-local token handling,
 synthetic hookData dependence, synthetic sender-identity dependence, synthetic callback loops,
-missing PoolKey validation, and non-zero observation callback deltas must fail with the expected
-reason. This keeps the local
-competition/readiness gate honest: it is not enough for the happy-path source to pass; the guard
-itself has to prove it catches permission, authorization, entropy, runtime-control,
-token-accounting, routing-data, sender-identity, boundedness, pool-validation, and zero-delta drift
-across the whole v4 flag matrix called out by the v4 security checklist.
+synthetic `_evolveState` loops, synthetic `_evolveState` external-call dependencies, missing PoolKey
+validation, and non-zero observation callback deltas must fail with the expected reason. This keeps
+the local competition/readiness gate honest: it is not enough for the happy-path source to pass; the
+guard itself has to prove it catches permission, authorization, entropy, runtime-control,
+token-accounting, routing-data, sender-identity, boundedness, customizable mapping drift,
+pool-validation, and zero-delta drift across the whole v4 flag matrix called out by the v4 security
+checklist.
 
 ## Public-source intake before any external claim
 

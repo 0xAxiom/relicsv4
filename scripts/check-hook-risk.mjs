@@ -106,6 +106,11 @@ const callbackBodies = {
   _afterSwap: source.match(/function\s+_afterSwap[\s\S]*?\n    }\n\n    function\s+_afterAddLiquidity/)?.[0] ?? '',
   _afterAddLiquidity: source.match(/function\s+_afterAddLiquidity[\s\S]*?\n    }\n\n    \/\/ =+/)?.[0] ?? '',
 };
+const evolveStateBody = source.match(/function\s+_evolveState[\s\S]*?\n    }\n\n    \/\/ ------------------------------------------------------------------\n    \/\/ validation/)?.[0] ?? '';
+const observationHotPathSource = `${callbackSource}\n${evolveStateBody}`;
+if (!evolveStateBody) {
+  errors.push('could not locate _evolveState body for hot-path safety checks');
+}
 const callbacksMissingPoolKeyValidation = Object.entries(callbackBodies)
   .filter(([, body]) => !/\b_validatePoolKey\s*\(\s*key\s*\)\s*;/.test(body))
   .map(([name]) => name);
@@ -118,7 +123,7 @@ const afterAddLiquidityReturnsZeroDelta = /return\s*\(\s*BaseHook\.afterAddLiqui
 if (!afterAddLiquidityReturnsZeroDelta) {
   errors.push('_afterAddLiquidity must return BaseHook.afterAddLiquidity.selector with BalanceDeltaLibrary.ZERO_DELTA');
 }
-const externalCallSignals = [...callbackSource.matchAll(/\b([A-Za-z_][A-Za-z0-9_]*)\s*\.\s*([A-Za-z_][A-Za-z0-9_]*)\s*\(/g)]
+const externalCallSignals = [...observationHotPathSource.matchAll(/\b([A-Za-z_][A-Za-z0-9_]*)\s*\.\s*([A-Za-z_][A-Za-z0-9_]*)\s*\(/g)]
   .map(([, object, method]) => `${object}.${method}`)
   .filter((call) => !call.startsWith('BaseHook.'));
 const trustedPoolManagerReads = externalCallSignals.filter((call) => call === 'poolManager.getSlot0').length;
@@ -126,32 +131,37 @@ const knownInternalOrLibraryCalls = new Set(['abi.encode', 'key.toId', 'delta.am
 const untrustedExternalCallSignals = externalCallSignals.filter(
   (call) => call !== 'poolManager.getSlot0' && !knownInternalOrLibraryCalls.has(call),
 );
+if (untrustedExternalCallSignals.length > 0) {
+  errors.push(
+    `untrusted/external-call signal detected inside observation hot path: ${untrustedExternalCallSignals.join(', ')}`,
+  );
+}
 const tokenHandlingSignals = [
-  ...callbackSource.matchAll(/\.\s*(transfer|transferFrom|safeTransfer|safeTransferFrom)\s*\(/g),
-  ...callbackSource.matchAll(/\b(sync|settle|take)\s*\(/g),
+  ...observationHotPathSource.matchAll(/\.\s*(transfer|transferFrom|safeTransfer|safeTransferFrom)\s*\(/g),
+  ...observationHotPathSource.matchAll(/\b(sync|settle|take)\s*\(/g),
 ].map((match) => match[1]);
 if (tokenHandlingSignals.length > 0) {
   errors.push(
-    `token-handling/delta-settlement signal detected inside observation callbacks: ${tokenHandlingSignals.join(', ')}`,
+    `token-handling/delta-settlement signal detected inside observation hot path: ${tokenHandlingSignals.join(', ')}`,
   );
 }
-const hookDataSignals = [...callbackSource.matchAll(/\bhookData\b/g)].map((match) => match[0]);
+const hookDataSignals = [...observationHotPathSource.matchAll(/\bhookData\b/g)].map((match) => match[0]);
 if (hookDataSignals.length > 0) {
-  errors.push('hookData signal detected inside observation callbacks; starter routing must not require custom swap data');
+  errors.push('hookData signal detected inside observation hot path; starter routing must not require custom swap data');
 }
 const senderIdentitySignals = [
-  ...callbackSource.matchAll(/\bmsg\s*\.\s*sender\b/g),
-  ...callbackSource.matchAll(/\bsender\b/g),
+  ...observationHotPathSource.matchAll(/\bmsg\s*\.\s*sender\b/g),
+  ...observationHotPathSource.matchAll(/\bsender\b/g),
 ].map((match) => match[0]);
 if (senderIdentitySignals.length > 0) {
   errors.push(
-    'sender identity signal detected inside observation callbacks; starter hook must not authorize or classify users from msg.sender/router sender',
+    'sender identity signal detected inside observation hot path; starter hook must not authorize or classify users from msg.sender/router sender',
   );
 }
-const loopSignals = [...callbackSource.matchAll(/\b(for|while|do)\b/g)].map((match) => match[1]);
+const loopSignals = [...observationHotPathSource.matchAll(/\b(for|while|do)\b/g)].map((match) => match[1]);
 if (loopSignals.length > 0) {
   errors.push(
-    `loop signal detected inside observation callbacks: ${loopSignals.join(', ')}; hook callbacks must stay O(1) and bounded`,
+    `loop signal detected inside observation hot path: ${loopSignals.join(', ')}; hook callbacks and _evolveState must stay O(1) and bounded`,
   );
 }
 const stateWrites = [...source.matchAll(/\b(canonicalPoolId|currency0|currency1|poolFee|poolTickSpacing|expectedSqrtPriceX96|expectedInitialTick|artTokenIsCurrency0|isPoolBound|_state)\s*=/g)].map(
@@ -184,8 +194,8 @@ const checks = {
       ? `${trustedPoolManagerReads} trusted PoolManager.getSlot0 read(s) inside observation callbacks`
       : 'no PoolManager reads detected inside observation callbacks',
     untrustedExternalCallSignals.length > 0
-      ? `untrusted/external-looking callback call signals: ${untrustedExternalCallSignals.join(', ')}`
-      : 'no untrusted external-call signal detected inside observation callbacks',
+      ? `untrusted/external-call signal(s) detected inside observation hot path: ${untrustedExternalCallSignals.join(', ')}`
+      : 'no untrusted external-call signal detected inside observation hot path',
     usesTxOrigin
       ? 'tx.origin signal detected in hook source; this is forbidden for authorization'
       : 'no tx.origin signal detected in hook source',
@@ -196,17 +206,17 @@ const checks = {
       ? `dangerous runtime-control signal(s) detected in hook source: ${dangerousRuntimeControlSignals.join(', ')}`
       : 'no delegatecall or selfdestruct signal detected in hook source',
     tokenHandlingSignals.length > 0
-      ? `token-handling/delta-settlement signal(s) detected inside observation callbacks: ${tokenHandlingSignals.join(', ')}`
-      : 'no token transfer or PoolManager settlement signal detected inside observation callbacks',
+      ? `token-handling/delta-settlement signal(s) detected inside observation hot path: ${tokenHandlingSignals.join(', ')}`
+      : 'no token transfer or PoolManager settlement signal detected inside observation hot path',
     hookDataSignals.length > 0
-      ? 'hookData signal detected inside observation callbacks; custom swap data would need routing review'
-      : 'no hookData signal detected inside observation callbacks',
+      ? 'hookData signal detected inside observation hot path; custom swap data would need routing review'
+      : 'no hookData signal detected inside observation hot path',
     senderIdentitySignals.length > 0
-      ? 'sender identity signal detected inside observation callbacks; router/user identity handling would need explicit routing review'
-      : 'no msg.sender or router sender identity signal detected inside observation callbacks',
+      ? 'sender identity signal detected inside observation hot path; router/user identity handling would need explicit routing review'
+      : 'no msg.sender or router sender identity signal detected inside observation hot path',
     loopSignals.length > 0
-      ? `loop signal(s) detected inside observation callbacks: ${loopSignals.join(', ')}`
-      : 'no loop signal detected inside observation callbacks',
+      ? `loop signal(s) detected inside observation hot path: ${loopSignals.join(', ')}`
+      : 'no loop signal detected inside observation hot path',
     callbacksMissingPoolKeyValidation.length > 0
       ? `callback(s) missing full PoolKey validation: ${callbacksMissingPoolKeyValidation.join(', ')}`
       : 'all enabled observation callbacks call _validatePoolKey(key)',
@@ -224,14 +234,14 @@ const checks = {
     { item: 'No beforeSwap / remove-liquidity / return-delta hook powers enabled', pass: returnDeltaFlags.length === 0 && !permissions.beforeSwap && !permissions.beforeRemoveLiquidity },
     { item: 'Permission score stays in low/medium self-review band before external launch claims', pass: permissionRiskScore <= 5 },
     { item: 'Composite source risk score remains below high-risk band for local experiment packaging', pass: sourceRiskScore.total <= 12 },
-    { item: 'No untrusted external-call signal detected in observation callbacks', pass: untrustedExternalCallSignals.length === 0 },
+    { item: 'No untrusted external-call signal detected in observation callbacks or _evolveState', pass: untrustedExternalCallSignals.length === 0 },
     { item: 'No tx.origin authorization signal detected in hook source', pass: !usesTxOrigin },
     { item: 'No block.timestamp signal detected in hook source', pass: !usesBlockTimestamp },
     { item: 'No delegatecall or selfdestruct signal detected in hook source', pass: dangerousRuntimeControlSignals.length === 0 },
-    { item: 'No token transfer or PoolManager settlement signal detected in observation callbacks', pass: tokenHandlingSignals.length === 0 },
-    { item: 'No hookData dependency in observation callbacks', pass: hookDataSignals.length === 0 },
-    { item: 'No msg.sender/router sender identity dependency in observation callbacks', pass: senderIdentitySignals.length === 0 },
-    { item: 'No loop signal in observation callbacks', pass: loopSignals.length === 0 },
+    { item: 'No token transfer or PoolManager settlement signal detected in observation callbacks or _evolveState', pass: tokenHandlingSignals.length === 0 },
+    { item: 'No hookData dependency in observation callbacks or _evolveState', pass: hookDataSignals.length === 0 },
+    { item: 'No msg.sender/router sender identity dependency in observation callbacks or _evolveState', pass: senderIdentitySignals.length === 0 },
+    { item: 'No loop signal in observation callbacks or _evolveState', pass: loopSignals.length === 0 },
     { item: 'All enabled observation callbacks validate the full PoolKey before writing state', pass: callbacksMissingPoolKeyValidation.length === 0 },
     { item: 'Observation callbacks return zero deltas only', pass: afterSwapReturnsZeroDelta && afterAddLiquidityReturnsZeroDelta },
     { item: 'External current competition rules still require separate public-source verification before any submission wording', pass: true },

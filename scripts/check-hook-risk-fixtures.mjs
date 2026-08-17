@@ -142,7 +142,7 @@ const fixtures = [
       ),
     ),
     shouldPass: false,
-    mustInclude: 'token-handling/delta-settlement signal detected inside observation callbacks',
+    mustInclude: 'token-handling/delta-settlement signal detected inside observation hot path',
   },
   {
     name: 'callback-hookdata-dependency-rejected',
@@ -155,7 +155,7 @@ const fixtures = [
       ),
     ),
     shouldPass: false,
-    mustInclude: 'hookData signal detected inside observation callbacks',
+    mustInclude: 'hookData signal detected inside observation hot path',
   },
   {
     name: 'callback-sender-identity-rejected',
@@ -168,7 +168,7 @@ const fixtures = [
       ),
     ),
     shouldPass: false,
-    mustInclude: 'sender identity signal detected inside observation callbacks',
+    mustInclude: 'sender identity signal detected inside observation hot path',
   },
   {
     name: 'callback-loop-rejected',
@@ -181,7 +181,33 @@ const fixtures = [
       ),
     ),
     shouldPass: false,
-    mustInclude: 'loop signal detected inside observation callbacks',
+    mustInclude: 'loop signal detected inside observation hot path',
+  },
+  {
+    name: 'mapping-loop-rejected',
+    path: writeFixture(
+      'mapping-loop-rejected',
+      mutateOnce(
+        'mapping loop guard',
+        '        // --- counts + volume ---\n        if (e.isSwap) {',
+        '        for (uint256 i = 0; i < 2; ++i) {\n            s.entropy = keccak256(abi.encode(s.entropy, i));\n        }\n\n        // --- counts + volume ---\n        if (e.isSwap) {',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'loop signal detected inside observation hot path',
+  },
+  {
+    name: 'mapping-external-call-rejected',
+    path: writeFixture(
+      'mapping-external-call-rejected',
+      mutateOnce(
+        'mapping external-call guard',
+        '        // --- counts + volume ---\n        if (e.isSwap) {',
+        '        poolManager.getLiquidity(key.toId());\n\n        // --- counts + volume ---\n        if (e.isSwap) {',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'untrusted/external-call signal detected inside observation hot path: poolManager.getLiquidity',
   },
   {
     name: 'missing-poolkey-validation-rejected',
