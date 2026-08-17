@@ -261,6 +261,90 @@ contract ExampleV4HookTest is HookTestBase {
         assertTrue(e0 != e1 && e1 != e2, "entropy must advance");
     }
 
+    function testFuzz_directObservationBandsStayCapped(
+        int24 launchTick,
+        int128 amount0,
+        int128 amount1
+    )
+        public
+    {
+        launchTick = int24(
+            bound(launchTick, TickMath.MIN_TICK + TICK_SPACING, TickMath.MAX_TICK - TICK_SPACING)
+        );
+        launchTick -= launchTick % TICK_SPACING;
+        (ExampleV4Hook hook, PoolKey memory key,) = _boundPool(address(tokenA), launchTick);
+
+        vm.prank(address(manager));
+        hook.afterSwap(
+            address(swapRouter),
+            key,
+            SwapParams({
+                zeroForOne: amount0 >= 0,
+                amountSpecified: -1e15,
+                sqrtPriceLimitX96: TickMath.MAX_SQRT_PRICE - 1
+            }),
+            toBalanceDelta(amount0, amount1),
+            ""
+        );
+
+        IExampleHook.MarketState memory s = hook.getMarketState();
+        assertLe(s.drawdownBand, 10_000, "drawdown band must stay capped");
+        assertLe(s.recoveryBand, 10_000, "recovery band must stay capped");
+        assertEq(s.lastTick, launchTick, "direct callback reads PoolManager tick");
+    }
+
+    function test_directSwapVolumeSaturatesInsteadOfOverflowing() public {
+        (Currency c0,) = _sorted(address(tokenA), address(tokenB));
+        address art = Currency.unwrap(c0);
+        (ExampleV4Hook hook, PoolKey memory key,) = _boundPool(art, 0);
+        assertTrue(hook.artTokenIsCurrency0());
+
+        for (uint256 i = 0; i < 3; ++i) {
+            vm.prank(address(manager));
+            hook.afterSwap(
+                address(swapRouter),
+                key,
+                SwapParams({
+                    zeroForOne: false,
+                    amountSpecified: -1e15,
+                    sqrtPriceLimitX96: TickMath.MAX_SQRT_PRICE - 1
+                }),
+                toBalanceDelta(type(int128).max, 0),
+                ""
+            );
+        }
+
+        IExampleHook.MarketState memory s = hook.getMarketState();
+        assertEq(s.cumulativeBuyVolume, type(uint128).max, "buy volume should saturate");
+        assertEq(s.cumulativeSellVolume, 0, "sell volume unchanged");
+        assertEq(s.swapCount, 3, "all observations counted");
+    }
+
+    function test_afterAddLiquidityRejectsInt128OverflowBeforeStateWrite() public {
+        (ExampleV4Hook hook, PoolKey memory key,) = _boundPool(address(tokenA), 0);
+        bytes32 entropyBefore = hook.getMarketState().entropy;
+
+        vm.prank(address(manager));
+        vm.expectRevert(ExampleV4Hook.Int128Overflow.selector);
+        hook.afterAddLiquidity(
+            address(modifyRouter),
+            key,
+            ModifyLiquidityParams({
+                tickLower: -600,
+                tickUpper: 600,
+                liquidityDelta: int256(type(int128).max) + 1,
+                salt: bytes32(0)
+            }),
+            BalanceDeltaLibrary.ZERO_DELTA,
+            BalanceDeltaLibrary.ZERO_DELTA,
+            ""
+        );
+
+        IExampleHook.MarketState memory s = hook.getMarketState();
+        assertEq(s.liquidityEventCount, 0, "reverted observation must not increment");
+        assertEq(s.entropy, entropyBefore, "reverted observation must not advance entropy");
+    }
+
     // ---- focused callback gas ceilings ----
 
     function test_afterSwapDirectCallbackStaysBelowHardGasCeiling() public {
