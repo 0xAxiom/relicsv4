@@ -236,6 +236,32 @@ const fixtures = [
     mustInclude: 'callback(s) missing full PoolKey validation',
   },
   {
+    name: 'missing-initial-price-guard-rejected',
+    path: writeFixture(
+      'missing-initial-price-guard-rejected',
+      mutateOnce(
+        'afterInitialize initial price guard',
+        '        if (sqrtPriceX96 != expectedSqrtPriceX96 || tick != expectedInitialTick) {\n            revert UnexpectedInitialPrice(\n                expectedSqrtPriceX96, sqrtPriceX96, expectedInitialTick, tick\n            );\n        }\n        _state.lastTick = tick;',
+        '        _state.lastTick = tick;',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: '_afterInitialize must reject unexpected sqrtPriceX96/tick before writing market state',
+  },
+  {
+    name: 'late-initial-price-guard-rejected',
+    path: writeFixture(
+      'late-initial-price-guard-rejected',
+      mutateOnce(
+        'afterInitialize late price guard',
+        '        if (sqrtPriceX96 != expectedSqrtPriceX96 || tick != expectedInitialTick) {\n            revert UnexpectedInitialPrice(\n                expectedSqrtPriceX96, sqrtPriceX96, expectedInitialTick, tick\n            );\n        }\n        _state.lastTick = tick;',
+        '        _state.lastTick = tick;\n        if (sqrtPriceX96 != expectedSqrtPriceX96 || tick != expectedInitialTick) {\n            revert UnexpectedInitialPrice(\n                expectedSqrtPriceX96, sqrtPriceX96, expectedInitialTick, tick\n            );\n        }',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: '_afterInitialize must reject unexpected sqrtPriceX96/tick before writing market state',
+  },
+  {
     name: 'after-swap-nonzero-delta-rejected',
     path: writeFixture(
       'after-swap-nonzero-delta-rejected',

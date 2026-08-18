@@ -121,6 +121,17 @@ const callbacksMissingPoolKeyValidation = Object.entries(callbackBodies)
 if (callbacksMissingPoolKeyValidation.length > 0) {
   errors.push(`callback(s) missing full PoolKey validation: ${callbacksMissingPoolKeyValidation.join(', ')}`);
 }
+const afterInitializeBody = callbackBodies._afterInitialize;
+const afterInitializePriceGuard = /if\s*\(\s*sqrtPriceX96\s*!=\s*expectedSqrtPriceX96\s*\|\|\s*tick\s*!=\s*expectedInitialTick\s*\)\s*{[\s\S]*?revert\s+UnexpectedInitialPrice\s*\(/.test(afterInitializeBody);
+const firstAfterInitializeStateWrite = afterInitializeBody.search(/\b_state\s*\./);
+const afterInitializePriceGuardPosition = afterInitializeBody.search(/if\s*\(\s*sqrtPriceX96\s*!=\s*expectedSqrtPriceX96\s*\|\|\s*tick\s*!=\s*expectedInitialTick\s*\)/);
+const afterInitializeGuardsPriceBeforeStateWrite =
+  afterInitializePriceGuard
+    && afterInitializePriceGuardPosition !== -1
+    && (firstAfterInitializeStateWrite === -1 || afterInitializePriceGuardPosition < firstAfterInitializeStateWrite);
+if (!afterInitializeGuardsPriceBeforeStateWrite) {
+  errors.push('_afterInitialize must reject unexpected sqrtPriceX96/tick before writing market state');
+}
 const afterSwapReturnsZeroDelta = /return\s*\(\s*BaseHook\.afterSwap\.selector\s*,\s*0\s*\)\s*;/.test(callbackBodies._afterSwap);
 if (!afterSwapReturnsZeroDelta) errors.push('_afterSwap must return BaseHook.afterSwap.selector with zero int128 delta');
 const afterAddLiquidityReturnsZeroDelta = /return\s*\(\s*BaseHook\.afterAddLiquidity\.selector\s*,\s*BalanceDeltaLibrary\.ZERO_DELTA\s*\)\s*;/.test(callbackBodies._afterAddLiquidity);
@@ -227,6 +238,9 @@ const checks = {
     callbacksMissingPoolKeyValidation.length > 0
       ? `callback(s) missing full PoolKey validation: ${callbacksMissingPoolKeyValidation.join(', ')}`
       : 'all enabled observation callbacks call _validatePoolKey(key)',
+    afterInitializeGuardsPriceBeforeStateWrite
+      ? 'afterInitialize rejects an unexpected opening sqrtPriceX96/tick before state writes'
+      : 'afterInitialize missing expected opening-price guard before state writes',
     afterSwapReturnsZeroDelta && afterAddLiquidityReturnsZeroDelta
       ? 'afterSwap and afterAddLiquidity return zero deltas'
       : 'one or more observation callbacks no longer returns the expected zero delta',
@@ -251,6 +265,7 @@ const checks = {
     { item: 'No msg.sender/router sender identity dependency in observation callbacks or _evolveState', pass: senderIdentitySignals.length === 0 },
     { item: 'No loop signal in observation callbacks or _evolveState', pass: loopSignals.length === 0 },
     { item: 'All enabled observation callbacks validate the full PoolKey before writing state', pass: callbacksMissingPoolKeyValidation.length === 0 },
+    { item: 'afterInitialize rejects unexpected opening price before writing market state', pass: afterInitializeGuardsPriceBeforeStateWrite },
     { item: 'Observation callbacks return zero deltas only', pass: afterSwapReturnsZeroDelta && afterAddLiquidityReturnsZeroDelta },
     { item: 'External current competition rules still require separate public-source verification before any submission wording', pass: true },
   ],

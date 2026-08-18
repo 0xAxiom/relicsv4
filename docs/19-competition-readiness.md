@@ -51,8 +51,9 @@ The script parses `src/ExampleV4Hook.sol`, extracts `getHookPermissions()`, and 
 12. no `for` / `while` / `do` loop signal appears inside observation callbacks or `_evolveState`,
 13. `_evolveState` is located and included in the hot-path scan, so the customizable mapping seam cannot quietly add loops, token settlement, sender identity, block randomness, or unreviewed external-call dependencies,
 14. every enabled observation callback still calls `_validatePoolKey(key)` before it can write state,
-15. `afterSwap` and `afterAddLiquidity` still return zero deltas, and
-16. the permission risk score remains in the low self-review band.
+15. `afterInitialize` still rejects an unexpected opening `sqrtPriceX96` / tick before writing market state,
+16. `afterSwap` and `afterAddLiquidity` still return zero deltas, and
+17. the permission risk score remains in the low self-review band.
 
 It also emits a composite source-risk score using the v4 security-foundations categories:
 permissions, callback external-call surface, mutable-state complexity, upgradeability signals, and
@@ -71,11 +72,11 @@ hook source. The current source must pass, while every synthetic one-bit permiss
 `block.prevrandao` usage, synthetic `delegatecall` / `selfdestruct` runtime-control signals, synthetic callback-local token handling,
 synthetic hookData dependence, synthetic sender-identity dependence, synthetic callback loops,
 synthetic `_evolveState` loops, synthetic `_evolveState` external-call dependencies, missing PoolKey
-validation, and non-zero observation callback deltas must fail with the expected reason. This keeps
+validation, missing or late initial-price validation, and non-zero observation callback deltas must fail with the expected reason. This keeps
 the local competition/readiness gate honest: it is not enough for the happy-path source to pass; the
 guard itself has to prove it catches permission, authorization, entropy, runtime-control,
 token-accounting, routing-data, sender-identity, boundedness, customizable mapping drift,
-pool-validation, and zero-delta drift across the whole v4 flag matrix called out by the v4 security
+pool-validation, opening-price guard drift, and zero-delta drift across the whole v4 flag matrix called out by the v4 security
 checklist.
 
 ## Public-source intake before any external claim
