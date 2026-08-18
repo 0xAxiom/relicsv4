@@ -87,6 +87,10 @@ const usesTxOrigin = /\btx\s*\.\s*origin\b/.test(source);
 if (usesTxOrigin) errors.push('tx.origin authorization signal detected; hooks must not rely on transaction origin');
 const usesBlockTimestamp = /\bblock\s*\.\s*timestamp\b/.test(source);
 if (usesBlockTimestamp) errors.push('block.timestamp signal detected; hook entropy and authorization must not depend on timestamps');
+const usesBlockPrevrandao = /\bblock\s*\.\s*prevrandao\b/.test(source);
+if (usesBlockPrevrandao) {
+  errors.push('block.prevrandao signal detected; observation hook entropy must come from pool events, not block randomness');
+}
 const dangerousRuntimeControlSignals = [
   ...source.matchAll(/\b(delegatecall|selfdestruct)\b/gi),
 ].map((match) => match[1]);
@@ -202,6 +206,9 @@ const checks = {
     usesBlockTimestamp
       ? 'block.timestamp signal detected in hook source; this is forbidden for hook entropy/authorization'
       : 'no block.timestamp signal detected in hook source',
+    usesBlockPrevrandao
+      ? 'block.prevrandao signal detected in hook source; observation hook entropy must stay event-derived'
+      : 'no block.prevrandao signal detected in hook source',
     dangerousRuntimeControlSignals.length > 0
       ? `dangerous runtime-control signal(s) detected in hook source: ${dangerousRuntimeControlSignals.join(', ')}`
       : 'no delegatecall or selfdestruct signal detected in hook source',
@@ -237,6 +244,7 @@ const checks = {
     { item: 'No untrusted external-call signal detected in observation callbacks or _evolveState', pass: untrustedExternalCallSignals.length === 0 },
     { item: 'No tx.origin authorization signal detected in hook source', pass: !usesTxOrigin },
     { item: 'No block.timestamp signal detected in hook source', pass: !usesBlockTimestamp },
+    { item: 'No block.prevrandao randomness signal detected in hook source', pass: !usesBlockPrevrandao },
     { item: 'No delegatecall or selfdestruct signal detected in hook source', pass: dangerousRuntimeControlSignals.length === 0 },
     { item: 'No token transfer or PoolManager settlement signal detected in observation callbacks or _evolveState', pass: tokenHandlingSignals.length === 0 },
     { item: 'No hookData dependency in observation callbacks or _evolveState', pass: hookDataSignals.length === 0 },

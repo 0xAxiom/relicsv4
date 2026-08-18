@@ -364,7 +364,7 @@
     },
     {
       "path": "docs/04-the-hook.md",
-      "sha256": "84afe1ff61e3adc2046bcdfb7e8c3b88ff996dd3fb40e55ff84965245bbfb681",
+      "sha256": "446ecbdc31beb1e4809d6487db33559fdf27474e8ed4bf487552006bc9f51d74",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
@@ -469,7 +469,7 @@
     },
     {
       "path": "docs/19-competition-readiness.md",
-      "sha256": "a44556ffe28035fac6ed2856c699c52dbc4a078295f1655dd0b2b113e1250859",
+      "sha256": "74e856a6e69dedac0cf4d7b2ce91294f43e1ec87d2210b0e98b82e7c10189ca0",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
@@ -616,14 +616,14 @@
     },
     {
       "path": "scripts/check-hook-risk-fixtures.mjs",
-      "sha256": "cf1b9c1c3d4c8d00548535a7b114496191888470f7a141952368431f25036fe5",
+      "sha256": "93db0b80c707b072159b47c20527b3fd00cf0d5e830949efc63d8a2b887b8aaf",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
     },
     {
       "path": "scripts/check-hook-risk.mjs",
-      "sha256": "f64483864070e46344c1a594d967a402efc18fd0b36e7ff8f0a6fea0e6bdc8e6",
+      "sha256": "8c87636eac52b8cebc5c885273bfc045bf3cb5fcae8a45c409e31889779582e9",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
@@ -679,7 +679,7 @@
     },
     {
       "path": "src/ExampleV4Hook.sol",
-      "sha256": "156900ba67fcf2d1c86cf77f6831921fb79406c9cf186e0f20a77d2d25795212",
+      "sha256": "e302fc1f861f1d66d1b7a8d01d1aea9fb2eac5db88929f66a7c52e6752a3eb7f",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
@@ -826,7 +826,7 @@
     },
     {
       "path": "test/unit/ExampleV4Hook.t.sol",
-      "sha256": "f61ccd08c76c963048b4a7f7aaa12d35f77e689afd315c0844039e5528bf62a9",
+      "sha256": "e542d76404df5b0c5287f24407a43b1544872c313bc14e3c040ebc908e6716bb",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true

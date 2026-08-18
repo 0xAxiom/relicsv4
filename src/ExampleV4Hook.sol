@@ -88,6 +88,7 @@ contract ExampleV4Hook is BaseHook, Ownable, IExampleHook {
         uint256 volume; // (swaps) magnitude of the art-token flow
         int128 liquidityDelta; // (liquidity) signed liquidity change
         int24 tick; // pool tick after the event
+        uint64 observationBlock; // block number captured by callback plumbing, never randomness
     }
 
     /// @notice The art ERC-20 that must be one of the pool currencies.
@@ -245,7 +246,8 @@ contract ExampleV4Hook is BaseHook, Ownable, IExampleHook {
             isBuy: artAmount >= 0,
             volume: _abs(artAmount),
             liquidityDelta: 0,
-            tick: tick
+            tick: tick,
+            observationBlock: uint64(block.number)
         });
         _state = _evolveState(_state, e);
         emit SwapObserved(canonicalPoolId, amount0, amount1, tick, _state.swapCount);
@@ -272,7 +274,8 @@ contract ExampleV4Hook is BaseHook, Ownable, IExampleHook {
             isBuy: false,
             volume: 0,
             liquidityDelta: _toInt128(params.liquidityDelta),
-            tick: tick
+            tick: tick,
+            observationBlock: uint64(block.number)
         });
         _state = _evolveState(_state, e);
         emit LiquidityObserved(canonicalPoolId, e.liquidityDelta, tick, _state.liquidityEventCount);
@@ -284,8 +287,8 @@ contract ExampleV4Hook is BaseHook, Ownable, IExampleHook {
     // CUSTOMIZE ── THE MARKET → ART MAPPING
     //
     // This is the heart of the collection. Given the current `MarketState` and one `MarketEvent`,
-    // return the next `MarketState`. It is `view` (reads block data) and does NOTHING external —
-    // keep it that way so it can never affect swaps. No loops, no external calls, no NFT work.
+    // return the next `MarketState`. It is pure and does NOTHING external — keep it that way so it
+    // can never affect swaps. No block randomness, no loops, no external calls, no NFT work.
     //
     // Ideas: make buys warm the palette (via drawdown/recovery), make volatility fracture the
     // geometry, make sell pressure darken it, make liquidity events add structure. See the
@@ -296,7 +299,7 @@ contract ExampleV4Hook is BaseHook, Ownable, IExampleHook {
         MarketEvent memory e
     )
         internal
-        view
+        pure
         returns (MarketState memory)
     {
         // --- counts + volume ---
@@ -342,11 +345,9 @@ contract ExampleV4Hook is BaseHook, Ownable, IExampleHook {
         s.epoch = (s.swapCount * EPOCH_SWAP_WEIGHT + s.liquidityEventCount * EPOCH_LIQUIDITY_WEIGHT)
             / EVENTS_PER_EPOCH;
         s.lastTick = e.tick;
-        s.lastActivityBlock = uint64(block.number);
+        s.lastActivityBlock = e.observationBlock;
         s.entropy = keccak256(
-            abi.encode(
-                s.entropy, e.isSwap, e.isBuy, e.volume, e.tick, block.number, block.prevrandao
-            )
+            abi.encode(s.entropy, e.isSwap, e.isBuy, e.volume, e.tick, e.observationBlock)
         );
         return s;
     }

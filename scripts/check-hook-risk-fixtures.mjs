@@ -106,6 +106,19 @@ const fixtures = [
     mustInclude: 'block.timestamp signal detected',
   },
   {
+    name: 'block-prevrandao-rejected',
+    path: writeFixture(
+      'block-prevrandao-rejected',
+      mutateOnce(
+        'block prevrandao guard',
+        'function getMarketState() external view returns (MarketState memory) {',
+        'function unsafePrevrandaoProbe() external view returns (uint256) { return block.prevrandao; }\n\n    function getMarketState() external view returns (MarketState memory) {',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'block.prevrandao signal detected',
+  },
+  {
     name: 'delegatecall-rejected',
     path: writeFixture(
       'delegatecall-rejected',
