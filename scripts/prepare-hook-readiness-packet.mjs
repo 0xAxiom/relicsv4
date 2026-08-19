@@ -61,6 +61,18 @@ const commands = [
     why: 'fixture-backed proof that high-risk permission drift is rejected by the static gate',
   },
   {
+    id: 'hook-gas-ceilings',
+    command: 'npm',
+    args: ['run', 'hook:gas-ceilings'],
+    why: 'static guard that focused hook callback gas tests remain pinned to v4 security hard ceilings',
+  },
+  {
+    id: 'hook-gas-ceilings-fixtures',
+    command: 'npm',
+    args: ['run', 'hook:gas-ceilings:fixtures'],
+    why: 'fixture-backed proof that raised callback gas ceilings or missing gas tests are rejected',
+  },
+  {
     id: 'hook-readiness-fixtures',
     command: 'npm',
     args: ['run', 'hook:readiness:fixtures'],

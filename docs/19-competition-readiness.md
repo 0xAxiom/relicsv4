@@ -33,6 +33,8 @@ Run:
 ```bash
 npm run hook:risk
 npm run hook:risk:fixtures
+npm run hook:gas-ceilings
+npm run hook:gas-ceilings:fixtures
 ```
 
 The script parses `src/ExampleV4Hook.sol`, extracts `getHookPermissions()`, and fails closed unless:
@@ -65,6 +67,13 @@ source/rules verification.
 This is a static source check. It complements, but does not replace, Foundry unit/fuzz/invariant
 tests, gas profiling, fork rehearsal, source verification, independent review, and live runtime
 checks.
+
+`npm run hook:gas-ceilings` separately guards the gas-budget tests themselves. It parses
+`test/unit/ExampleV4Hook.t.sol` and fails closed unless the focused `afterSwap` and
+`afterAddLiquidity` callback gas tests exist, assert against named ceiling constants, and keep those
+constants at or below the 100,000 gas hard ceiling from the v4 security checklist. The fixture
+variant proves raised ceilings, renamed tests, and missing assertions are rejected before a readiness
+packet can treat gas evidence as meaningful.
 
 `npm run hook:risk:fixtures` exercises the static gate against temporary mutated copies of the
 hook source. The current source must pass, while every synthetic one-bit permission drift across all
@@ -102,6 +111,8 @@ A review packet should include real outputs, not prose alone:
 
 - `npm run hook:risk`
 - `npm run hook:risk:fixtures`
+- `npm run hook:gas-ceilings`
+- `npm run hook:gas-ceilings:fixtures`
 - `npm run hook:readiness:fixtures`
 - `forge build`
 - focused hook tests, e.g. `forge test --match-contract ExampleV4HookTest`
