@@ -60,6 +60,19 @@ function basePacket() {
     chainId: null,
     permissions: { actualMask: '0x1440' },
     propertiesForHumanReview: { returnsDelta: false, upgradeable: 'requires deployed-bytecode/proxy-slot checks' },
+    competitionRulesIntake: {
+      status: 'not-verified',
+      eligibilityClaimed: false,
+      rulesUrl: null,
+      accessDate: null,
+      allowedChains: null,
+      deadline: null,
+      judgingCriteria: null,
+      submissionDestination: null,
+      requiredArtifacts: null,
+      licensingTerms: null,
+      unauditedEducationalExamplesEligible: null,
+    },
   };
 
   const routingDraft = {
@@ -153,6 +166,24 @@ const fixtures = [
     },
     shouldPass: false,
     mustInclude: 'routing draft must stay separate from Hooklist/competition intake',
+  },
+  {
+    name: 'competition-eligibility-claim-rejected',
+    mutate: (packet) => {
+      packet.hooklistDraft.competitionRulesIntake.status = 'verified';
+      packet.hooklistDraft.competitionRulesIntake.eligibilityClaimed = true;
+      packet.hooklistDraft.competitionRulesIntake.rulesUrl = 'https://example.invalid/rules';
+    },
+    shouldPass: false,
+    mustInclude: 'competition rules intake must remain not-verified until live public rules are checked',
+  },
+  {
+    name: 'competition-deadline-claim-rejected',
+    mutate: (packet) => {
+      packet.hooklistDraft.competitionRulesIntake.deadline = '2026-12-31T23:59:59Z';
+    },
+    shouldPass: false,
+    mustInclude: 'competition deadline must stay null until live public rules are checked',
   },
 ];
 

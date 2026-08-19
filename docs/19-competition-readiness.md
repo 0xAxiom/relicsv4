@@ -126,7 +126,9 @@ This writes:
   permission and composite source-risk scores.
 - `output/hook-readiness/latest/hook-readiness.md` — a human-readable copy of the same evidence.
 - `output/hook-readiness/latest/hooklist-local-draft.json` — a local Hooklist/competition intake
-  draft with deployment fields deliberately left null and `liveUpstreamSchemaChecked: false`.
+  draft with deployment fields deliberately left null, `liveUpstreamSchemaChecked: false`, and a
+  `competitionRulesIntake` block whose live-rule fields remain null until a human verifies current
+  public competition rules.
 - `output/hook-readiness/latest/routing-local-draft.json` — a separate local routing-review draft
   that keeps routing facts and required live quote/swap checks separate from Hooklist or contest
   review.
@@ -134,15 +136,17 @@ This writes:
 `npm run hook:readiness:check` is a deterministic guard for the generated packet. It validates
 that the packet still says `submissionStatus: not-submitted`, keeps deployment identifiers null,
 preserves the Hooklist/routing separation, carries command evidence, pins the local hook mask to
-`0x1440`, matches the current checkout's Git HEAD and `src/ExampleV4Hook.sol` SHA-256, and refuses
-any packet that implies audit, deployment, routing approval, or competition acceptance from
-local-only evidence. If the hook source or commit moves, regenerate the packet instead of reusing
-stale command output.
+`0x1440`, matches the current checkout's Git HEAD and `src/ExampleV4Hook.sol` SHA-256, keeps
+competition-rule fields `not-verified` / null until backed by current public sources, and refuses
+any packet that implies audit, deployment, routing approval, competition eligibility, or competition
+acceptance from local-only evidence. If the hook source or commit moves, regenerate the packet
+instead of reusing stale command output.
 
 `npm run hook:readiness:fixtures` fixture-tests the packet checker itself against temporary local
 packets. The valid local packet must pass, while stale Git/source hashes, return-delta drift,
-deployment claims, and Hooklist/routing conflation must fail with the expected reason. This keeps
-the local readiness evidence from becoming another stale witness.
+deployment claims, Hooklist/routing conflation, and unsourced competition eligibility/deadline claims
+must fail with the expected reason. This keeps the local readiness evidence from becoming another
+stale witness.
 
 The draft files are scaffolding for human review, not submissions and not schema-valid proof that a
 live upstream process will accept them. The packet is written through a temporary directory and then
