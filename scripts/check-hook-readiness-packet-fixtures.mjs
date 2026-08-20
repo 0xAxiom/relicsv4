@@ -28,12 +28,17 @@ function basePacket() {
     caveat:
       'This packet is not an audit, deployment proof, Hooklist listing, routing approval, competition submission, or competition acceptance.',
     commands: [
-      'npm run hook:risk',
-      'npm run hook:risk:fixtures',
-      'forge build',
-      'forge test --match-contract ExampleV4HookTest',
-      'git diff --check',
-    ].map((command) => ({ command, status: 0, pass: true })),
+      ['hook-risk', 'npm run hook:risk'],
+      ['hook-risk-fixtures', 'npm run hook:risk:fixtures'],
+      ['hook-gas-ceilings', 'npm run hook:gas-ceilings'],
+      ['hook-gas-ceilings-fixtures', 'npm run hook:gas-ceilings:fixtures'],
+      ['hook-readiness-fixtures', 'npm run hook:readiness:fixtures'],
+      ['forge-build', 'forge build'],
+      ['hook-tests', 'forge test --match-contract ExampleV4HookTest'],
+      ['hook-gas-report', 'forge test --match-contract ExampleV4HookTest --gas-report'],
+      ['docs-links', 'node scripts/check-links.mjs'],
+      ['diff-check', 'git diff --check'],
+    ].map(([id, command]) => ({ id, command, status: 0, pass: true })),
     hookRisk: {
       actualMask: '0x1440',
       expectedMask: '0x1440',
@@ -140,6 +145,15 @@ const fixtures = [
     },
     shouldPass: false,
     mustInclude: 'hook source hash must match the current ExampleV4Hook.sol',
+  },
+  {
+    name: 'missing-required-command-rejected',
+    mutate: (packet) => {
+      packet.evidence.commands = packet.evidence.commands.filter((command) => command.id !== 'hook-gas-report');
+      packet.evidence.summary.passed = packet.evidence.commands.length;
+    },
+    shouldPass: false,
+    mustInclude: 'release evidence must include required command id hook-gas-report',
   },
   {
     name: 'return-delta-drift-rejected',

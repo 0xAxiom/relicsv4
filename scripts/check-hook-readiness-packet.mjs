@@ -59,6 +59,32 @@ function expect(condition, message) {
   if (!condition) errors.push(message);
 }
 
+const requiredCommandIds = [
+  'hook-risk',
+  'hook-risk-fixtures',
+  'hook-gas-ceilings',
+  'hook-gas-ceilings-fixtures',
+  'hook-readiness-fixtures',
+  'forge-build',
+  'hook-tests',
+  'hook-gas-report',
+  'docs-links',
+  'diff-check',
+];
+const expectedCommandsById = new Map([
+  ['hook-risk', 'npm run hook:risk'],
+  ['hook-risk-fixtures', 'npm run hook:risk:fixtures'],
+  ['hook-gas-ceilings', 'npm run hook:gas-ceilings'],
+  ['hook-gas-ceilings-fixtures', 'npm run hook:gas-ceilings:fixtures'],
+  ['hook-readiness-fixtures', 'npm run hook:readiness:fixtures'],
+  ['forge-build', 'forge build'],
+  ['hook-tests', 'forge test --match-contract ExampleV4HookTest'],
+  ['hook-gas-report', 'forge test --match-contract ExampleV4HookTest --gas-report'],
+  ['docs-links', 'node scripts/check-links.mjs'],
+  ['diff-check', 'git diff --check'],
+]);
+const commandsById = new Map((evidence.commands ?? []).map((command) => [command.id, command]));
+
 expect(evidence.submissionStatus === 'not-submitted', 'release evidence must remain not-submitted');
 expect(evidence.scope === 'local-readiness-evidence-only', 'release evidence scope must stay local-only');
 expect(evidence.summary?.pass === true, 'release evidence summary must pass before packet is reusable');
@@ -67,9 +93,21 @@ expect(
   evidence.hookSourceSha256 === currentHookSourceSha256,
   'release evidence hook source hash must match the current ExampleV4Hook.sol; regenerate the packet',
 );
-expect(Array.isArray(evidence.commands) && evidence.commands.length >= 5, 'release evidence must include command evidence');
-expect(evidence.commands.every((command) => typeof command.command === 'string' && typeof command.status === 'number'), 'every command must record command text and exit status');
+expect(Array.isArray(evidence.commands) && evidence.commands.length >= requiredCommandIds.length, 'release evidence must include the full required command evidence set');
+expect(evidence.commands.every((command) => typeof command.id === 'string' && typeof command.command === 'string' && typeof command.status === 'number'), 'every command must record id, command text, and exit status');
 expect(evidence.commands.every((command) => command.pass === (command.status === 0)), 'command pass flags must match zero exit status');
+for (const id of requiredCommandIds) {
+  const command = commandsById.get(id);
+  expect(Boolean(command), `release evidence must include required command id ${id}`);
+  expect(command?.command === expectedCommandsById.get(id), `required command ${id} must be recorded as ${expectedCommandsById.get(id)}`);
+  expect(command?.pass === true, `required command ${id} must pass before packet reuse`);
+}
+if (evidence.summary?.fullSuiteIncluded === true) {
+  const fullSuite = commandsById.get('forge-test');
+  expect(Boolean(fullSuite), 'full-suite packets must include forge-test command evidence');
+  expect(fullSuite?.command === 'forge test', 'full-suite forge-test command must be recorded as forge test');
+  expect(fullSuite?.pass === true, 'full-suite forge-test command must pass before packet reuse');
+}
 expect(evidence.hookRisk?.actualMask === '0x1440', 'hook risk actual mask must be 0x1440');
 expect(evidence.hookRisk?.expectedMask === '0x1440', 'hook risk expected mask must be 0x1440');
 expect((evidence.hookRisk?.returnDeltaFlagsEnabled ?? []).length === 0, 'return-delta flags must be empty');
