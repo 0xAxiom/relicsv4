@@ -130,6 +130,7 @@ taking it on-chain.
 forge test                       # unit + fuzz + invariant + local deployment integration
 forge test --match-path "test/fork/*"   # fork tests (self-skip if MAINNET_RPC_URL is unset)
 forge build --sizes | grep -E "Renderer"   # EIP-170 budget check (all art systems)
+npm run public-claims                       # guard public docs against unsafe launch claims
 ```
 
 Test layout: `test/unit`, `test/fuzz`, `test/invariant`, `test/fork`, `test/deployment`, with

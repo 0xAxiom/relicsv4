@@ -79,6 +79,18 @@ const commands = [
     why: 'fixture-backed proof that stale packets, deployment claims, return-delta drift, and routing conflation are rejected',
   },
   {
+    id: 'public-claims',
+    command: 'npm',
+    args: ['run', 'public-claims'],
+    why: 'public README/docs wording guard against audit, endorsement, guarantee, routing approval, competition acceptance, and LP-burn claims',
+  },
+  {
+    id: 'public-claims-fixtures',
+    command: 'npm',
+    args: ['run', 'public-claims:fixtures'],
+    why: 'fixture-backed proof that unsafe public claims fail while explicit negated caveats pass',
+  },
+  {
     id: 'forge-build',
     command: 'forge',
     args: ['build'],

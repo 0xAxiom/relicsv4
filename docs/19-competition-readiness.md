@@ -35,6 +35,8 @@ npm run hook:risk
 npm run hook:risk:fixtures
 npm run hook:gas-ceilings
 npm run hook:gas-ceilings:fixtures
+npm run public-claims
+npm run public-claims:fixtures
 ```
 
 The script parses `src/ExampleV4Hook.sol`, extracts `getHookPermissions()`, and fails closed unless:
@@ -88,6 +90,12 @@ token-accounting, routing-data, sender-identity, boundedness, customizable mappi
 pool-validation, opening-price guard drift, and zero-delta drift across the whole v4 flag matrix called out by the v4 security
 checklist.
 
+`npm run public-claims` scans README, SECURITY, CONTRIBUTING, and `docs/*.md` for public wording
+that would overstate this starter's status: audit claims, production-ready claims, guarantees,
+endorsement claims, routing/competition approval claims, and "LP burned" language. Explicit negative
+caveats such as "not audited" and "not production-ready" are allowed. The fixture variant proves the
+unsafe forms fail while the required caveat forms still pass.
+
 ## Public-source intake before any external claim
 
 Before claiming eligibility for any current competition or registry process:
@@ -114,6 +122,8 @@ A review packet should include real outputs, not prose alone:
 - `npm run hook:gas-ceilings`
 - `npm run hook:gas-ceilings:fixtures`
 - `npm run hook:readiness:fixtures`
+- `npm run public-claims`
+- `npm run public-claims:fixtures`
 - `forge build`
 - focused hook tests, e.g. `forge test --match-contract ExampleV4HookTest`
 - focused hook gas profile, e.g. `forge test --match-contract ExampleV4HookTest --gas-report`
