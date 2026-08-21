@@ -1,0 +1,57 @@
+name: hook-readiness
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Local evidence gates only. This workflow uses no secrets, performs no deployments,
+# and submits nothing to Hooklist, routing review, or any competition process.
+permissions:
+  contents: read
+
+jobs:
+  static-readiness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: install public npm dependencies
+        run: npm ci || npm install
+      - name: hook permission and source-risk gate
+        run: npm run hook:risk
+      - name: hook risk fixture proofs
+        run: npm run hook:risk:fixtures
+      - name: hook gas-ceiling test guard
+        run: npm run hook:gas-ceilings
+      - name: hook gas-ceiling fixture proofs
+        run: npm run hook:gas-ceilings:fixtures
+      - name: readiness packet checker fixture proofs
+        run: npm run hook:readiness:fixtures
+      - name: public claims guard
+        run: npm run public-claims
+      - name: public claims fixture proofs
+        run: npm run public-claims:fixtures
+      - name: docs link check
+        run: node scripts/check-links.mjs
+
+  foundry-hook-evidence:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+      - name: forge build
+        run: forge build
+      - name: focused hook tests
+        run: forge test --match-contract ExampleV4HookTest -vvv
+      - name: focused hook gas report
+        run: forge test --match-contract ExampleV4HookTest --gas-report
+      - name: diff whitespace guard
+        run: git diff --check
