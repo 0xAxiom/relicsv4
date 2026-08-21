@@ -11,7 +11,11 @@ import { PoolId } from "@uniswap/v4-core/src/types/PoolId.sol";
 import { IHooks } from "@uniswap/v4-core/src/interfaces/IHooks.sol";
 import { TickMath } from "@uniswap/v4-core/src/libraries/TickMath.sol";
 import { Hooks } from "@uniswap/v4-core/src/libraries/Hooks.sol";
-import { BalanceDeltaLibrary, toBalanceDelta } from "@uniswap/v4-core/src/types/BalanceDelta.sol";
+import {
+    BalanceDelta,
+    BalanceDeltaLibrary,
+    toBalanceDelta
+} from "@uniswap/v4-core/src/types/BalanceDelta.sol";
 import { SwapParams, ModifyLiquidityParams } from "@uniswap/v4-core/src/types/PoolOperation.sol";
 import { BaseHook } from "@openzeppelin/uniswap-hooks/src/base/BaseHook.sol";
 
@@ -94,6 +98,46 @@ contract ExampleV4HookTest is HookTestBase {
             BalanceDeltaLibrary.ZERO_DELTA,
             ""
         );
+    }
+
+    function test_poolManagerObservationCallbacksReturnOnlySelectorsAndZeroDeltas() public {
+        (ExampleV4Hook hook, PoolKey memory key, uint160 sqrtPriceX96) =
+            _boundPool(address(tokenA), 0);
+
+        vm.prank(address(manager));
+        bytes4 initializeSelector = hook.afterInitialize(address(swapRouter), key, sqrtPriceX96, 0);
+        assertEq(initializeSelector, BaseHook.afterInitialize.selector);
+
+        vm.prank(address(manager));
+        (bytes4 addLiquiditySelector, BalanceDelta liquidityDelta) = hook.afterAddLiquidity(
+            address(modifyRouter),
+            key,
+            ModifyLiquidityParams({
+                tickLower: -600, tickUpper: 600, liquidityDelta: 1e21, salt: bytes32(0)
+            }),
+            BalanceDeltaLibrary.ZERO_DELTA,
+            BalanceDeltaLibrary.ZERO_DELTA,
+            ""
+        );
+        assertEq(addLiquiditySelector, BaseHook.afterAddLiquidity.selector);
+        assertEq(
+            BalanceDelta.unwrap(liquidityDelta), BalanceDelta.unwrap(BalanceDeltaLibrary.ZERO_DELTA)
+        );
+
+        vm.prank(address(manager));
+        (bytes4 swapSelector, int128 swapDelta) = hook.afterSwap(
+            address(swapRouter),
+            key,
+            SwapParams({
+                zeroForOne: false,
+                amountSpecified: -1e15,
+                sqrtPriceLimitX96: TickMath.MAX_SQRT_PRICE - 1
+            }),
+            toBalanceDelta(1e15, -1e15),
+            ""
+        );
+        assertEq(swapSelector, BaseHook.afterSwap.selector);
+        assertEq(swapDelta, 0, "afterSwap must never return a custom delta");
     }
 
     // ---- binding + init price ----
