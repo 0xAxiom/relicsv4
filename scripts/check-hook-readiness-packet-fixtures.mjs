@@ -201,6 +201,22 @@ const fixtures = [
     shouldPass: false,
     mustInclude: 'competition deadline must stay null until live public rules are checked',
   },
+  {
+    name: 'generated-audit-claim-rejected',
+    mutate: (packet) => {
+      packet.markdown += '\nThis hook is audited by an external reviewer.\n';
+    },
+    shouldPass: false,
+    mustInclude: 'generated readiness packet must not include unsafe public claim wording',
+  },
+  {
+    name: 'generated-routing-approval-claim-rejected',
+    mutate: (packet) => {
+      packet.routingDraft.caveat = 'This hook is approved for routing.';
+    },
+    shouldPass: false,
+    mustInclude: 'generated readiness packet must not include unsafe public claim wording',
+  },
 ];
 
 try {

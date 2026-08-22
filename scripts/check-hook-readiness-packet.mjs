@@ -59,6 +59,78 @@ function expect(condition, message) {
   if (!condition) errors.push(message);
 }
 
+const unsafeClaimRules = [
+  {
+    id: 'lp-burned',
+    pattern: /\b(?:LP|liquidity)\s+burn(?:ed|t|s|ing)?\b/i,
+    allowed: /\b(?:never|avoid|remove|unsupported|unsafe|overstate|language|wording|not|no)\b[^\n]{0,160}\b(?:LP|liquidity)[^\n]{0,60}\bburn|\b(?:LP|liquidity)[^\n]{0,60}\bburn[^\n]{0,160}\b(?:never|avoid|remove|unsupported|unsafe|overstate|language|wording|say|not|no)\b/i,
+  },
+  {
+    id: 'audited-claim',
+    pattern: /\b(?:audited|audit(?:ed)?\s+by|externally\s+audited)\b/i,
+    allowed: /\b(?:not|never|no|without|unaudited|un-audited|not\s+externally|avoid|remove|unsupported|unsafe|overstate|claim|claims|wording)\b[^\n]{0,160}\b(?:audited|audit|auditor)|\baudit(?:or|s|ed)?\b[^\n]{0,160}\b(?:not|never|no|without|unaudited|un-audited|avoid|remove|unsupported|unsafe|overstate|claim|claims|wording)|\?/i,
+  },
+  {
+    id: 'production-ready-claim',
+    pattern: /\bproduction[-\s]?ready\b/i,
+    allowed: /\b(?:not|never|no|unsupported|avoid|without|remove|unsafe|overstate|claim|claims|wording)\b[^\n]{0,160}\bproduction[-\s]?ready\b|\bproduction[-\s]?ready\b[^\n]{0,160}\b(?:not|never|no|unsupported|avoid|without|remove|unsafe|overstate|claim|claims|wording)|\?/i,
+  },
+  {
+    id: 'guarantee-claim',
+    pattern: /\bguarantee(?:d|s)?\b/i,
+    allowed: /\b(?:not|never|no|without|avoid|remove|unsupported|unsafe|overstate|claim|claims|wording)\b[^\n]{0,160}\bguarantee(?:d|s)?\b|\bguarantee(?:d|s)?\b[^\n]{0,160}\b(?:not|never|no|without|avoid|remove|unsupported|unsafe|overstate|claim|claims|wording)\b/i,
+  },
+  {
+    id: 'endorsement-claim',
+    pattern: /\b(?:endorsed\s+by|endorsed|endorsement)\b/i,
+    allowed: /\b(?:not|never|no|without|unsupported|affiliated\s+with\s+or|avoid|remove|unsafe|overstate|claim|claims|wording)\b[^\n]{0,160}\b(?:endorsed|endorsement)|\b(?:endorsed|endorsement)\b[^\n]{0,160}\b(?:not|never|no|without|unsupported|avoid|remove|unsafe|overstate|claim|claims|wording)\b/i,
+  },
+  {
+    id: 'approval-claim',
+    pattern: /\b(?:approved|accepted|allowlisted|listed)\b/i,
+    allowed: /\b(?:not|never|no|without|unsupported|does\s+not|do\s+not|before\s+claiming|proof\s+of|avoid|remove|separate\s+from|human\s+review|re-check)\b[^\n]{0,160}\b(?:approved|accepted|allowlisted|listed|listing|approval|acceptance|allowlisting)|\b(?:approved|accepted|allowlisted|listed|listing|approval|acceptance|allowlisting)\b[^\n]{0,160}\b(?:not|never|no|without|unsupported|does\s+not|do\s+not|before\s+claiming|proof\s+of|avoid|remove|separate\s+from|human\s+review|re-check)\b/i,
+  },
+];
+
+function unsafeClaimFindings(file, text) {
+  return text.split('\n').flatMap((line, index) =>
+    unsafeClaimRules
+      .filter((rule) => rule.pattern.test(line) && !rule.allowed.test(line))
+      .map((rule) => `${file}:${index + 1} [${rule.id}] ${line.trim()}`),
+  );
+}
+
+function packetEvidenceForClaimScan(rawEvidence) {
+  return {
+    ...rawEvidence,
+    commands: (rawEvidence.commands ?? []).map(({ stdout, stderr, ...command }) => ({
+      ...command,
+      outputOmittedFromPublicClaimScan: Boolean(stdout || stderr),
+    })),
+  };
+}
+
+function markdownOutsideFencedBlocks(text) {
+  let insideFence = false;
+  return text
+    .split('\n')
+    .map((line) => {
+      if (/^```/.test(line.trim())) {
+        insideFence = !insideFence;
+        return '';
+      }
+      return insideFence ? '' : line;
+    })
+    .join('\n');
+}
+
+const generatedPublicClaimFindings = [
+  ...unsafeClaimFindings('release-evidence.json', JSON.stringify(packetEvidenceForClaimScan(evidence), null, 2)),
+  ...unsafeClaimFindings('hooklist-local-draft.json', JSON.stringify(hooklistDraft, null, 2)),
+  ...unsafeClaimFindings('routing-local-draft.json', JSON.stringify(routingDraft, null, 2)),
+  ...unsafeClaimFindings('hook-readiness.md', markdownOutsideFencedBlocks(markdown)),
+];
+
 const requiredCommandIds = [
   'hook-risk',
   'hook-risk-fixtures',
@@ -119,6 +191,10 @@ expect(evidence.hookRisk?.permissionRiskScore <= 5, 'permission risk score must 
 expect(evidence.hookRisk?.sourceRiskScore?.total <= 12, 'composite source risk must remain below high band');
 expect(evidence.caveat?.includes('not an audit'), 'release caveat must explicitly say not an audit');
 expect(evidence.caveat?.includes('competition acceptance'), 'release caveat must explicitly avoid competition-acceptance claims');
+expect(
+  generatedPublicClaimFindings.length === 0,
+  `generated readiness packet must not include unsafe public claim wording:\n${generatedPublicClaimFindings.join('\n')}`,
+);
 
 expect(hooklistDraft.submissionStatus === 'not-submitted', 'hooklist draft must remain not-submitted');
 expect(hooklistDraft.liveUpstreamSchemaChecked === false, 'hooklist draft must require live upstream schema re-check');
