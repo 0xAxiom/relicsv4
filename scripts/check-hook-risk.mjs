@@ -121,6 +121,27 @@ const callbacksMissingPoolKeyValidation = Object.entries(callbackBodies)
 if (callbacksMissingPoolKeyValidation.length > 0) {
   errors.push(`callback(s) missing full PoolKey validation: ${callbacksMissingPoolKeyValidation.join(', ')}`);
 }
+function firstSensitiveObservationPosition(body) {
+  const positions = [
+    body.search(/\b_state\s*\./),
+    body.search(/\b_state\s*=/),
+    body.search(/\bpoolManager\s*\.\s*getSlot0\s*\(/),
+    body.search(/\bemit\s+(SwapObserved|LiquidityObserved|MarketStateUpdated|CanonicalPoolBound)\b/),
+  ].filter((position) => position !== -1);
+  return positions.length > 0 ? Math.min(...positions) : -1;
+}
+const callbacksWithLatePoolKeyValidation = Object.entries(callbackBodies)
+  .filter(([, body]) => {
+    const validationPosition = body.search(/\b_validatePoolKey\s*\(\s*key\s*\)\s*;/);
+    const sensitivePosition = firstSensitiveObservationPosition(body);
+    return validationPosition !== -1 && sensitivePosition !== -1 && validationPosition > sensitivePosition;
+  })
+  .map(([name]) => name);
+if (callbacksWithLatePoolKeyValidation.length > 0) {
+  errors.push(
+    `callback(s) validate PoolKey after observation read/state write: ${callbacksWithLatePoolKeyValidation.join(', ')}`,
+  );
+}
 const afterInitializeBody = callbackBodies._afterInitialize;
 const afterInitializePriceGuard = /if\s*\(\s*sqrtPriceX96\s*!=\s*expectedSqrtPriceX96\s*\|\|\s*tick\s*!=\s*expectedInitialTick\s*\)\s*{[\s\S]*?revert\s+UnexpectedInitialPrice\s*\(/.test(afterInitializeBody);
 const firstAfterInitializeStateWrite = afterInitializeBody.search(/\b_state\s*\./);
@@ -238,6 +259,9 @@ const checks = {
     callbacksMissingPoolKeyValidation.length > 0
       ? `callback(s) missing full PoolKey validation: ${callbacksMissingPoolKeyValidation.join(', ')}`
       : 'all enabled observation callbacks call _validatePoolKey(key)',
+    callbacksWithLatePoolKeyValidation.length > 0
+      ? `callback(s) validate PoolKey after observation read/state write: ${callbacksWithLatePoolKeyValidation.join(', ')}`
+      : 'all enabled observation callbacks validate PoolKey before observation reads/state writes',
     afterInitializeGuardsPriceBeforeStateWrite
       ? 'afterInitialize rejects an unexpected opening sqrtPriceX96/tick before state writes'
       : 'afterInitialize missing expected opening-price guard before state writes',
@@ -265,6 +289,7 @@ const checks = {
     { item: 'No msg.sender/router sender identity dependency in observation callbacks or _evolveState', pass: senderIdentitySignals.length === 0 },
     { item: 'No loop signal in observation callbacks or _evolveState', pass: loopSignals.length === 0 },
     { item: 'All enabled observation callbacks validate the full PoolKey before writing state', pass: callbacksMissingPoolKeyValidation.length === 0 },
+    { item: 'All enabled observation callbacks validate the full PoolKey before observation reads or state writes', pass: callbacksWithLatePoolKeyValidation.length === 0 },
     { item: 'afterInitialize rejects unexpected opening price before writing market state', pass: afterInitializeGuardsPriceBeforeStateWrite },
     { item: 'Observation callbacks return zero deltas only', pass: afterSwapReturnsZeroDelta && afterAddLiquidityReturnsZeroDelta },
     { item: 'External current competition rules still require separate public-source verification before any submission wording', pass: true },

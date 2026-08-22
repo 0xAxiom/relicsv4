@@ -236,6 +236,19 @@ const fixtures = [
     mustInclude: 'callback(s) missing full PoolKey validation',
   },
   {
+    name: 'late-poolkey-validation-rejected',
+    path: writeFixture(
+      'late-poolkey-validation-rejected',
+      mutateOnce(
+        'late PoolKey validation guard',
+        '        _validatePoolKey(key);\n        (, int24 tick,,) = poolManager.getSlot0(key.toId());',
+        '        (, int24 tick,,) = poolManager.getSlot0(key.toId());\n        _validatePoolKey(key);',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'callback(s) validate PoolKey after observation read/state write',
+  },
+  {
     name: 'missing-initial-price-guard-rejected',
     path: writeFixture(
       'missing-initial-price-guard-rejected',
