@@ -167,9 +167,17 @@ const knownInternalOrLibraryCalls = new Set(['abi.encode', 'key.toId', 'delta.am
 const untrustedExternalCallSignals = externalCallSignals.filter(
   (call) => call !== 'poolManager.getSlot0' && !knownInternalOrLibraryCalls.has(call),
 );
+const lowLevelExternalCallSignals = [
+  ...observationHotPathSource.matchAll(/\.\s*(call|staticcall|callcode)\s*(?:\{|\()/g),
+].map((match) => match[1]);
 if (untrustedExternalCallSignals.length > 0) {
   errors.push(
     `untrusted/external-call signal detected inside observation hot path: ${untrustedExternalCallSignals.join(', ')}`,
+  );
+}
+if (lowLevelExternalCallSignals.length > 0) {
+  errors.push(
+    `low-level external-call signal detected inside observation hot path: ${lowLevelExternalCallSignals.join(', ')}`,
   );
 }
 const tokenHandlingSignals = [
@@ -205,7 +213,12 @@ const stateWrites = [...source.matchAll(/\b(canonicalPoolId|currency0|currency1|
 );
 const sourceRiskScore = {
   permissions: permissionRiskScore,
-  externalCalls: untrustedExternalCallSignals.length > 0 ? 3 : trustedPoolManagerReads > 0 ? 1 : 0,
+  externalCalls:
+    untrustedExternalCallSignals.length > 0 || lowLevelExternalCallSignals.length > 0
+      ? 3
+      : trustedPoolManagerReads > 0
+        ? 1
+        : 0,
   stateComplexity: new Set(stateWrites).size >= 6 ? 2 : 1,
   upgradeMechanism:
     dangerousRuntimeControlSignals.length > 0
@@ -232,6 +245,9 @@ const checks = {
     untrustedExternalCallSignals.length > 0
       ? `untrusted/external-call signal(s) detected inside observation hot path: ${untrustedExternalCallSignals.join(', ')}`
       : 'no untrusted external-call signal detected inside observation hot path',
+    lowLevelExternalCallSignals.length > 0
+      ? `low-level external-call signal(s) detected inside observation hot path: ${lowLevelExternalCallSignals.join(', ')}`
+      : 'no low-level call/staticcall/callcode signal detected inside observation hot path',
     usesTxOrigin
       ? 'tx.origin signal detected in hook source; this is forbidden for authorization'
       : 'no tx.origin signal detected in hook source',
@@ -280,6 +296,7 @@ const checks = {
     { item: 'Permission score stays in low/medium self-review band before external launch claims', pass: permissionRiskScore <= 5 },
     { item: 'Composite source risk score remains below high-risk band for local experiment packaging', pass: sourceRiskScore.total <= 12 },
     { item: 'No untrusted external-call signal detected in observation callbacks or _evolveState', pass: untrustedExternalCallSignals.length === 0 },
+    { item: 'No low-level call/staticcall/callcode signal detected in observation callbacks or _evolveState', pass: lowLevelExternalCallSignals.length === 0 },
     { item: 'No tx.origin authorization signal detected in hook source', pass: !usesTxOrigin },
     { item: 'No block.timestamp signal detected in hook source', pass: !usesBlockTimestamp },
     { item: 'No block.prevrandao randomness signal detected in hook source', pass: !usesBlockPrevrandao },

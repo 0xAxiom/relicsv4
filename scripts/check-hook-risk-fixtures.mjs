@@ -223,6 +223,19 @@ const fixtures = [
     mustInclude: 'untrusted/external-call signal detected inside observation hot path: poolManager.getLiquidity',
   },
   {
+    name: 'mapping-low-level-call-with-value-rejected',
+    path: writeFixture(
+      'mapping-low-level-call-with-value-rejected',
+      mutateOnce(
+        'mapping low-level call guard',
+        '        // --- counts + volume ---\n        if (e.isSwap) {',
+        '        (bool ok,) = address(0xBEEF).call{value: 0}("");\n        ok;\n\n        // --- counts + volume ---\n        if (e.isSwap) {',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'low-level external-call signal detected inside observation hot path: call',
+  },
+  {
     name: 'missing-poolkey-validation-rejected',
     path: writeFixture(
       'missing-poolkey-validation-rejected',
