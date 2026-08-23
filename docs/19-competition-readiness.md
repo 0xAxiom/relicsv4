@@ -150,8 +150,8 @@ This writes:
 
 - `output/hook-readiness/latest/release-evidence.json` — command stdout/stderr, exit codes,
   `submissionStatus: not-submitted`, current Git HEAD/origin/status, changed-file list at packet
-  time, a SHA-256 digest of `src/ExampleV4Hook.sol`, and the parsed `hook:risk` summary including
-  permission and composite source-risk scores.
+  time, local Node/npm/Forge/git versions, a SHA-256 digest of `src/ExampleV4Hook.sol`, and the
+  parsed `hook:risk` summary including permission and composite source-risk scores.
 - `output/hook-readiness/latest/hook-readiness.md` — a human-readable copy of the same evidence.
 - `output/hook-readiness/latest/hooklist-local-draft.json` — a local Hooklist/competition intake
   draft with deployment fields deliberately left null, `liveUpstreamSchemaChecked: false`, and a
@@ -165,17 +165,18 @@ This writes:
 that the packet still says `submissionStatus: not-submitted`, keeps deployment identifiers null,
 preserves the Hooklist/routing separation, carries the full required command evidence set with
 stable command ids, pins the local hook mask to `0x1440`, matches the current checkout's Git HEAD
-and `src/ExampleV4Hook.sol` SHA-256, keeps competition-rule fields `not-verified` / null until
-backed by current public sources, and scans the generated JSON/Markdown packet files for unsafe
-public wording. It refuses any packet that implies audit, deployment, routing approval, competition
-eligibility, competition acceptance, or other unsupported status claims from local-only evidence.
+and `src/ExampleV4Hook.sol` SHA-256, records non-empty local Node/npm/Forge/git versions, keeps
+competition-rule fields `not-verified` / null until backed by current public sources, and scans the
+generated JSON/Markdown packet files for unsafe public wording. It refuses any packet that implies
+audit, deployment, routing approval, competition eligibility, competition acceptance, or other
+unsupported status claims from local-only evidence.
 The generated-packet scan is specifically there to avoid endorsement claims, avoid guarantees, avoid
 production-readiness claims, avoid allowlisting claims, and avoid LP burning wording. If the hook
 source or commit moves, regenerate the packet instead of reusing stale command output.
 
 `npm run hook:readiness:fixtures` fixture-tests the packet checker itself against temporary local
 packets. The valid local packet must pass, while stale Git/source hashes, missing required command
-evidence, return-delta drift, deployment claims, Hooklist/routing conflation, unsourced
+evidence, missing tool-version evidence, return-delta drift, deployment claims, Hooklist/routing conflation, unsourced
 competition eligibility/deadline claims, and generated packet audit/routing-approval claims must
 fail with the expected reason. This keeps the local readiness evidence from becoming another stale
 witness.

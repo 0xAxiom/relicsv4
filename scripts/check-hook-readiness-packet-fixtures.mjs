@@ -23,6 +23,12 @@ function basePacket() {
     hook: 'src/ExampleV4Hook.sol',
     hookSourceSha256,
     git: { head: gitHead, origin: 'https://github.com/0xAxiom/relicsv4.git', status: '## main...origin/main', changedFiles: [] },
+    toolVersions: {
+      node: { command: `${process.execPath} --version`, status: 0, version: process.version },
+      npm: { command: 'npm --version', status: 0, version: '10.0.0' },
+      forge: { command: 'forge --version', status: 0, version: 'forge 1.0.0-stable' },
+      git: { command: 'git --version', status: 0, version: 'git version 2.0.0' },
+    },
     submissionStatus: 'not-submitted',
     scope: 'local-readiness-evidence-only',
     caveat:
@@ -156,6 +162,14 @@ const fixtures = [
     },
     shouldPass: false,
     mustInclude: 'release evidence must include required command id hook-gas-report',
+  },
+  {
+    name: 'missing-tool-version-rejected',
+    mutate: (packet) => {
+      delete packet.evidence.toolVersions.forge;
+    },
+    shouldPass: false,
+    mustInclude: 'release evidence must record forge version command',
   },
   {
     name: 'return-delta-drift-rejected',

@@ -476,7 +476,7 @@
     },
     {
       "path": "docs/19-competition-readiness.md",
-      "sha256": "0e3f6f20156d7bbb20b63d0bfb4dbff5c6b90671320ca1e3ee38de40a84004a9",
+      "sha256": "96e792601eb9012ea0b2fc03d7ac9557909fa92d955bc2bc52d2ec4965ce3b70",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
@@ -623,28 +623,28 @@
     },
     {
       "path": "scripts/check-hook-readiness-packet-fixtures.mjs",
-      "sha256": "133c4e5f8ee830c5e5eb8b91a4ced57940585e6bb9f09b5873185d97fc74483d",
+      "sha256": "1db12feadb9d3f6efbb36ceeb989efa4b197b2318a74de866a0ff16313995d84",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
     },
     {
       "path": "scripts/check-hook-readiness-packet.mjs",
-      "sha256": "6a2869a73c83493e0cdec4295c05572a45f6258e0c303a165a951ed65977cb6e",
+      "sha256": "d8d96876ff52d6b3b4addd6af38a08970f33574aca7eb79a2e23887b8af94b27",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
     },
     {
       "path": "scripts/check-hook-risk-fixtures.mjs",
-      "sha256": "9d42ffb893c9d5c647f8684456db0e415289f5c6211cbad288e542adf0945929",
+      "sha256": "c6a2b2bda6c6c52c99f30594edc015cadd06555f6319a64ec6c82089ae9539da",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
     },
     {
       "path": "scripts/check-hook-risk.mjs",
-      "sha256": "f77203ebccf66edfb29bc86907c41d590ee874b67753e4f67eb5dd929a808e3c",
+      "sha256": "1be0448c752d3e4ac1ca3c4a7fe42feed6a3ef87a19726072737e3d553293e2d",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
@@ -679,7 +679,7 @@
     },
     {
       "path": "scripts/prepare-hook-readiness-packet.mjs",
-      "sha256": "f8ce3956de54dd909d2425cb16d7fdce76f7ee8ed3231401b8e8f0d54c13d577",
+      "sha256": "48d80b78ea1df495782eaf4f89cc97ae6479db9c176546a41093da34a93fcf82",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true

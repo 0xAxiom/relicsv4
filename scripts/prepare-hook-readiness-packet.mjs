@@ -38,6 +38,10 @@ function trimLine(text) {
   return text.trim().split('\n').filter(Boolean).at(-1) ?? '';
 }
 
+function firstLine(text) {
+  return text.trim().split('\n').filter(Boolean).at(0) ?? '';
+}
+
 const hookSourcePath = resolve(repoRoot, 'src/ExampleV4Hook.sol');
 const hookSource = readFileSync(hookSourcePath, 'utf8');
 const gitStatus = runReadOnly('git', ['status', '--short', '--branch']);
@@ -46,6 +50,25 @@ const gitRemote = runReadOnly('git', ['remote', 'get-url', 'origin']);
 const gitDiffNameOnly = runReadOnly('git', ['diff', '--name-only']);
 const gitDiffCachedNameOnly = runReadOnly('git', ['diff', '--cached', '--name-only']);
 const gitLsUntracked = runReadOnly('git', ['ls-files', '--others', '--exclude-standard']);
+const toolVersionCommands = [
+  ['node', process.execPath, ['--version']],
+  ['npm', 'npm', ['--version']],
+  ['forge', 'forge', ['--version']],
+  ['git', 'git', ['--version']],
+];
+const toolVersions = Object.fromEntries(
+  toolVersionCommands.map(([id, command, commandArgs]) => {
+    const result = runReadOnly(command, commandArgs);
+    return [
+      id,
+      {
+        command: [command, ...commandArgs].join(' '),
+        status: result.status,
+        version: firstLine(result.stdout || result.stderr),
+      },
+    ];
+  }),
+);
 
 const commands = [
   {
@@ -181,6 +204,7 @@ const packet = {
     status: gitStatus.stdout.trim(),
     changedFiles,
   },
+  toolVersions,
   submissionStatus: 'not-submitted',
   scope: 'local-readiness-evidence-only',
   caveat:

@@ -172,6 +172,14 @@ expect(
 expect(Array.isArray(evidence.commands) && evidence.commands.length >= requiredCommandIds.length, 'release evidence must include the full required command evidence set');
 expect(evidence.commands.every((command) => typeof command.id === 'string' && typeof command.command === 'string' && typeof command.status === 'number'), 'every command must record id, command text, and exit status');
 expect(evidence.commands.every((command) => command.pass === (command.status === 0)), 'command pass flags must match zero exit status');
+for (const tool of ['node', 'npm', 'forge', 'git']) {
+  expect(typeof evidence.toolVersions?.[tool]?.command === 'string', `release evidence must record ${tool} version command`);
+  expect(evidence.toolVersions?.[tool]?.status === 0, `release evidence ${tool} version command must pass`);
+  expect(
+    typeof evidence.toolVersions?.[tool]?.version === 'string' && evidence.toolVersions[tool].version.length > 0,
+    `release evidence must record non-empty ${tool} version`,
+  );
+}
 for (const id of requiredCommandIds) {
   const command = commandsById.get(id);
   expect(Boolean(command), `release evidence must include required command id ${id}`);
@@ -236,4 +244,5 @@ if (errors.length > 0) fail(`\n- ${errors.join('\n- ')}`);
 console.log(`Hook readiness packet check passed for ${packetDir}`);
 console.log(`Validated files: ${requiredFiles.join(', ')}`);
 console.log(`Commands recorded: ${evidence.commands.length}; hook mask: ${evidence.hookRisk.actualMask}; source risk: ${evidence.hookRisk.sourceRiskScore.total} (${evidence.hookRisk.sourceRiskBand})`);
+console.log(`Tool versions: node=${evidence.toolVersions.node.version}; npm=${evidence.toolVersions.npm.version}; forge=${evidence.toolVersions.forge.version}; git=${evidence.toolVersions.git.version}`);
 console.log(`Current hook source SHA-256: ${currentHookSourceSha256}`);
