@@ -39,6 +39,7 @@ function basePacket() {
       ['hook-gas-ceilings', 'npm run hook:gas-ceilings'],
       ['hook-gas-ceilings-fixtures', 'npm run hook:gas-ceilings:fixtures'],
       ['hook-readiness-fixtures', 'npm run hook:readiness:fixtures'],
+      ['hook-readiness-workflow', 'npm run hook:readiness:workflow'],
       ['public-claims', 'npm run public-claims'],
       ['public-claims-fixtures', 'npm run public-claims:fixtures'],
       ['forge-build', 'forge build'],
@@ -55,7 +56,7 @@ function basePacket() {
       sourceRiskScore: { total: 7 },
       sourceRiskBand: 'medium',
     },
-    summary: { pass: true, passed: 12, failed: 0, fullSuiteIncluded: false },
+    summary: { pass: true, passed: 13, failed: 0, fullSuiteIncluded: false },
   };
 
   const hooklistDraft = {

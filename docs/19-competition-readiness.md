@@ -40,6 +40,7 @@ npm run hook:risk
 npm run hook:risk:fixtures
 npm run hook:gas-ceilings
 npm run hook:gas-ceilings:fixtures
+npm run hook:readiness:workflow
 npm run public-claims
 npm run public-claims:fixtures
 ```
@@ -83,6 +84,12 @@ checks.
 constants at or below the 100,000 gas hard ceiling from the v4 security checklist. The fixture
 variant proves raised ceilings, renamed tests, and missing assertions are rejected before a readiness
 packet can treat gas evidence as meaningful.
+
+`npm run hook:readiness:workflow` guards the GitHub Actions boundary for this packet. It parses
+`.github/workflows/hook-readiness.yml` and fails closed unless the workflow remains read-only,
+keeps the local-only evidence caveat, runs the required static/docs/Foundry gates, and contains no
+secret context, broadcast deploy, private-key, package-publish, GitHub-write, or submission signals.
+This keeps the CI witness from drifting into deployment or external-submission behavior.
 
 `npm run hook:risk:fixtures` exercises the static gate against temporary mutated copies of the
 hook source. The current source must pass, while every synthetic one-bit permission drift across all
@@ -129,6 +136,7 @@ A review packet should include real outputs, not prose alone:
 - `npm run hook:gas-ceilings`
 - `npm run hook:gas-ceilings:fixtures`
 - `npm run hook:readiness:fixtures`
+- `npm run hook:readiness:workflow`
 - `npm run public-claims`
 - `npm run public-claims:fixtures`
 - `forge build`

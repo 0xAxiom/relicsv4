@@ -102,6 +102,12 @@ const commands = [
     why: 'fixture-backed proof that stale packets, deployment claims, return-delta drift, and routing conflation are rejected',
   },
   {
+    id: 'hook-readiness-workflow',
+    command: 'npm',
+    args: ['run', 'hook:readiness:workflow'],
+    why: 'static guard that the hook-readiness GitHub Actions workflow remains read-only and local-evidence-only',
+  },
+  {
     id: 'public-claims',
     command: 'npm',
     args: ['run', 'public-claims'],
