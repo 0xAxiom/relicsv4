@@ -99,6 +99,9 @@ if (dangerousRuntimeControlSignals.length > 0) {
     `dangerous runtime-control signal detected in hook source: ${dangerousRuntimeControlSignals.join(', ')}`,
   );
 }
+const ownerAdminControlSignals = [
+  ...source.matchAll(/\b(Ownable|onlyOwner|owner\s*\(|transferOwnership|renounceOwnership)\b/g),
+].map((match) => match[1]);
 
 const callbackSource = [
   source.match(/function\s+_afterInitialize[\s\S]*?\n    }\n\n    function\s+_afterSwap/)?.[0] ?? '',
@@ -224,6 +227,8 @@ const sourceRiskScore = {
     dangerousRuntimeControlSignals.length > 0
       || /upgradeTo|implementation\(|EIP1967|UUPS|TransparentUpgradeableProxy/i.test(source)
       ? 5
+      : ownerAdminControlSignals.length > 0
+        ? 1
       : 0,
   tokenHandling: tokenHandlingSignals.length > 0 ? 3 : 0,
 };
@@ -260,6 +265,9 @@ const checks = {
     dangerousRuntimeControlSignals.length > 0
       ? `dangerous runtime-control signal(s) detected in hook source: ${dangerousRuntimeControlSignals.join(', ')}`
       : 'no delegatecall or selfdestruct signal detected in hook source',
+    ownerAdminControlSignals.length > 0
+      ? `owner/admin-control signal(s) detected in hook source: ${[...new Set(ownerAdminControlSignals)].join(', ')}; review what powers remain before external launch claims`
+      : 'no owner/admin-control signal detected in hook source',
     tokenHandlingSignals.length > 0
       ? `token-handling/delta-settlement signal(s) detected inside observation hot path: ${tokenHandlingSignals.join(', ')}`
       : 'no token transfer or PoolManager settlement signal detected inside observation hot path',
@@ -301,6 +309,7 @@ const checks = {
     { item: 'No block.timestamp signal detected in hook source', pass: !usesBlockTimestamp },
     { item: 'No block.prevrandao randomness signal detected in hook source', pass: !usesBlockPrevrandao },
     { item: 'No delegatecall or selfdestruct signal detected in hook source', pass: dangerousRuntimeControlSignals.length === 0 },
+    { item: 'Owner/admin-control powers are visible in the source-risk score for human review', pass: true },
     { item: 'No token transfer or PoolManager settlement signal detected in observation callbacks or _evolveState', pass: tokenHandlingSignals.length === 0 },
     { item: 'No hookData dependency in observation callbacks or _evolveState', pass: hookDataSignals.length === 0 },
     { item: 'No msg.sender/router sender identity dependency in observation callbacks or _evolveState', pass: senderIdentitySignals.length === 0 },

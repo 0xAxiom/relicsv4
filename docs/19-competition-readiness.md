@@ -68,11 +68,12 @@ The script parses `src/ExampleV4Hook.sol`, extracts `getHookPermissions()`, and 
 18. the permission risk score remains in the low self-review band.
 
 It also emits a composite source-risk score using the v4 security-foundations categories:
-permissions, callback external-call surface, mutable-state complexity, upgradeability signals, and
-token-handling signals. For the starter hook this is still an automated triage heuristic, not an
-audit verdict. A medium composite score means exactly what it says: local experiment packaging can
-continue, but any real deployment or competition wording still needs independent review and live
-source/rules verification.
+permissions, callback external-call surface, mutable-state complexity, upgradeability/admin-control
+signals, and token-handling signals. Owner powers such as the one-shot `bindCanonicalPool` control
+are scored as a visible review item even when they are not proxy upgradeability. For the starter hook
+this is still an automated triage heuristic, not an audit verdict. A medium composite score means
+exactly what it says: local experiment packaging can continue, but any real deployment or
+competition wording still needs independent review and live source/rules verification.
 
 This is a static source check. It complements, but does not replace, Foundry unit/fuzz/invariant
 tests, gas profiling, fork rehearsal, source verification, independent review, and live runtime
