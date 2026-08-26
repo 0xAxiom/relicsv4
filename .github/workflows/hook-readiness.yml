@@ -33,6 +33,8 @@ jobs:
         run: npm run hook:readiness:fixtures
       - name: readiness workflow boundary guard
         run: npm run hook:readiness:workflow
+      - name: readiness workflow fixture proofs
+        run: npm run hook:readiness:workflow:fixtures
       - name: public claims guard
         run: npm run public-claims
       - name: public claims fixture proofs

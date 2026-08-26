@@ -5,7 +5,17 @@ import { fileURLToPath } from 'node:url';
 import { dirname } from 'node:path';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const workflowPath = resolve(repoRoot, '.github/workflows/hook-readiness.yml');
+const args = process.argv.slice(2);
+
+function readArg(name, fallback) {
+  const exact = args.indexOf(name);
+  if (exact !== -1) return args[exact + 1];
+  const prefixed = args.find((arg) => arg.startsWith(`${name}=`));
+  if (prefixed) return prefixed.slice(name.length + 1);
+  return fallback;
+}
+
+const workflowPath = resolve(repoRoot, readArg('--workflow-source', '.github/workflows/hook-readiness.yml'));
 const workflow = readFileSync(workflowPath, 'utf8');
 
 const requiredSnippets = [
@@ -16,6 +26,7 @@ const requiredSnippets = [
   'npm run hook:gas-ceilings:fixtures',
   'npm run hook:readiness:fixtures',
   'npm run hook:readiness:workflow',
+  'npm run hook:readiness:workflow:fixtures',
   'npm run public-claims',
   'npm run public-claims:fixtures',
   'node scripts/check-links.mjs',

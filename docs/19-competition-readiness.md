@@ -8,9 +8,10 @@ and schema from public upstream sources at the time of submission.
 The safe default is: **prepare facts locally; submit nothing automatically.**
 
 CI mirrors that boundary in `.github/workflows/hook-readiness.yml`: it runs the local hook-risk,
-gas-ceiling, readiness-fixture, public-claims, docs-link, focused hook-test, and gas-report gates with
-no secrets and no submission/deployment step. A green workflow is evidence that the local gates still
-hold; it is not a listing, routing approval, audit, competition submission, or competition acceptance.
+gas-ceiling, readiness-fixture, workflow-fixture, public-claims, docs-link, focused hook-test, and
+gas-report gates with no secrets and no submission/deployment step. A green workflow is evidence
+that the local gates still hold; it is not a listing, routing approval, audit, competition
+submission, or competition acceptance.
 
 ## What this packet checks today
 
@@ -41,6 +42,7 @@ npm run hook:risk:fixtures
 npm run hook:gas-ceilings
 npm run hook:gas-ceilings:fixtures
 npm run hook:readiness:workflow
+npm run hook:readiness:workflow:fixtures
 npm run public-claims
 npm run public-claims:fixtures
 ```
@@ -92,6 +94,12 @@ keeps the local-only evidence caveat, runs the required static/docs/Foundry gate
 secret context, broadcast deploy, private-key, package-publish, GitHub-write, or submission signals.
 This keeps the CI witness from drifting into deployment or external-submission behavior.
 
+`npm run hook:readiness:workflow:fixtures` fixture-tests that workflow boundary guard against
+temporary mutated workflows. The valid workflow must pass, while missing self-fixture coverage,
+secret context, broadcast deploy scripts, GitHub write commands, write permissions, and network/file
+submission commands must fail with the expected reason. This makes the CI guard corrigible instead
+of just another unchecked witness.
+
 `npm run hook:risk:fixtures` exercises the static gate against temporary mutated copies of the
 hook source. The current source must pass, while every synthetic one-bit permission drift across all
 14 v4 hook flags, synthetic `tx.origin` usage, synthetic `block.timestamp` usage, synthetic
@@ -138,6 +146,7 @@ A review packet should include real outputs, not prose alone:
 - `npm run hook:gas-ceilings:fixtures`
 - `npm run hook:readiness:fixtures`
 - `npm run hook:readiness:workflow`
+- `npm run hook:readiness:workflow:fixtures`
 - `npm run public-claims`
 - `npm run public-claims:fixtures`
 - `forge build`

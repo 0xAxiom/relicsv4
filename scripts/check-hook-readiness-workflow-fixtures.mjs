@@ -1,0 +1,161 @@
+#!/usr/bin/env node
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { dirname } from 'node:path';
+
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const checker = resolve(repoRoot, 'scripts', 'check-hook-readiness-workflow.mjs');
+const tempRoot = mkdtempSync(join(tmpdir(), 'relics-hook-readiness-workflow-'));
+
+const validWorkflow = `name: hook-readiness
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Local evidence gates only. This workflow uses no secrets, performs no deployments,
+# and submits nothing to Hooklist, routing review, or any competition process.
+permissions:
+  contents: read
+
+jobs:
+  static-readiness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: install public npm dependencies
+        run: npm ci || npm install
+      - name: hook permission and source-risk gate
+        run: npm run hook:risk
+      - name: hook risk fixture proofs
+        run: npm run hook:risk:fixtures
+      - name: hook gas-ceiling test guard
+        run: npm run hook:gas-ceilings
+      - name: hook gas-ceiling fixture proofs
+        run: npm run hook:gas-ceilings:fixtures
+      - name: readiness packet checker fixture proofs
+        run: npm run hook:readiness:fixtures
+      - name: readiness workflow boundary guard
+        run: npm run hook:readiness:workflow
+      - name: readiness workflow fixture proofs
+        run: npm run hook:readiness:workflow:fixtures
+      - name: public claims guard
+        run: npm run public-claims
+      - name: public claims fixture proofs
+        run: npm run public-claims:fixtures
+      - name: docs link check
+        run: node scripts/check-links.mjs
+
+  foundry-hook-evidence:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+      - name: forge build
+        run: forge build
+      - name: focused hook tests
+        run: forge test --match-contract ExampleV4HookTest -vvv
+      - name: focused hook gas report
+        run: forge test --match-contract ExampleV4HookTest --gas-report
+      - name: diff whitespace guard
+        run: git diff --check
+`;
+
+function writeWorkflow(name, body) {
+  const path = join(tempRoot, `${name}.yml`);
+  writeFileSync(path, body, { flag: 'wx' });
+  return path;
+}
+
+function runChecker(workflowPath) {
+  return spawnSync(process.execPath, [checker, '--workflow-source', workflowPath], {
+    cwd: repoRoot,
+    encoding: 'utf8',
+  });
+}
+
+function expect(condition, message, details = '') {
+  if (!condition) {
+    console.error(`Hook readiness workflow fixture check failed: ${message}`);
+    if (details) console.error(details);
+    process.exit(1);
+  }
+}
+
+const fixtures = [
+  {
+    name: 'valid-workflow-accepted',
+    body: validWorkflow,
+    shouldPass: true,
+    mustInclude: 'Hook readiness workflow check passed',
+  },
+  {
+    name: 'missing-self-fixture-proof-rejected',
+    body: validWorkflow.replace('      - name: readiness workflow fixture proofs\n        run: npm run hook:readiness:workflow:fixtures\n', ''),
+    shouldPass: false,
+    mustInclude: 'workflow must include "npm run hook:readiness:workflow:fixtures"',
+  },
+  {
+    name: 'secret-context-rejected',
+    body: validWorkflow.replace('run: npm run public-claims', 'run: echo ${{ secrets.UNISWAP_TOKEN }}'),
+    shouldPass: false,
+    mustInclude: 'workflow must not include secret-context signal',
+  },
+  {
+    name: 'broadcast-deploy-rejected',
+    body: validWorkflow.replace('run: forge build', 'run: forge script script/DeployExample.s.sol --broadcast'),
+    shouldPass: false,
+    mustInclude: 'must not run deploy scripts',
+  },
+  {
+    name: 'github-write-rejected',
+    body: validWorkflow.replace('run: node scripts/check-links.mjs', 'run: gh issue create --title hook --body packet'),
+    shouldPass: false,
+    mustInclude: 'workflow must not include github-write signal',
+  },
+  {
+    name: 'write-permission-rejected',
+    body: validWorkflow.replace('contents: read', 'contents: write'),
+    shouldPass: false,
+    mustInclude: 'workflow must not include workflow-write-permission signal',
+  },
+  {
+    name: 'network-submission-command-rejected',
+    body: validWorkflow.replace('run: git diff --check', 'run: scp output/hook-readiness/latest/hooklist-local-draft.json reviewer@example.invalid:/tmp/'),
+    shouldPass: false,
+    mustInclude: 'must not perform network/file submission',
+  },
+];
+
+try {
+  const results = fixtures.map((fixture) => {
+    const path = writeWorkflow(fixture.name, fixture.body);
+    const result = runChecker(path);
+    const combined = `${result.stdout}\n${result.stderr}`;
+    const passed = result.status === 0;
+    expect(
+      passed === fixture.shouldPass,
+      `${fixture.name} expected ${fixture.shouldPass ? 'pass' : 'fail'} but exit was ${result.status}`,
+      combined,
+    );
+    expect(combined.includes(fixture.mustInclude), `${fixture.name} output missing ${JSON.stringify(fixture.mustInclude)}`, combined);
+    return { name: fixture.name, status: result.status, verdict: fixture.shouldPass ? 'accepted' : 'rejected' };
+  });
+
+  console.log('Hook readiness workflow fixture checks passed');
+  for (const result of results) console.log(`- ${result.name}: ${result.verdict} (exit ${result.status})`);
+} finally {
+  rmSync(tempRoot, { recursive: true, force: true });
+}
