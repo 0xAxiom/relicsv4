@@ -169,7 +169,9 @@ This writes:
 - `output/hook-readiness/latest/release-evidence.json` — command stdout/stderr, exit codes,
   `submissionStatus: not-submitted`, current Git HEAD/origin/status, changed-file list at packet
   time, local Node/npm/Forge/git versions, a SHA-256 digest of `src/ExampleV4Hook.sol`, and the
-  parsed `hook:risk` summary including permission and composite source-risk scores.
+  parsed `hook:risk` summary including permission and composite source-risk scores. The command
+  evidence includes both the hook-readiness workflow guard and its self-fixtures, so the packet does
+  not treat an untested CI witness as release evidence.
 - `output/hook-readiness/latest/hook-readiness.md` — a human-readable copy of the same evidence.
 - `output/hook-readiness/latest/hooklist-local-draft.json` — a local Hooklist/competition intake
   draft with deployment fields deliberately left null, `liveUpstreamSchemaChecked: false`, and a

@@ -108,6 +108,12 @@ const commands = [
     why: 'static guard that the hook-readiness GitHub Actions workflow remains read-only and local-evidence-only',
   },
   {
+    id: 'hook-readiness-workflow-fixtures',
+    command: 'npm',
+    args: ['run', 'hook:readiness:workflow:fixtures'],
+    why: 'fixture-backed proof that the read-only CI workflow guard rejects deploy, secret, write, and submission drift',
+  },
+  {
     id: 'public-claims',
     command: 'npm',
     args: ['run', 'public-claims'],
