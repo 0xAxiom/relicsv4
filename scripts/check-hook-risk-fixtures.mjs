@@ -249,6 +249,19 @@ const fixtures = [
     mustInclude: 'low-level external-call signal detected inside observation hot path: call',
   },
   {
+    name: 'mapping-contract-creation-rejected',
+    path: writeFixture(
+      'mapping-contract-creation-rejected',
+      mutateOnce(
+        'mapping contract creation guard',
+        '        // --- counts + volume ---\n        if (e.isSwap) {',
+        '        new ExampleV4Hook(poolManager, artToken, address(0xBEEF));\n\n        // --- counts + volume ---\n        if (e.isSwap) {',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'contract-creation signal detected inside observation hot path',
+  },
+  {
     name: 'missing-poolkey-validation-rejected',
     path: writeFixture(
       'missing-poolkey-validation-rejected',

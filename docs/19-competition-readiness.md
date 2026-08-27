@@ -57,18 +57,19 @@ The script parses `src/ExampleV4Hook.sol`, extracts `getHookPermissions()`, and 
 6. no `block.prevrandao` randomness signal is present in the hook source,
 7. no `delegatecall` or `selfdestruct` signal is present in the hook source,
 8. no untrusted external-call signal appears inside the observation hot path (callbacks plus `_evolveState`), including low-level `.call{...}`, `.call(...)`, `.staticcall(...)`, or `.callcode(...)` patterns that bypass ordinary method-call scanning,
-9. no token-transfer or PoolManager accounting signal (`sync`, `settle`, `settleFor`, `take`,
+9. no contract-creation signal (`new`, `create`, or `create2`) appears inside the observation hot path,
+10. no token-transfer or PoolManager accounting signal (`sync`, `settle`, `settleFor`, `take`,
    `clear`, `mint`, or `burn`) appears inside the observation hot path,
-10. no observation hot path reads `hookData` or creates a custom swap-data dependency,
-11. no observation hot path reads `msg.sender` or a router `sender` value for identity/routing,
-12. no `for` / `while` / `do` loop signal appears inside observation callbacks or `_evolveState`,
-13. `_evolveState` is located and included in the hot-path scan, so the customizable mapping seam cannot quietly add loops, token settlement, sender identity, block randomness, or unreviewed external-call dependencies,
-14. every enabled observation callback still calls `_validatePoolKey(key)`,
-15. every enabled observation callback still performs that PoolKey validation before any observation
+11. no observation hot path reads `hookData` or creates a custom swap-data dependency,
+12. no observation hot path reads `msg.sender` or a router `sender` value for identity/routing,
+13. no `for` / `while` / `do` loop signal appears inside observation callbacks or `_evolveState`,
+14. `_evolveState` is located and included in the hot-path scan, so the customizable mapping seam cannot quietly add loops, token settlement, sender identity, block randomness, contract creation, or unreviewed external-call dependencies,
+15. every enabled observation callback still calls `_validatePoolKey(key)`,
+16. every enabled observation callback still performs that PoolKey validation before any observation
     read, event emission, or market-state write,
-16. `afterInitialize` still rejects an unexpected opening `sqrtPriceX96` / tick before writing market state,
-17. `afterSwap` and `afterAddLiquidity` still return zero deltas, and
-18. the permission risk score remains in the low self-review band.
+17. `afterInitialize` still rejects an unexpected opening `sqrtPriceX96` / tick before writing market state,
+18. `afterSwap` and `afterAddLiquidity` still return zero deltas, and
+19. the permission risk score remains in the low self-review band.
 
 It also emits a composite source-risk score using the v4 security-foundations categories:
 permissions, callback external-call surface, mutable-state complexity, upgradeability/admin-control
@@ -106,6 +107,7 @@ hook source. The current source must pass, while every synthetic one-bit permiss
 14 v4 hook flags, synthetic `tx.origin` usage, synthetic `block.timestamp` usage, synthetic
 `block.prevrandao` usage, synthetic `delegatecall` / `selfdestruct` runtime-control signals, synthetic callback-local token handling,
 synthetic PoolManager accounting calls,
+synthetic hot-path contract creation,
 synthetic hookData dependence, synthetic sender-identity dependence, synthetic callback loops,
 synthetic `_evolveState` loops, synthetic `_evolveState` external-call dependencies, synthetic low-level call-with-value dependencies, missing PoolKey
 validation, late PoolKey validation after an observation read, missing or late initial-price validation, and non-zero observation callback deltas must fail with the expected reason. This keeps
