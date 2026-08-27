@@ -57,7 +57,8 @@ The script parses `src/ExampleV4Hook.sol`, extracts `getHookPermissions()`, and 
 6. no `block.prevrandao` randomness signal is present in the hook source,
 7. no `delegatecall` or `selfdestruct` signal is present in the hook source,
 8. no untrusted external-call signal appears inside the observation hot path (callbacks plus `_evolveState`), including low-level `.call{...}`, `.call(...)`, `.staticcall(...)`, or `.callcode(...)` patterns that bypass ordinary method-call scanning,
-9. no token-transfer or PoolManager `sync` / `settle` / `take` signal appears inside the observation hot path,
+9. no token-transfer or PoolManager accounting signal (`sync`, `settle`, `settleFor`, `take`,
+   `clear`, `mint`, or `burn`) appears inside the observation hot path,
 10. no observation hot path reads `hookData` or creates a custom swap-data dependency,
 11. no observation hot path reads `msg.sender` or a router `sender` value for identity/routing,
 12. no `for` / `while` / `do` loop signal appears inside observation callbacks or `_evolveState`,
@@ -104,6 +105,7 @@ of just another unchecked witness.
 hook source. The current source must pass, while every synthetic one-bit permission drift across all
 14 v4 hook flags, synthetic `tx.origin` usage, synthetic `block.timestamp` usage, synthetic
 `block.prevrandao` usage, synthetic `delegatecall` / `selfdestruct` runtime-control signals, synthetic callback-local token handling,
+synthetic PoolManager accounting calls,
 synthetic hookData dependence, synthetic sender-identity dependence, synthetic callback loops,
 synthetic `_evolveState` loops, synthetic `_evolveState` external-call dependencies, synthetic low-level call-with-value dependencies, missing PoolKey
 validation, late PoolKey validation after an observation read, missing or late initial-price validation, and non-zero observation callback deltas must fail with the expected reason. This keeps

@@ -155,7 +155,20 @@ const fixtures = [
       ),
     ),
     shouldPass: false,
-    mustInclude: 'token-handling/delta-settlement signal detected inside observation hot path',
+    mustInclude: 'token-handling/PoolManager accounting signal detected inside observation hot path',
+  },
+  {
+    name: 'callback-poolmanager-accounting-rejected',
+    path: writeFixture(
+      'callback-poolmanager-accounting-rejected',
+      mutateOnce(
+        'callback PoolManager accounting guard',
+        '_state = _evolveState(_state, e);\n        emit SwapObserved',
+        'poolManager.clear(Currency.wrap(address(0)), 1);\n        _state = _evolveState(_state, e);\n        emit SwapObserved',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'token-handling/PoolManager accounting signal detected inside observation hot path',
   },
   {
     name: 'callback-hookdata-dependency-rejected',

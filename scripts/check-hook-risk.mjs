@@ -185,11 +185,12 @@ if (lowLevelExternalCallSignals.length > 0) {
 }
 const tokenHandlingSignals = [
   ...observationHotPathSource.matchAll(/\.\s*(transfer|transferFrom|safeTransfer|safeTransferFrom)\s*\(/g),
-  ...observationHotPathSource.matchAll(/\b(sync|settle|take)\s*\(/g),
+  ...observationHotPathSource.matchAll(/\b(sync|settle|settleFor|take|clear|mint|burn)\s*\(/g),
+  ...observationHotPathSource.matchAll(/\bpoolManager\s*\.\s*(sync|settle|settleFor|take|clear|mint|burn)\s*\(/g),
 ].map((match) => match[1]);
 if (tokenHandlingSignals.length > 0) {
   errors.push(
-    `token-handling/delta-settlement signal detected inside observation hot path: ${tokenHandlingSignals.join(', ')}`,
+    `token-handling/PoolManager accounting signal detected inside observation hot path: ${tokenHandlingSignals.join(', ')}`,
   );
 }
 const hookDataSignals = [...observationHotPathSource.matchAll(/\bhookData\b/g)].map((match) => match[0]);
@@ -269,8 +270,8 @@ const checks = {
       ? `owner/admin-control signal(s) detected in hook source: ${[...new Set(ownerAdminControlSignals)].join(', ')}; review what powers remain before external launch claims`
       : 'no owner/admin-control signal detected in hook source',
     tokenHandlingSignals.length > 0
-      ? `token-handling/delta-settlement signal(s) detected inside observation hot path: ${tokenHandlingSignals.join(', ')}`
-      : 'no token transfer or PoolManager settlement signal detected inside observation hot path',
+      ? `token-handling/PoolManager accounting signal(s) detected inside observation hot path: ${tokenHandlingSignals.join(', ')}`
+      : 'no token transfer or PoolManager accounting signal detected inside observation hot path',
     hookDataSignals.length > 0
       ? 'hookData signal detected inside observation hot path; custom swap data would need routing review'
       : 'no hookData signal detected inside observation hot path',
@@ -310,7 +311,7 @@ const checks = {
     { item: 'No block.prevrandao randomness signal detected in hook source', pass: !usesBlockPrevrandao },
     { item: 'No delegatecall or selfdestruct signal detected in hook source', pass: dangerousRuntimeControlSignals.length === 0 },
     { item: 'Owner/admin-control powers are visible in the source-risk score for human review', pass: true },
-    { item: 'No token transfer or PoolManager settlement signal detected in observation callbacks or _evolveState', pass: tokenHandlingSignals.length === 0 },
+    { item: 'No token transfer or PoolManager accounting signal detected in observation callbacks or _evolveState', pass: tokenHandlingSignals.length === 0 },
     { item: 'No hookData dependency in observation callbacks or _evolveState', pass: hookDataSignals.length === 0 },
     { item: 'No msg.sender/router sender identity dependency in observation callbacks or _evolveState', pass: senderIdentitySignals.length === 0 },
     { item: 'No loop signal in observation callbacks or _evolveState', pass: loopSignals.length === 0 },
