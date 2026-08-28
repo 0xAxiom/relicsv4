@@ -91,6 +91,10 @@ const usesBlockPrevrandao = /\bblock\s*\.\s*prevrandao\b/.test(source);
 if (usesBlockPrevrandao) {
   errors.push('block.prevrandao signal detected; observation hook entropy must come from pool events, not block randomness');
 }
+const usesBlockhash = /\bblockhash\s*\(/.test(source);
+if (usesBlockhash) {
+  errors.push('blockhash signal detected; observation hook entropy must come from pool events, not block randomness');
+}
 const dangerousRuntimeControlSignals = [
   ...source.matchAll(/\b(delegatecall|selfdestruct)\b/gi),
 ].map((match) => match[1]);
@@ -275,6 +279,9 @@ const checks = {
     usesBlockPrevrandao
       ? 'block.prevrandao signal detected in hook source; observation hook entropy must stay event-derived'
       : 'no block.prevrandao signal detected in hook source',
+    usesBlockhash
+      ? 'blockhash signal detected in hook source; observation hook entropy must stay event-derived'
+      : 'no blockhash signal detected in hook source',
     dangerousRuntimeControlSignals.length > 0
       ? `dangerous runtime-control signal(s) detected in hook source: ${dangerousRuntimeControlSignals.join(', ')}`
       : 'no delegatecall or selfdestruct signal detected in hook source',
@@ -322,6 +329,7 @@ const checks = {
     { item: 'No tx.origin authorization signal detected in hook source', pass: !usesTxOrigin },
     { item: 'No block.timestamp signal detected in hook source', pass: !usesBlockTimestamp },
     { item: 'No block.prevrandao randomness signal detected in hook source', pass: !usesBlockPrevrandao },
+    { item: 'No blockhash randomness signal detected in hook source', pass: !usesBlockhash },
     { item: 'No delegatecall or selfdestruct signal detected in hook source', pass: dangerousRuntimeControlSignals.length === 0 },
     { item: 'Owner/admin-control powers are visible in the source-risk score for human review', pass: true },
     { item: 'No token transfer or PoolManager accounting signal detected in observation callbacks or _evolveState', pass: tokenHandlingSignals.length === 0 },

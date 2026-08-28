@@ -119,6 +119,19 @@ const fixtures = [
     mustInclude: 'block.prevrandao signal detected',
   },
   {
+    name: 'blockhash-rejected',
+    path: writeFixture(
+      'blockhash-rejected',
+      mutateOnce(
+        'blockhash guard',
+        'function getMarketState() external view returns (MarketState memory) {',
+        'function unsafeBlockhashProbe() external view returns (bytes32) { return blockhash(block.number - 1); }\n\n    function getMarketState() external view returns (MarketState memory) {',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'blockhash signal detected',
+  },
+  {
     name: 'delegatecall-rejected',
     path: writeFixture(
       'delegatecall-rejected',
