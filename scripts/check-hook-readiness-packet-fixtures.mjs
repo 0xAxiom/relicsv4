@@ -166,6 +166,23 @@ const fixtures = [
     mustInclude: 'release evidence must include required command id hook-gas-report',
   },
   {
+    name: 'duplicate-command-id-rejected',
+    mutate: (packet) => {
+      packet.evidence.commands.push({ ...packet.evidence.commands[0], command: 'npm run public-claims' });
+      packet.evidence.summary.passed = packet.evidence.commands.length;
+    },
+    shouldPass: false,
+    mustInclude: 'release evidence command ids must be unique',
+  },
+  {
+    name: 'full-suite-flag-without-forge-test-rejected',
+    mutate: (packet) => {
+      packet.evidence.summary.fullSuiteIncluded = true;
+    },
+    shouldPass: false,
+    mustInclude: 'full-suite packets must include forge-test command evidence',
+  },
+  {
     name: 'missing-tool-version-rejected',
     mutate: (packet) => {
       delete packet.evidence.toolVersions.forge;

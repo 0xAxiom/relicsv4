@@ -164,6 +164,8 @@ const expectedCommandsById = new Map([
   ['diff-check', 'git diff --check'],
 ]);
 const commandsById = new Map((evidence.commands ?? []).map((command) => [command.id, command]));
+const commandIds = (evidence.commands ?? []).map((command) => command.id);
+const duplicateCommandIds = commandIds.filter((id, index) => commandIds.indexOf(id) !== index);
 
 expect(evidence.submissionStatus === 'not-submitted', 'release evidence must remain not-submitted');
 expect(evidence.scope === 'local-readiness-evidence-only', 'release evidence scope must stay local-only');
@@ -175,6 +177,7 @@ expect(
 );
 expect(Array.isArray(evidence.commands) && evidence.commands.length >= requiredCommandIds.length, 'release evidence must include the full required command evidence set');
 expect(evidence.commands.every((command) => typeof command.id === 'string' && typeof command.command === 'string' && typeof command.status === 'number'), 'every command must record id, command text, and exit status');
+expect(duplicateCommandIds.length === 0, `release evidence command ids must be unique; duplicates: ${[...new Set(duplicateCommandIds)].join(', ')}`);
 expect(evidence.commands.every((command) => command.pass === (command.status === 0)), 'command pass flags must match zero exit status');
 for (const tool of ['node', 'npm', 'forge', 'git']) {
   expect(typeof evidence.toolVersions?.[tool]?.command === 'string', `release evidence must record ${tool} version command`);

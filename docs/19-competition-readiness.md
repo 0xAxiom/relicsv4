@@ -201,7 +201,8 @@ source or commit moves, regenerate the packet instead of reusing stale command o
 
 `npm run hook:readiness:fixtures` fixture-tests the packet checker itself against temporary local
 packets. The valid local packet must pass, while stale Git/source hashes, missing required command
-evidence, missing tool-version evidence, return-delta drift, deployment claims, Hooklist/routing conflation, unsourced
+evidence, duplicate command identifiers, full-suite flags without matching `forge test` evidence,
+missing tool-version evidence, return-delta drift, deployment claims, Hooklist/routing conflation, unsourced
 competition eligibility/deadline claims, and generated packet audit/routing-approval claims must
 fail with the expected reason. This keeps the local readiness evidence from becoming another stale
 witness.
