@@ -204,6 +204,39 @@ const changedFiles = [
   ...gitLsUntracked.stdout.trim().split('\n'),
 ].filter(Boolean);
 
+const externalReviewChecklist = [
+  {
+    id: 'live-rules-source',
+    status: 'required-before-external-use',
+    item: 'Read the current public competition or Hooklist rules page and record URL plus access date.',
+  },
+  {
+    id: 'eligibility-scope',
+    status: 'required-before-external-use',
+    item: 'Verify allowed chains, deadline, judging criteria, submission destination, licensing terms, and whether unaudited educational examples are eligible.',
+  },
+  {
+    id: 'deployment-runtime-evidence',
+    status: 'required-before-external-use',
+    item: 'Populate deployed hook address, chain id, source verification, runtime code hash, proxy/upgrade checks, and receipts from live reads.',
+  },
+  {
+    id: 'routing-evidence',
+    status: 'required-before-external-use',
+    item: 'Run exact-input and exact-output quote checks plus buy/sell route tests through the intended router path.',
+  },
+  {
+    id: 'claims-review',
+    status: 'required-before-external-use',
+    item: 'Remove or qualify unsupported claims; local evidence is not an audit, listing, routing approval, competition submission, or acceptance.',
+  },
+  {
+    id: 'human-authorization',
+    status: 'required-before-external-use',
+    item: 'Get explicit human authorization before any external submission, signing, deployment, or fund movement.',
+  },
+];
+
 const packet = {
   schemaVersion: 2,
   generatedAt: new Date().toISOString(),
@@ -223,6 +256,7 @@ const packet = {
     'This packet is not an audit, deployment proof, Hooklist listing, routing approval, competition submission, or competition acceptance.',
   commands: results,
   hookRisk,
+  externalReviewChecklist,
   summary: {
     pass: results.every((result) => result.pass),
     passed: results.filter((result) => result.pass).length,
@@ -336,8 +370,11 @@ const hookRiskLines = hookRisk
       `- Enabled permissions: ${hookRisk.enabledPermissions.map((permission) => permission.name).join(', ')}`,
     ].join('\n')
   : '- hook:risk JSON was unavailable; inspect command output below';
+const externalReviewChecklistLines = externalReviewChecklist
+  .map((entry) => `- [ ] \`${entry.id}\` (${entry.status}): ${entry.item}`)
+  .join('\n');
 
-const markdown = `# Hook readiness packet\n\nGenerated: ${packet.generatedAt}\n\nStatus: **${packet.submissionStatus}**\n\nScope: ${packet.scope}\n\n> ${packet.caveat}\n\n## Repository snapshot\n\n- Git HEAD: \`${packet.git.head}\`\n- Origin: \`${packet.git.origin}\`\n- Hook source: \`${relative(repoRoot, hookSourcePath)}\`\n- Hook source SHA-256: \`${packet.hookSourceSha256}\`\n\n### Worktree status\n\n\`\`\`text\n${packet.git.status || '(clean)'}\n\`\`\`\n\n### Changed/untracked files at packet time\n\n${changedFileLines}\n\n## Hook risk summary\n\n${hookRiskLines}\n\n## Summary\n\n- Overall pass: ${packet.summary.pass ? 'yes' : 'no'}\n- Commands passed: ${packet.summary.passed}\n- Commands failed: ${packet.summary.failed}\n- Full suite included: ${packet.summary.fullSuiteIncluded ? 'yes' : 'no'}\n\n## Command evidence\n\n${results
+const markdown = `# Hook readiness packet\n\nGenerated: ${packet.generatedAt}\n\nStatus: **${packet.submissionStatus}**\n\nScope: ${packet.scope}\n\n> ${packet.caveat}\n\n## Repository snapshot\n\n- Git HEAD: \`${packet.git.head}\`\n- Origin: \`${packet.git.origin}\`\n- Hook source: \`${relative(repoRoot, hookSourcePath)}\`\n- Hook source SHA-256: \`${packet.hookSourceSha256}\`\n\n### Worktree status\n\n\`\`\`text\n${packet.git.status || '(clean)'}\n\`\`\`\n\n### Changed/untracked files at packet time\n\n${changedFileLines}\n\n## Hook risk summary\n\n${hookRiskLines}\n\n## Summary\n\n- Overall pass: ${packet.summary.pass ? 'yes' : 'no'}\n- Commands passed: ${packet.summary.passed}\n- Commands failed: ${packet.summary.failed}\n- Full suite included: ${packet.summary.fullSuiteIncluded ? 'yes' : 'no'}\n\n## External review checklist\n\n${externalReviewChecklistLines}\n\n## Command evidence\n\n${results
   .map(
     (result) =>
       `### ${result.id}\n\n- Command: \`${result.command}\`\n- Why: ${result.why}\n- Exit: ${result.status}${result.signal ? ` (${result.signal})` : ''}\n- Pass: ${result.pass ? 'yes' : 'no'}\n\n#### stdout${fence(result.stdout)}\n#### stderr${fence(result.stderr)}`,

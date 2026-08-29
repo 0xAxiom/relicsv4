@@ -147,6 +147,22 @@ const requiredCommandIds = [
   'docs-links',
   'diff-check',
 ];
+const requiredExternalReviewChecklistIds = [
+  'live-rules-source',
+  'eligibility-scope',
+  'deployment-runtime-evidence',
+  'routing-evidence',
+  'claims-review',
+  'human-authorization',
+];
+const expectedExternalReviewText = new Map([
+  ['live-rules-source', 'public competition or Hooklist rules page'],
+  ['eligibility-scope', 'allowed chains, deadline, judging criteria'],
+  ['deployment-runtime-evidence', 'deployed hook address, chain id, source verification'],
+  ['routing-evidence', 'exact-input and exact-output quote checks'],
+  ['claims-review', 'local evidence is not an audit'],
+  ['human-authorization', 'explicit human authorization'],
+]);
 const expectedCommandsById = new Map([
   ['hook-risk', 'npm run hook:risk'],
   ['hook-risk-fixtures', 'npm run hook:risk:fixtures'],
@@ -166,6 +182,12 @@ const expectedCommandsById = new Map([
 const commandsById = new Map((evidence.commands ?? []).map((command) => [command.id, command]));
 const commandIds = (evidence.commands ?? []).map((command) => command.id);
 const duplicateCommandIds = commandIds.filter((id, index) => commandIds.indexOf(id) !== index);
+const externalReviewChecklist = evidence.externalReviewChecklist ?? [];
+const externalReviewChecklistById = new Map(externalReviewChecklist.map((entry) => [entry.id, entry]));
+const externalReviewChecklistIds = externalReviewChecklist.map((entry) => entry.id);
+const duplicateExternalReviewIds = externalReviewChecklistIds.filter(
+  (id, index) => externalReviewChecklistIds.indexOf(id) !== index,
+);
 
 expect(evidence.submissionStatus === 'not-submitted', 'release evidence must remain not-submitted');
 expect(evidence.scope === 'local-readiness-evidence-only', 'release evidence scope must stay local-only');
@@ -192,6 +214,20 @@ for (const id of requiredCommandIds) {
   expect(Boolean(command), `release evidence must include required command id ${id}`);
   expect(command?.command === expectedCommandsById.get(id), `required command ${id} must be recorded as ${expectedCommandsById.get(id)}`);
   expect(command?.pass === true, `required command ${id} must pass before packet reuse`);
+}
+expect(Array.isArray(externalReviewChecklist), 'release evidence must include an external review checklist');
+expect(
+  duplicateExternalReviewIds.length === 0,
+  `external review checklist ids must be unique; duplicates: ${[...new Set(duplicateExternalReviewIds)].join(', ')}`,
+);
+for (const id of requiredExternalReviewChecklistIds) {
+  const entry = externalReviewChecklistById.get(id);
+  expect(Boolean(entry), `external review checklist must include ${id}`);
+  expect(entry?.status === 'required-before-external-use', `external review checklist ${id} must remain required-before-external-use`);
+  expect(
+    typeof entry?.item === 'string' && entry.item.includes(expectedExternalReviewText.get(id)),
+    `external review checklist ${id} must mention ${expectedExternalReviewText.get(id)}`,
+  );
 }
 if (evidence.summary?.fullSuiteIncluded === true) {
   const fullSuite = commandsById.get('forge-test');
@@ -244,6 +280,10 @@ expect(routingDraft.routingFactsFromLocalSource?.afterSwapEnabled === true, 'rou
 
 expect(markdown.includes('Status: **not-submitted**'), 'markdown must show not-submitted status');
 expect(markdown.includes('This packet is not an audit'), 'markdown must include caveat');
+expect(markdown.includes('## External review checklist'), 'markdown must include external review checklist section');
+for (const id of requiredExternalReviewChecklistIds) {
+  expect(markdown.includes(`\`${id}\``), `markdown external review checklist must include ${id}`);
+}
 expect(markdown.includes('## Command evidence'), 'markdown must include command evidence section');
 
 if (errors.length > 0) fail(`\n- ${errors.join('\n- ')}`);
