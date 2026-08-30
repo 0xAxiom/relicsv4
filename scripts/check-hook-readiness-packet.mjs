@@ -272,7 +272,10 @@ expect(
 
 expect(routingDraft.submissionStatus === 'not-submitted', 'routing draft must remain not-submitted');
 expect(routingDraft.destination === 'human-reviewed-routing-intake-only', 'routing draft must stay separate from Hooklist/competition intake');
+expect(routingDraft.liveRoutingIntakeChecked === false, 'routing draft must require live routing intake re-check');
 expect(routingDraft.deploymentStatus === 'not-deployed-by-this-packet', 'routing draft must not imply deployment');
+expect(routingDraft.hookSourceSha256 === evidence.hookSourceSha256, 'routing draft hook source hash must match release evidence');
+expect(routingDraft.hookAddress === null && routingDraft.chainId === null, 'routing draft must leave deployment identifiers null');
 expect(routingDraft.sourcePath === evidence.hook, 'routing draft source path must match release evidence');
 expect(routingDraft.routingFactsFromLocalSource?.returnDeltaHook === false, 'routing draft must record no return-delta hook from local source');
 expect(routingDraft.routingFactsFromLocalSource?.beforeSwapEnabled === false, 'routing draft must record beforeSwap disabled');

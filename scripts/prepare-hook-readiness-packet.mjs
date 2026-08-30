@@ -335,7 +335,11 @@ const routingDraft = {
   caveat: reviewDraftCaveat,
   repository: packet.repository,
   sourcePath: packet.hook,
+  hookSourceSha256: packet.hookSourceSha256,
+  liveRoutingIntakeChecked: false,
   deploymentStatus: 'not-deployed-by-this-packet',
+  hookAddress: null,
+  chainId: null,
   routingFactsFromLocalSource: {
     customSwapDataRequired: false,
     returnDeltaHook: !noReturnDeltaFlags,

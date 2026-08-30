@@ -129,7 +129,11 @@ function basePacket() {
     destination: 'human-reviewed-routing-intake-only',
     caveat: 'Local draft only: not a routing approval.',
     sourcePath: 'src/ExampleV4Hook.sol',
+    hookSourceSha256,
+    liveRoutingIntakeChecked: false,
     deploymentStatus: 'not-deployed-by-this-packet',
+    hookAddress: null,
+    chainId: null,
     routingFactsFromLocalSource: { returnDeltaHook: false, beforeSwapEnabled: false, afterSwapEnabled: true },
   };
 
@@ -266,6 +270,31 @@ const fixtures = [
     },
     shouldPass: false,
     mustInclude: 'routing draft must stay separate from Hooklist/competition intake',
+  },
+  {
+    name: 'routing-live-intake-claim-rejected',
+    mutate: (packet) => {
+      packet.routingDraft.liveRoutingIntakeChecked = true;
+    },
+    shouldPass: false,
+    mustInclude: 'routing draft must require live routing intake re-check',
+  },
+  {
+    name: 'routing-stale-source-hash-rejected',
+    mutate: (packet) => {
+      packet.routingDraft.hookSourceSha256 = '0'.repeat(64);
+    },
+    shouldPass: false,
+    mustInclude: 'routing draft hook source hash must match release evidence',
+  },
+  {
+    name: 'routing-deployment-identifiers-rejected',
+    mutate: (packet) => {
+      packet.routingDraft.hookAddress = '0x0000000000000000000000000000000000001440';
+      packet.routingDraft.chainId = 1;
+    },
+    shouldPass: false,
+    mustInclude: 'routing draft must leave deployment identifiers null',
   },
   {
     name: 'competition-eligibility-claim-rejected',
