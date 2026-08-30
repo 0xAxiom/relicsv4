@@ -280,6 +280,13 @@ expect(routingDraft.sourcePath === evidence.hook, 'routing draft source path mus
 expect(routingDraft.routingFactsFromLocalSource?.returnDeltaHook === false, 'routing draft must record no return-delta hook from local source');
 expect(routingDraft.routingFactsFromLocalSource?.beforeSwapEnabled === false, 'routing draft must record beforeSwap disabled');
 expect(routingDraft.routingFactsFromLocalSource?.afterSwapEnabled === true, 'routing draft must record afterSwap enabled');
+expect(Array.isArray(routingDraft.localEvidenceFiles), 'routing draft must list its local evidence files');
+for (const file of requiredFiles) {
+  expect(
+    routingDraft.localEvidenceFiles?.includes(file),
+    `routing draft local evidence files must include ${file}`,
+  );
+}
 
 expect(markdown.includes('Status: **not-submitted**'), 'markdown must show not-submitted status');
 expect(markdown.includes('This packet is not an audit'), 'markdown must include caveat');

@@ -348,7 +348,12 @@ const routingDraft = {
     expectedMask: hookRisk?.expectedMask ?? null,
     actualMask: hookRisk?.actualMask ?? null,
   },
-  localEvidenceFiles: ['release-evidence.json', 'hook-readiness.md', 'hooklist-local-draft.json'],
+  localEvidenceFiles: [
+    'release-evidence.json',
+    'hook-readiness.md',
+    'hooklist-local-draft.json',
+    'routing-local-draft.json',
+  ],
   requiredBeforeExternalUse: [
     'Re-check the current routing intake destination and questions from public sources.',
     'Attach deployment manifest, source verification, runtime code hash, and proxy/upgrade checks for the actual hook.',

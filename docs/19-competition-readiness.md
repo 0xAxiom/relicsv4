@@ -187,8 +187,10 @@ This writes:
 - `output/hook-readiness/latest/routing-local-draft.json` — a separate local routing-review draft
   that keeps routing facts and required live quote/swap checks separate from Hooklist or contest
   review. It also carries the current hook source SHA-256, keeps `liveRoutingIntakeChecked: false`,
-  and leaves routing deployment identifiers null until a human re-checks the live intake surface and
-  populates real deployed-hook evidence.
+  leaves routing deployment identifiers null until a human re-checks the live intake surface and
+  populates real deployed-hook evidence, and lists all four local packet files so a reviewer does
+  not accidentally detach routing facts from the release evidence, human-readable packet, Hooklist
+  draft, or the routing draft itself.
 
 `npm run hook:readiness:check` is a deterministic guard for the generated packet. It validates
 that the packet still says `submissionStatus: not-submitted`, keeps deployment identifiers null,
@@ -209,7 +211,7 @@ packets. The valid local packet must pass, while stale Git/source hashes, missin
 evidence, duplicate command identifiers, full-suite flags without matching `forge test` evidence,
 missing tool-version evidence, return-delta drift, deployment claims, Hooklist/routing conflation, unsourced
 competition eligibility/deadline claims, routing live-intake/source-hash/deployment-identifier drift,
-and generated packet audit/routing-approval claims must fail with the expected reason. This keeps
+missing routing local-evidence file listings, and generated packet audit/routing-approval claims must fail with the expected reason. This keeps
 the local readiness evidence from becoming another stale
 witness.
 

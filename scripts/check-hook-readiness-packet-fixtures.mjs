@@ -135,6 +135,12 @@ function basePacket() {
     hookAddress: null,
     chainId: null,
     routingFactsFromLocalSource: { returnDeltaHook: false, beforeSwapEnabled: false, afterSwapEnabled: true },
+    localEvidenceFiles: [
+      'release-evidence.json',
+      'hook-readiness.md',
+      'hooklist-local-draft.json',
+      'routing-local-draft.json',
+    ],
   };
 
   const markdown = `# Hook readiness packet\n\nStatus: **not-submitted**\n\n> This packet is not an audit, deployment proof, Hooklist listing, routing approval, competition submission, or competition acceptance.\n\n## External review checklist\n\n- [ ] \`live-rules-source\` (required-before-external-use): Read the current public competition or Hooklist rules page and record URL plus access date.\n- [ ] \`eligibility-scope\` (required-before-external-use): Verify allowed chains, deadline, judging criteria, submission destination, licensing terms, and whether unaudited educational examples are eligible.\n- [ ] \`deployment-runtime-evidence\` (required-before-external-use): Populate deployed hook address, chain id, source verification, runtime code hash, proxy/upgrade checks, and receipts from live reads.\n- [ ] \`routing-evidence\` (required-before-external-use): Run exact-input and exact-output quote checks plus buy/sell route tests through the intended router path.\n- [ ] \`claims-review\` (required-before-external-use): Remove or qualify unsupported claims; local evidence is not an audit, listing, routing approval, competition submission, or acceptance.\n- [ ] \`human-authorization\` (required-before-external-use): Get explicit human authorization before any external submission, signing, deployment, or fund movement.\n\n## Command evidence\n`;
@@ -295,6 +301,16 @@ const fixtures = [
     },
     shouldPass: false,
     mustInclude: 'routing draft must leave deployment identifiers null',
+  },
+  {
+    name: 'routing-local-evidence-omission-rejected',
+    mutate: (packet) => {
+      packet.routingDraft.localEvidenceFiles = packet.routingDraft.localEvidenceFiles.filter(
+        (file) => file !== 'routing-local-draft.json',
+      );
+    },
+    shouldPass: false,
+    mustInclude: 'routing draft local evidence files must include routing-local-draft.json',
   },
   {
     name: 'competition-eligibility-claim-rejected',

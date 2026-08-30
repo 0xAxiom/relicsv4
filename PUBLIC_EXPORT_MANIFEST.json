@@ -476,7 +476,7 @@
     },
     {
       "path": "docs/19-competition-readiness.md",
-      "sha256": "6001e506b70e707474878b1f154809d26626c5b3f3ec666e6bf194394f407da9",
+      "sha256": "321529680be6d4183ec78df0898590c76b6ceef4034dc1d2903d5c16f7321a3a",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
@@ -623,14 +623,14 @@
     },
     {
       "path": "scripts/check-hook-readiness-packet-fixtures.mjs",
-      "sha256": "c7c5d199d3b8892c5431aa47593b6c041240ff301ad181632f85eeaa531ab0b0",
+      "sha256": "190115d6847a4d977d53c0abc6fae9961ac4c6b84a511412d6d67ecaa58b70a9",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
     },
     {
       "path": "scripts/check-hook-readiness-packet.mjs",
-      "sha256": "b33ef702353cb3bef673b6593a5eafb42f338a16db71a10fdfa0a3c07abb6f9c",
+      "sha256": "93017756dbf668a3d18bc0bfb826a8e36a643994c5a084e9521948404d181d63",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
@@ -693,7 +693,7 @@
     },
     {
       "path": "scripts/prepare-hook-readiness-packet.mjs",
-      "sha256": "d037d40e836962d35cdca7beda5e08f1308cd10232b253b131fb864dd7be8dd4",
+      "sha256": "59565e4ceca095319412bc05c3996b8194740c42e03f9b155184ca6673deb513",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
