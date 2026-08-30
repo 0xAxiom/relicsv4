@@ -18,6 +18,10 @@ function readArg(name, fallback) {
 
 const packetDir = resolve(repoRoot, readArg('--packet-dir', 'output/hook-readiness/latest'));
 const hookSourcePath = resolve(repoRoot, 'src/ExampleV4Hook.sol');
+const expectedOriginUrls = new Set([
+  'https://github.com/0xAxiom/relicsv4',
+  'https://github.com/0xAxiom/relicsv4.git',
+]);
 const requiredFiles = [
   'release-evidence.json',
   'hook-readiness.md',
@@ -193,6 +197,10 @@ expect(evidence.submissionStatus === 'not-submitted', 'release evidence must rem
 expect(evidence.scope === 'local-readiness-evidence-only', 'release evidence scope must stay local-only');
 expect(evidence.summary?.pass === true, 'release evidence summary must pass before packet is reusable');
 expect(evidence.git?.head === currentGitHead, 'release evidence Git HEAD must match the current checkout; regenerate the packet');
+expect(
+  expectedOriginUrls.has(evidence.git?.origin),
+  'release evidence origin must match the 0xAxiom/relicsv4 mirror; regenerate the packet in the mirror checkout',
+);
 expect(
   evidence.hookSourceSha256 === currentHookSourceSha256,
   'release evidence hook source hash must match the current ExampleV4Hook.sol; regenerate the packet',

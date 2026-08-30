@@ -196,9 +196,10 @@ This writes:
 that the packet still says `submissionStatus: not-submitted`, keeps deployment identifiers null,
 preserves the Hooklist/routing separation, carries the full required command evidence set with
 stable command ids, pins the local hook mask to `0x1440`, matches the current checkout's Git HEAD
-and `src/ExampleV4Hook.sol` SHA-256, records non-empty local Node/npm/Forge/git versions, keeps
-competition-rule fields and routing-intake fields `not-verified` / null until backed by current
-public sources and deployed-hook evidence, and scans the
+and `src/ExampleV4Hook.sol` SHA-256, requires the recorded origin remote to be the
+`0xAxiom/relicsv4` mirror rather than an upstream/reference checkout, records non-empty local
+Node/npm/Forge/git versions, keeps competition-rule fields and routing-intake fields
+`not-verified` / null until backed by current public sources and deployed-hook evidence, and scans the
 generated JSON/Markdown packet files for unsafe public wording. It refuses any packet that implies
 audit, deployment, routing approval, competition eligibility, competition acceptance, or other
 unsupported status claims from local-only evidence.
@@ -207,9 +208,10 @@ production-readiness claims, avoid allowlisting claims, and avoid LP burning wor
 source or commit moves, regenerate the packet instead of reusing stale command output.
 
 `npm run hook:readiness:fixtures` fixture-tests the packet checker itself against temporary local
-packets. The valid local packet must pass, while stale Git/source hashes, missing required command
-evidence, duplicate command identifiers, full-suite flags without matching `forge test` evidence,
-missing tool-version evidence, return-delta drift, deployment claims, Hooklist/routing conflation, unsourced
+packets. The valid local packet must pass, while stale Git/source hashes, wrong origin remotes,
+missing required command evidence, duplicate command identifiers, full-suite flags without matching
+`forge test` evidence, missing tool-version evidence, return-delta drift, deployment claims,
+Hooklist/routing conflation, unsourced
 competition eligibility/deadline claims, routing live-intake/source-hash/deployment-identifier drift,
 missing routing local-evidence file listings, and generated packet audit/routing-approval claims must fail with the expected reason. This keeps
 the local readiness evidence from becoming another stale

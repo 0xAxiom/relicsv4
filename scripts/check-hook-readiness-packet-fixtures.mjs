@@ -199,6 +199,14 @@ const fixtures = [
     mustInclude: 'hook source hash must match the current ExampleV4Hook.sol',
   },
   {
+    name: 'wrong-origin-rejected',
+    mutate: (packet) => {
+      packet.evidence.git.origin = 'https://github.com/MeltedMindz/relicsv4.git';
+    },
+    shouldPass: false,
+    mustInclude: 'release evidence origin must match the 0xAxiom/relicsv4 mirror',
+  },
+  {
     name: 'missing-required-command-rejected',
     mutate: (packet) => {
       packet.evidence.commands = packet.evidence.commands.filter((command) => command.id !== 'hook-gas-report');
