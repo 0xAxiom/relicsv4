@@ -164,6 +164,85 @@ contract ExampleV4HookTest is HookTestBase {
         );
     }
 
+    function test_bindRequiresOwner() public {
+        ExampleV4Hook hook = _mineAndDeployHook(address(tokenA));
+        (Currency c0, Currency c1) = _sorted(address(tokenA), address(tokenB));
+        PoolKey memory key = _poolKey(hook, c0, c1);
+
+        vm.prank(address(0xB0B));
+        vm.expectRevert();
+        hook.bindCanonicalPool(
+            PoolId.unwrap(key.toId()),
+            Currency.unwrap(c0),
+            Currency.unwrap(c1),
+            key.fee,
+            key.tickSpacing,
+            TickMath.getSqrtPriceAtTick(0),
+            0
+        );
+
+        assertFalse(hook.isPoolBound(), "unauthorized bind must not write state");
+    }
+
+    function test_bindRejectsZeroPoolIdBeforeStateWrite() public {
+        ExampleV4Hook hook = _mineAndDeployHook(address(tokenA));
+        (Currency c0, Currency c1) = _sorted(address(tokenA), address(tokenB));
+        PoolKey memory key = _poolKey(hook, c0, c1);
+
+        vm.expectRevert(ExampleV4Hook.InvalidPool.selector);
+        hook.bindCanonicalPool(
+            bytes32(0),
+            Currency.unwrap(c0),
+            Currency.unwrap(c1),
+            key.fee,
+            key.tickSpacing,
+            TickMath.getSqrtPriceAtTick(0),
+            0
+        );
+
+        assertFalse(hook.isPoolBound(), "invalid bind must not write state");
+    }
+
+    function test_bindRejectsZeroExpectedInitialPriceBeforeStateWrite() public {
+        ExampleV4Hook hook = _mineAndDeployHook(address(tokenA));
+        (Currency c0, Currency c1) = _sorted(address(tokenA), address(tokenB));
+        PoolKey memory key = _poolKey(hook, c0, c1);
+
+        vm.expectRevert(ExampleV4Hook.InvalidInitialPrice.selector);
+        hook.bindCanonicalPool(
+            PoolId.unwrap(key.toId()),
+            Currency.unwrap(c0),
+            Currency.unwrap(c1),
+            key.fee,
+            key.tickSpacing,
+            0,
+            0
+        );
+
+        assertFalse(hook.isPoolBound(), "invalid bind must not write state");
+    }
+
+    function test_bindRejectsPoolWithoutArtTokenBeforeStateWrite() public {
+        ExampleV4Hook hook = _mineAndDeployHook(address(tokenA));
+        MintableERC20 other0 = new MintableERC20("Other 0", "O0");
+        MintableERC20 other1 = new MintableERC20("Other 1", "O1");
+        (Currency c0, Currency c1) = _sorted(address(other0), address(other1));
+        PoolKey memory key = _poolKey(hook, c0, c1);
+
+        vm.expectRevert(ExampleV4Hook.ArtTokenNotInPool.selector);
+        hook.bindCanonicalPool(
+            PoolId.unwrap(key.toId()),
+            Currency.unwrap(c0),
+            Currency.unwrap(c1),
+            key.fee,
+            key.tickSpacing,
+            TickMath.getSqrtPriceAtTick(0),
+            0
+        );
+
+        assertFalse(hook.isPoolBound(), "foreign-token bind must not write state");
+    }
+
     function test_bindRejectsPoolIdThatDoesNotMatchPoolKeyFields() public {
         ExampleV4Hook hook = _mineAndDeployHook(address(tokenA));
         (Currency c0, Currency c1) = _sorted(address(tokenA), address(tokenB));
@@ -192,6 +271,8 @@ contract ExampleV4HookTest is HookTestBase {
             TickMath.getSqrtPriceAtTick(0),
             0
         );
+
+        assertFalse(hook.isPoolBound(), "mismatched bind must not write state");
     }
 
     function test_initAtUnexpectedPriceReverts() public {
