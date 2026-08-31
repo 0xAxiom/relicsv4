@@ -159,6 +159,13 @@ const requiredExternalReviewChecklistIds = [
   'claims-review',
   'human-authorization',
 ];
+const expectedUpstreamReviewReferences = {
+  status: 'reference-only-not-live-verified',
+  hooklistRepository: 'https://github.com/Uniswap/hooklist',
+  hooklistSchema: 'https://github.com/Uniswap/hooklist/blob/main/schema.json',
+  hooklistIssueTemplate: 'https://github.com/Uniswap/hooklist/blob/main/.github/ISSUE_TEMPLATE/submit-hook.yml',
+  routingIntake: 'https://share.hsforms.com/15fMHwt6NTzuKuQdxw6nHwws8pgg',
+};
 const expectedExternalReviewText = new Map([
   ['live-rules-source', 'public competition or Hooklist rules page'],
   ['eligibility-scope', 'allowed chains, deadline, judging criteria'],
@@ -192,6 +199,19 @@ const externalReviewChecklistIds = externalReviewChecklist.map((entry) => entry.
 const duplicateExternalReviewIds = externalReviewChecklistIds.filter(
   (id, index) => externalReviewChecklistIds.indexOf(id) !== index,
 );
+
+function expectUpstreamReviewReferences(references, label) {
+  expect(references?.status === expectedUpstreamReviewReferences.status, `${label} upstream references must remain reference-only, not live-verified`);
+  for (const [key, value] of Object.entries(expectedUpstreamReviewReferences)) {
+    expect(references?.[key] === value, `${label} upstream references must include ${key}=${value}`);
+  }
+  expect(references?.competitionRules === null, `${label} competition rules reference must stay null until an official public rules page is verified`);
+  expect(references?.liveCheckedAt === null, `${label} upstream liveCheckedAt must stay null until live upstream sources are verified`);
+  expect(
+    Array.isArray(references?.requiredBeforeExternalUse) && references.requiredBeforeExternalUse.length >= 3,
+    `${label} upstream references must include required-before-external-use review steps`,
+  );
+}
 
 expect(evidence.submissionStatus === 'not-submitted', 'release evidence must remain not-submitted');
 expect(evidence.scope === 'local-readiness-evidence-only', 'release evidence scope must stay local-only');
@@ -250,6 +270,7 @@ expect(evidence.hookRisk?.permissionRiskScore <= 5, 'permission risk score must 
 expect(evidence.hookRisk?.sourceRiskScore?.total <= 12, 'composite source risk must remain below high band');
 expect(evidence.caveat?.includes('not an audit'), 'release caveat must explicitly say not an audit');
 expect(evidence.caveat?.includes('competition acceptance'), 'release caveat must explicitly avoid competition-acceptance claims');
+expectUpstreamReviewReferences(evidence.upstreamReviewReferences, 'release evidence');
 expect(
   generatedPublicClaimFindings.length === 0,
   `generated readiness packet must not include unsafe public claim wording:\n${generatedPublicClaimFindings.join('\n')}`,
@@ -257,6 +278,7 @@ expect(
 
 expect(hooklistDraft.submissionStatus === 'not-submitted', 'hooklist draft must remain not-submitted');
 expect(hooklistDraft.liveUpstreamSchemaChecked === false, 'hooklist draft must require live upstream schema re-check');
+expectUpstreamReviewReferences(hooklistDraft.upstreamReviewReferences, 'hooklist draft');
 expect(hooklistDraft.deploymentStatus === 'not-deployed-by-this-packet', 'hooklist draft must not imply deployment');
 expect(hooklistDraft.hookSourceSha256 === evidence.hookSourceSha256, 'hooklist draft hook source hash must match release evidence');
 expect(hooklistDraft.hookAddress === null && hooklistDraft.chainId === null, 'hooklist draft must leave deployment identifiers null');
@@ -281,6 +303,7 @@ expect(
 expect(routingDraft.submissionStatus === 'not-submitted', 'routing draft must remain not-submitted');
 expect(routingDraft.destination === 'human-reviewed-routing-intake-only', 'routing draft must stay separate from Hooklist/competition intake');
 expect(routingDraft.liveRoutingIntakeChecked === false, 'routing draft must require live routing intake re-check');
+expectUpstreamReviewReferences(routingDraft.upstreamReviewReferences, 'routing draft');
 expect(routingDraft.deploymentStatus === 'not-deployed-by-this-packet', 'routing draft must not imply deployment');
 expect(routingDraft.hookSourceSha256 === evidence.hookSourceSha256, 'routing draft hook source hash must match release evidence');
 expect(routingDraft.hookAddress === null && routingDraft.chainId === null, 'routing draft must leave deployment identifiers null');
@@ -299,6 +322,9 @@ for (const file of requiredFiles) {
 expect(markdown.includes('Status: **not-submitted**'), 'markdown must show not-submitted status');
 expect(markdown.includes('This packet is not an audit'), 'markdown must include caveat');
 expect(markdown.includes('## External review checklist'), 'markdown must include external review checklist section');
+expect(markdown.includes('## Upstream review references'), 'markdown must include upstream review references section');
+expect(markdown.includes(expectedUpstreamReviewReferences.hooklistRepository), 'markdown must include Hooklist repository reference');
+expect(markdown.includes(expectedUpstreamReviewReferences.routingIntake), 'markdown must include routing intake reference');
 for (const id of requiredExternalReviewChecklistIds) {
   expect(markdown.includes(`\`${id}\``), `markdown external review checklist must include ${id}`);
 }

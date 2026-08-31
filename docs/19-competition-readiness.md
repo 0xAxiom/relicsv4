@@ -178,7 +178,10 @@ This writes:
   explicit external-review checklist that keeps live rules, eligibility, deployment/runtime,
   routing, claims, and human-authorization work marked `required-before-external-use`. The command
   evidence includes both the hook-readiness workflow guard and its self-fixtures, so the packet does
-  not treat an untested CI witness as release evidence.
+  not treat an untested CI witness as release evidence. It also carries reference-only upstream
+  starting points for Hooklist schema/issue review and routing intake review, with
+  `status: reference-only-not-live-verified`, `competitionRules: null`, and `liveCheckedAt: null`
+  until a human verifies current public sources.
 - `output/hook-readiness/latest/hook-readiness.md` — a human-readable copy of the same evidence.
 - `output/hook-readiness/latest/hooklist-local-draft.json` — a local Hooklist/competition intake
   draft with deployment fields deliberately left null, `liveUpstreamSchemaChecked: false`, and a
@@ -213,7 +216,8 @@ missing required command evidence, duplicate command identifiers, full-suite fla
 `forge test` evidence, missing tool-version evidence, return-delta drift, deployment claims,
 Hooklist/routing conflation, unsourced
 competition eligibility/deadline claims, routing live-intake/source-hash/deployment-identifier drift,
-missing routing local-evidence file listings, and generated packet audit/routing-approval claims must fail with the expected reason. This keeps
+missing routing local-evidence file listings, missing or live-claimed upstream-review references,
+routing-intake URL drift, and generated packet audit/routing-approval claims must fail with the expected reason. This keeps
 the local readiness evidence from becoming another stale
 witness.
 

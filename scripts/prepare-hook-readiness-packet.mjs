@@ -237,6 +237,23 @@ const externalReviewChecklist = [
   },
 ];
 
+const upstreamReviewReferences = {
+  status: 'reference-only-not-live-verified',
+  note:
+    'These are starting points for human review, not a claim that the live upstream schema, routing intake, or competition rules were checked during packet generation.',
+  hooklistRepository: 'https://github.com/Uniswap/hooklist',
+  hooklistSchema: 'https://github.com/Uniswap/hooklist/blob/main/schema.json',
+  hooklistIssueTemplate: 'https://github.com/Uniswap/hooklist/blob/main/.github/ISSUE_TEMPLATE/submit-hook.yml',
+  routingIntake: 'https://share.hsforms.com/15fMHwt6NTzuKuQdxw6nHwws8pgg',
+  competitionRules: null,
+  liveCheckedAt: null,
+  requiredBeforeExternalUse: [
+    'Open each upstream URL at review time and record the live commit, schema version, or form revision where available.',
+    'Replace or remove any reference that has moved before copying packet values into an external process.',
+    'Populate competitionRules only from an official public rules page; Melted flagged a prize, but this packet does not verify contest terms.',
+  ],
+};
+
 const packet = {
   schemaVersion: 2,
   generatedAt: new Date().toISOString(),
@@ -257,6 +274,7 @@ const packet = {
   commands: results,
   hookRisk,
   externalReviewChecklist,
+  upstreamReviewReferences: structuredClone(upstreamReviewReferences),
   summary: {
     pass: results.every((result) => result.pass),
     passed: results.filter((result) => result.pass).length,
@@ -277,6 +295,7 @@ const hooklistDraft = {
   destination: 'human-reviewed-hooklist-or-competition-intake-only',
   caveat: reviewDraftCaveat,
   liveUpstreamSchemaChecked: false,
+  upstreamReviewReferences: structuredClone(upstreamReviewReferences),
   repository: packet.repository,
   sourcePath: packet.hook,
   hookSourceSha256: packet.hookSourceSha256,
@@ -337,6 +356,7 @@ const routingDraft = {
   sourcePath: packet.hook,
   hookSourceSha256: packet.hookSourceSha256,
   liveRoutingIntakeChecked: false,
+  upstreamReviewReferences: structuredClone(upstreamReviewReferences),
   deploymentStatus: 'not-deployed-by-this-packet',
   hookAddress: null,
   chainId: null,
@@ -382,8 +402,17 @@ const hookRiskLines = hookRisk
 const externalReviewChecklistLines = externalReviewChecklist
   .map((entry) => `- [ ] \`${entry.id}\` (${entry.status}): ${entry.item}`)
   .join('\n');
+const upstreamReviewReferenceLines = [
+  `- Status: ${upstreamReviewReferences.status}`,
+  `- Hooklist repository: ${upstreamReviewReferences.hooklistRepository}`,
+  `- Hooklist schema: ${upstreamReviewReferences.hooklistSchema}`,
+  `- Hooklist issue template: ${upstreamReviewReferences.hooklistIssueTemplate}`,
+  `- Routing intake: ${upstreamReviewReferences.routingIntake}`,
+  `- Competition rules: ${upstreamReviewReferences.competitionRules ?? 'not verified'}`,
+  `- Live checked at: ${upstreamReviewReferences.liveCheckedAt ?? 'not checked'}`,
+].join('\n');
 
-const markdown = `# Hook readiness packet\n\nGenerated: ${packet.generatedAt}\n\nStatus: **${packet.submissionStatus}**\n\nScope: ${packet.scope}\n\n> ${packet.caveat}\n\n## Repository snapshot\n\n- Git HEAD: \`${packet.git.head}\`\n- Origin: \`${packet.git.origin}\`\n- Hook source: \`${relative(repoRoot, hookSourcePath)}\`\n- Hook source SHA-256: \`${packet.hookSourceSha256}\`\n\n### Worktree status\n\n\`\`\`text\n${packet.git.status || '(clean)'}\n\`\`\`\n\n### Changed/untracked files at packet time\n\n${changedFileLines}\n\n## Hook risk summary\n\n${hookRiskLines}\n\n## Summary\n\n- Overall pass: ${packet.summary.pass ? 'yes' : 'no'}\n- Commands passed: ${packet.summary.passed}\n- Commands failed: ${packet.summary.failed}\n- Full suite included: ${packet.summary.fullSuiteIncluded ? 'yes' : 'no'}\n\n## External review checklist\n\n${externalReviewChecklistLines}\n\n## Command evidence\n\n${results
+const markdown = `# Hook readiness packet\n\nGenerated: ${packet.generatedAt}\n\nStatus: **${packet.submissionStatus}**\n\nScope: ${packet.scope}\n\n> ${packet.caveat}\n\n## Repository snapshot\n\n- Git HEAD: \`${packet.git.head}\`\n- Origin: \`${packet.git.origin}\`\n- Hook source: \`${relative(repoRoot, hookSourcePath)}\`\n- Hook source SHA-256: \`${packet.hookSourceSha256}\`\n\n### Worktree status\n\n\`\`\`text\n${packet.git.status || '(clean)'}\n\`\`\`\n\n### Changed/untracked files at packet time\n\n${changedFileLines}\n\n## Hook risk summary\n\n${hookRiskLines}\n\n## Summary\n\n- Overall pass: ${packet.summary.pass ? 'yes' : 'no'}\n- Commands passed: ${packet.summary.passed}\n- Commands failed: ${packet.summary.failed}\n- Full suite included: ${packet.summary.fullSuiteIncluded ? 'yes' : 'no'}\n\n## Upstream review references\n\n${upstreamReviewReferenceLines}\n\n> ${upstreamReviewReferences.note}\n\n## External review checklist\n\n${externalReviewChecklistLines}\n\n## Command evidence\n\n${results
   .map(
     (result) =>
       `### ${result.id}\n\n- Command: \`${result.command}\`\n- Why: ${result.why}\n- Exit: ${result.status}${result.signal ? ` (${result.signal})` : ''}\n- Pass: ${result.pass ? 'yes' : 'no'}\n\n#### stdout${fence(result.stdout)}\n#### stderr${fence(result.stderr)}`,
