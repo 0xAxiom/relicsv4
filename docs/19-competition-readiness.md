@@ -64,13 +64,14 @@ The script parses `src/ExampleV4Hook.sol`, extracts `getHookPermissions()`, and 
 12. no observation hot path reads `hookData` or creates a custom swap-data dependency,
 13. no observation hot path reads `msg.sender` or a router `sender` value for identity/routing,
 14. no `for` / `while` / `do` loop signal appears inside observation callbacks or `_evolveState`,
-15. `_evolveState` is located and included in the hot-path scan, so the customizable mapping seam cannot quietly add loops, token settlement, sender identity, block randomness, contract creation, or unreviewed external-call dependencies,
-16. every enabled observation callback still calls `_validatePoolKey(key)`,
-17. every enabled observation callback still performs that PoolKey validation before any observation
+15. `_evolveState` remains `internal pure`, so the customizable market-mapping seam cannot read live chain state directly,
+16. `_evolveState` is located and included in the hot-path scan, so the customizable mapping seam cannot quietly add loops, token settlement, sender identity, block randomness, contract creation, or unreviewed external-call dependencies,
+17. every enabled observation callback still calls `_validatePoolKey(key)`,
+18. every enabled observation callback still performs that PoolKey validation before any observation
     read, event emission, or market-state write,
-18. `afterInitialize` still rejects an unexpected opening `sqrtPriceX96` / tick before writing market state,
-19. `afterSwap` and `afterAddLiquidity` still return zero deltas, and
-20. the permission risk score remains in the low self-review band.
+19. `afterInitialize` still rejects an unexpected opening `sqrtPriceX96` / tick before writing market state,
+20. `afterSwap` and `afterAddLiquidity` still return zero deltas, and
+21. the permission risk score remains in the low self-review band.
 
 It also emits a composite source-risk score using the v4 security-foundations categories:
 permissions, callback external-call surface, mutable-state complexity, upgradeability/admin-control
@@ -110,7 +111,7 @@ hook source. The current source must pass, while every synthetic one-bit permiss
 synthetic PoolManager accounting calls,
 synthetic hot-path contract creation,
 synthetic hookData dependence, synthetic sender-identity dependence, synthetic callback loops,
-synthetic `_evolveState` loops, synthetic `_evolveState` external-call dependencies, synthetic low-level call-with-value dependencies, missing PoolKey
+synthetic `_evolveState` loops, synthetic `_evolveState` non-pure signatures, synthetic `_evolveState` external-call dependencies, synthetic low-level call-with-value dependencies, missing PoolKey
 validation, late PoolKey validation after an observation read, missing or late initial-price validation, and non-zero observation callback deltas must fail with the expected reason. This keeps
 the local competition/readiness gate honest: it is not enough for the happy-path source to pass; the
 guard itself has to prove it catches permission, authorization, entropy, runtime-control,

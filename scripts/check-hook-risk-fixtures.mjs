@@ -236,6 +236,19 @@ const fixtures = [
     mustInclude: 'loop signal detected inside observation hot path',
   },
   {
+    name: 'mapping-non-pure-rejected',
+    path: writeFixture(
+      'mapping-non-pure-rejected',
+      mutateOnce(
+        'mapping pure guard',
+        '        internal\n        pure\n        returns (MarketState memory)',
+        '        internal\n        view\n        returns (MarketState memory)',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: '_evolveState must remain internal pure',
+  },
+  {
     name: 'mapping-external-call-rejected',
     path: writeFixture(
       'mapping-external-call-rejected',

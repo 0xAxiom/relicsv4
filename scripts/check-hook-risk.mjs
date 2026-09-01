@@ -122,6 +122,11 @@ const observationHotPathSource = `${callbackSource}\n${evolveStateBody}`;
 if (!evolveStateBody) {
   errors.push('could not locate _evolveState body for hot-path safety checks');
 }
+const evolveStateSignatureMatch = source.match(/function\s+_evolveState\s*\([\s\S]*?\)\s*internal\s+(pure|view)\s+returns\s*\(MarketState\s+memory\)/m);
+const evolveStateIsPure = evolveStateSignatureMatch?.[1] === 'pure';
+if (!evolveStateIsPure) {
+  errors.push('_evolveState must remain internal pure so the customizable mapping seam cannot read live chain state');
+}
 const callbacksMissingPoolKeyValidation = Object.entries(callbackBodies)
   .filter(([, body]) => !/\b_validatePoolKey\s*\(\s*key\s*\)\s*;/.test(body))
   .map(([name]) => name);
@@ -300,6 +305,9 @@ const checks = {
     loopSignals.length > 0
       ? `loop signal(s) detected inside observation hot path: ${loopSignals.join(', ')}`
       : 'no loop signal detected inside observation hot path',
+    evolveStateIsPure
+      ? '_evolveState remains internal pure; market mapping reads only the normalized event and prior state'
+      : '_evolveState is not internal pure; customizable mapping could read live chain state',
     callbacksMissingPoolKeyValidation.length > 0
       ? `callback(s) missing full PoolKey validation: ${callbacksMissingPoolKeyValidation.join(', ')}`
       : 'all enabled observation callbacks call _validatePoolKey(key)',
@@ -336,6 +344,7 @@ const checks = {
     { item: 'No hookData dependency in observation callbacks or _evolveState', pass: hookDataSignals.length === 0 },
     { item: 'No msg.sender/router sender identity dependency in observation callbacks or _evolveState', pass: senderIdentitySignals.length === 0 },
     { item: 'No loop signal in observation callbacks or _evolveState', pass: loopSignals.length === 0 },
+    { item: '_evolveState stays internal pure and cannot read live chain state directly', pass: evolveStateIsPure },
     { item: 'All enabled observation callbacks validate the full PoolKey before writing state', pass: callbacksMissingPoolKeyValidation.length === 0 },
     { item: 'All enabled observation callbacks validate the full PoolKey before observation reads or state writes', pass: callbacksWithLatePoolKeyValidation.length === 0 },
     { item: 'afterInitialize rejects unexpected opening price before writing market state', pass: afterInitializeGuardsPriceBeforeStateWrite },
