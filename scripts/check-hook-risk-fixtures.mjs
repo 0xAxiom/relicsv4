@@ -288,6 +288,19 @@ const fixtures = [
     mustInclude: 'contract-creation signal detected inside observation hot path',
   },
   {
+    name: 'mapping-inline-assembly-rejected',
+    path: writeFixture(
+      'mapping-inline-assembly-rejected',
+      mutateOnce(
+        'mapping inline assembly guard',
+        '        // --- counts + volume ---\n        if (e.isSwap) {',
+        '        assembly {\n            let scratch := 0\n            scratch := add(scratch, 1)\n        }\n\n        // --- counts + volume ---\n        if (e.isSwap) {',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'inline assembly signal detected inside observation hot path',
+  },
+  {
     name: 'missing-poolkey-validation-rejected',
     path: writeFixture(
       'missing-poolkey-validation-rejected',

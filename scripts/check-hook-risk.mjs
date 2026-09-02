@@ -186,6 +186,7 @@ const contractCreationSignals = [
   ...observationHotPathSource.matchAll(/\bnew\s+[A-Za-z_][A-Za-z0-9_]*\s*\(/g),
   ...observationHotPathSource.matchAll(/\b(create|create2)\s*\(/gi),
 ].map((match) => match[1] ?? match[0].trim());
+const inlineAssemblySignals = [...observationHotPathSource.matchAll(/\bassembly\b/g)].map((match) => match[0]);
 if (untrustedExternalCallSignals.length > 0) {
   errors.push(
     `untrusted/external-call signal detected inside observation hot path: ${untrustedExternalCallSignals.join(', ')}`,
@@ -199,6 +200,11 @@ if (lowLevelExternalCallSignals.length > 0) {
 if (contractCreationSignals.length > 0) {
   errors.push(
     `contract-creation signal detected inside observation hot path: ${contractCreationSignals.join(', ')}`,
+  );
+}
+if (inlineAssemblySignals.length > 0) {
+  errors.push(
+    'inline assembly signal detected inside observation hot path; assembly can hide calls, storage writes, and gas hazards from the static gate',
   );
 }
 const tokenHandlingSignals = [
@@ -236,7 +242,7 @@ const stateWrites = [...source.matchAll(/\b(canonicalPoolId|currency0|currency1|
 const sourceRiskScore = {
   permissions: permissionRiskScore,
   externalCalls:
-    untrustedExternalCallSignals.length > 0 || lowLevelExternalCallSignals.length > 0 || contractCreationSignals.length > 0
+    untrustedExternalCallSignals.length > 0 || lowLevelExternalCallSignals.length > 0 || contractCreationSignals.length > 0 || inlineAssemblySignals.length > 0
       ? 3
       : trustedPoolManagerReads > 0
         ? 1
@@ -275,6 +281,9 @@ const checks = {
     contractCreationSignals.length > 0
       ? `contract-creation signal(s) detected inside observation hot path: ${contractCreationSignals.join(', ')}`
       : 'no contract-creation signal detected inside observation hot path',
+    inlineAssemblySignals.length > 0
+      ? 'inline assembly signal detected inside observation hot path; manual review required before local readiness can pass'
+      : 'no inline assembly signal detected inside observation hot path',
     usesTxOrigin
       ? 'tx.origin signal detected in hook source; this is forbidden for authorization'
       : 'no tx.origin signal detected in hook source',
@@ -334,6 +343,7 @@ const checks = {
     { item: 'No untrusted external-call signal detected in observation callbacks or _evolveState', pass: untrustedExternalCallSignals.length === 0 },
     { item: 'No low-level call/staticcall/callcode signal detected in observation callbacks or _evolveState', pass: lowLevelExternalCallSignals.length === 0 },
     { item: 'No contract creation detected in observation callbacks or _evolveState', pass: contractCreationSignals.length === 0 },
+    { item: 'No inline assembly detected in observation callbacks or _evolveState', pass: inlineAssemblySignals.length === 0 },
     { item: 'No tx.origin authorization signal detected in hook source', pass: !usesTxOrigin },
     { item: 'No block.timestamp signal detected in hook source', pass: !usesBlockTimestamp },
     { item: 'No block.prevrandao randomness signal detected in hook source', pass: !usesBlockPrevrandao },
