@@ -20,6 +20,8 @@ const workflow = readFileSync(workflowPath, 'utf8');
 
 const requiredSnippets = [
   'permissions:\n  contents: read',
+  'static-readiness:\n    runs-on: ubuntu-latest\n    timeout-minutes: 20',
+  'foundry-hook-evidence:\n    runs-on: ubuntu-latest\n    timeout-minutes: 30',
   'npm run hook:risk',
   'npm run hook:risk:fixtures',
   'npm run hook:gas-ceilings',
@@ -70,6 +72,13 @@ const runLines = workflow
   .filter(({ line }) => line.startsWith('run:'));
 
 expect(runLines.length > 0, 'workflow must contain run steps');
+
+const timeoutMatches = [...workflow.matchAll(/^\s*timeout-minutes:\s*(\d+)\s*$/gm)].map((match) => Number(match[1]));
+expect(timeoutMatches.length >= 2, 'workflow jobs must declare explicit timeout-minutes');
+for (const timeout of timeoutMatches) {
+  expect(timeout > 0 && timeout <= 30, `workflow job timeout must stay within 1-30 minutes, found ${timeout}`);
+}
+
 for (const { line, number } of runLines) {
   expect(!/\b(?:scp|ssh|rsync|ftp|nc)\b/i.test(line), `line ${number} must not perform network/file submission: ${line}`);
   expect(!/\bforge\s+script\b/i.test(line), `line ${number} must not run deploy scripts: ${line}`);
@@ -83,3 +92,4 @@ if (errors.length > 0) {
 console.log('Hook readiness workflow check passed');
 console.log(`Required gates: ${requiredSnippets.length}; forbidden submission/deploy signals: ${forbiddenPatterns.length}`);
 console.log(`Run steps inspected: ${runLines.length}`);
+console.log(`Job timeouts inspected: ${timeoutMatches.join(', ')}`);

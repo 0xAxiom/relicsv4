@@ -96,15 +96,16 @@ packet can treat gas evidence as meaningful.
 
 `npm run hook:readiness:workflow` guards the GitHub Actions boundary for this packet. It parses
 `.github/workflows/hook-readiness.yml` and fails closed unless the workflow remains read-only,
-keeps the local-only evidence caveat, runs the required static/docs/Foundry gates, and contains no
-secret context, broadcast deploy, private-key, package-publish, GitHub-write, or submission signals.
+keeps the local-only evidence caveat, pins explicit bounded job timeouts for the static and Foundry
+evidence jobs, runs the required static/docs/Foundry gates, and contains no secret context,
+broadcast deploy, private-key, package-publish, GitHub-write, or submission signals.
 This keeps the CI witness from drifting into deployment or external-submission behavior.
 
 `npm run hook:readiness:workflow:fixtures` fixture-tests that workflow boundary guard against
 temporary mutated workflows. The valid workflow must pass, while missing self-fixture coverage,
-secret context, broadcast deploy scripts, GitHub write commands, write permissions, and network/file
-submission commands must fail with the expected reason. This makes the CI guard corrigible instead
-of just another unchecked witness.
+missing or excessive job timeouts, secret context, broadcast deploy scripts, GitHub write commands,
+write permissions, and network/file submission commands must fail with the expected reason. This
+makes the CI guard corrigible instead of just another unchecked witness.
 
 `npm run hook:risk:fixtures` exercises the static gate against temporary mutated copies of the
 hook source. The current source must pass, while every synthetic one-bit permission drift across all

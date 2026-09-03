@@ -26,6 +26,7 @@ permissions:
 jobs:
   static-readiness:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -56,6 +57,7 @@ jobs:
 
   foundry-hook-evidence:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -106,6 +108,18 @@ const fixtures = [
     body: validWorkflow.replace('      - name: readiness workflow fixture proofs\n        run: npm run hook:readiness:workflow:fixtures\n', ''),
     shouldPass: false,
     mustInclude: 'workflow must include "npm run hook:readiness:workflow:fixtures"',
+  },
+  {
+    name: 'missing-job-timeout-rejected',
+    body: validWorkflow.replace('    timeout-minutes: 20\n', ''),
+    shouldPass: false,
+    mustInclude: 'workflow must include "static-readiness:',
+  },
+  {
+    name: 'excessive-job-timeout-rejected',
+    body: validWorkflow.replace('timeout-minutes: 30', 'timeout-minutes: 90'),
+    shouldPass: false,
+    mustInclude: 'workflow job timeout must stay within 1-30 minutes',
   },
   {
     name: 'secret-context-rejected',
