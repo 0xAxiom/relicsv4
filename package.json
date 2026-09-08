@@ -21,6 +21,8 @@
     "hook:risk:fixtures": "node scripts/check-hook-risk-fixtures.mjs",
     "hook:gas-ceilings": "node scripts/check-hook-gas-ceilings.mjs",
     "hook:gas-ceilings:fixtures": "node scripts/check-hook-gas-ceilings-fixtures.mjs",
+    "hook:marketstate-abi": "node scripts/check-marketstate-abi.mjs",
+    "hook:marketstate-abi:fixtures": "node scripts/check-marketstate-abi-fixtures.mjs",
     "public-claims": "node scripts/check-public-claims.mjs",
     "public-claims:fixtures": "node scripts/check-public-claims-fixtures.mjs",
     "hook:readiness": "node scripts/prepare-hook-readiness-packet.mjs",

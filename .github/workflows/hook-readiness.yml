@@ -30,6 +30,10 @@ jobs:
         run: npm run hook:gas-ceilings
       - name: hook gas-ceiling fixture proofs
         run: npm run hook:gas-ceilings:fixtures
+      - name: market state web ABI drift guard
+        run: npm run hook:marketstate-abi
+      - name: market state web ABI fixture proofs
+        run: npm run hook:marketstate-abi:fixtures
       - name: readiness packet checker fixture proofs
         run: npm run hook:readiness:fixtures
       - name: readiness workflow boundary guard

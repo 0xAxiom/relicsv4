@@ -8,8 +8,8 @@ and schema from public upstream sources at the time of submission.
 The safe default is: **prepare facts locally; submit nothing automatically.**
 
 CI mirrors that boundary in `.github/workflows/hook-readiness.yml`: it runs the local hook-risk,
-gas-ceiling, readiness-fixture, workflow-fixture, public-claims, docs-link, focused hook-test, and
-gas-report gates with no secrets and no submission/deployment step. A green workflow is evidence
+gas-ceiling, MarketState/web-ABI drift, readiness-fixture, workflow-fixture, public-claims,
+docs-link, focused hook-test, and gas-report gates with no secrets and no submission/deployment step. A green workflow is evidence
 that the local gates still hold; it is not a listing, routing approval, audit, competition
 submission, or competition acceptance.
 
@@ -41,6 +41,8 @@ npm run hook:risk
 npm run hook:risk:fixtures
 npm run hook:gas-ceilings
 npm run hook:gas-ceilings:fixtures
+npm run hook:marketstate-abi
+npm run hook:marketstate-abi:fixtures
 npm run hook:readiness:workflow
 npm run hook:readiness:workflow:fixtures
 npm run public-claims
@@ -93,6 +95,14 @@ checks.
 constants at or below the 100,000 gas hard ceiling from the v4 security checklist. The fixture
 variant proves raised ceilings, renamed tests, and missing assertions are rejected before a readiness
 packet can treat gas evidence as meaningful.
+
+`npm run hook:marketstate-abi` guards the seam between the hook and the web product surface. It
+parses `IExampleHook.MarketState` and `apps/web/lib/abis.ts`, then fails closed unless the
+`getMarketState()` tuple components match the Solidity struct exactly by field count, order, name,
+and ABI type. The fixture variant proves missing fields, reordered fields, mistyped fields, and new
+Solidity fields that were not mirrored into the web ABI are rejected. This matters because a hook
+signal added for a renderer or competition demo should not leave the Explore/readiness surface
+quietly decoding stale tuple positions.
 
 `npm run hook:readiness:workflow` guards the GitHub Actions boundary for this packet. It parses
 `.github/workflows/hook-readiness.yml` and fails closed unless the workflow remains read-only,
@@ -153,6 +163,8 @@ A review packet should include real outputs, not prose alone:
 - `npm run hook:risk:fixtures`
 - `npm run hook:gas-ceilings`
 - `npm run hook:gas-ceilings:fixtures`
+- `npm run hook:marketstate-abi`
+- `npm run hook:marketstate-abi:fixtures`
 - `npm run hook:readiness:fixtures`
 - `npm run hook:readiness:workflow`
 - `npm run hook:readiness:workflow:fixtures`
@@ -181,8 +193,9 @@ This writes:
   parsed `hook:risk` summary including permission and composite source-risk scores, and an
   explicit external-review checklist that keeps live rules, eligibility, deployment/runtime,
   routing, claims, and human-authorization work marked `required-before-external-use`. The command
-  evidence includes both the hook-readiness workflow guard and its self-fixtures, so the packet does
-  not treat an untested CI witness as release evidence. It also carries reference-only upstream
+  evidence includes the MarketState/web-ABI drift guard, the hook-readiness workflow guard, and
+  their self-fixtures, so the packet does not treat an untested CI witness or stale web tuple as
+  release evidence. It also carries reference-only upstream
   starting points for Hooklist schema/issue review and routing intake review, with
   `status: reference-only-not-live-verified`, `competitionRules: null`, and `liveCheckedAt: null`
   until a human verifies current public sources.

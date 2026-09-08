@@ -96,6 +96,18 @@ const commands = [
     why: 'fixture-backed proof that raised callback gas ceilings or missing gas tests are rejected',
   },
   {
+    id: 'hook-marketstate-abi',
+    command: 'npm',
+    args: ['run', 'hook:marketstate-abi'],
+    why: 'static guard that IExampleHook.MarketState and the web hook ABI tuple stay aligned by field order and type',
+  },
+  {
+    id: 'hook-marketstate-abi-fixtures',
+    command: 'npm',
+    args: ['run', 'hook:marketstate-abi:fixtures'],
+    why: 'fixture-backed proof that missing, reordered, mistyped, or unmirrored MarketState fields are rejected before web/readiness evidence can drift',
+  },
+  {
     id: 'hook-readiness-fixtures',
     command: 'npm',
     args: ['run', 'hook:readiness:fixtures'],
