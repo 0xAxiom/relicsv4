@@ -8,7 +8,7 @@ and schema from public upstream sources at the time of submission.
 The safe default is: **prepare facts locally; submit nothing automatically.**
 
 CI mirrors that boundary in `.github/workflows/hook-readiness.yml`: it runs the local hook-risk,
-gas-ceiling, MarketState/web-ABI drift, readiness-fixture, workflow-fixture, public-claims,
+gas-ceiling, hook-permission-docs drift, MarketState/web-ABI drift, readiness-fixture, workflow-fixture, public-claims,
 docs-link, focused hook-test, and gas-report gates with no secrets and no submission/deployment step. A green workflow is evidence
 that the local gates still hold; it is not a listing, routing approval, audit, competition
 submission, or competition acceptance.
@@ -41,6 +41,8 @@ npm run hook:risk
 npm run hook:risk:fixtures
 npm run hook:gas-ceilings
 npm run hook:gas-ceilings:fixtures
+npm run hook:permission-docs
+npm run hook:permission-docs:fixtures
 npm run hook:marketstate-abi
 npm run hook:marketstate-abi:fixtures
 npm run hook:readiness:workflow
@@ -95,6 +97,14 @@ checks.
 constants at or below the 100,000 gas hard ceiling from the v4 security checklist. The fixture
 variant proves raised ceilings, renamed tests, and missing assertions are rejected before a readiness
 packet can treat gas evidence as meaningful.
+
+`npm run hook:permission-docs` keeps the human-facing permission map in sync with
+`ExampleV4Hook.getHookPermissions()`. It parses the current source mask and enabled callbacks,
+then fails closed unless AGENTS, README, docs/03, docs/04, docs/13, and this readiness guide still
+mention the derived mask (`0x1440` today) and the enabled observation callbacks where those docs
+teach the hook surface. The fixture variant proves stale mask wording, source permission drift, and
+return-delta permission drift are rejected before a readiness packet can treat documentation as
+release evidence.
 
 `npm run hook:marketstate-abi` guards the seam between the hook and the web product surface. It
 parses `IExampleHook.MarketState` and `apps/web/lib/abis.ts`, then fails closed unless the
@@ -163,6 +173,8 @@ A review packet should include real outputs, not prose alone:
 - `npm run hook:risk:fixtures`
 - `npm run hook:gas-ceilings`
 - `npm run hook:gas-ceilings:fixtures`
+- `npm run hook:permission-docs`
+- `npm run hook:permission-docs:fixtures`
 - `npm run hook:marketstate-abi`
 - `npm run hook:marketstate-abi:fixtures`
 - `npm run hook:readiness:fixtures`

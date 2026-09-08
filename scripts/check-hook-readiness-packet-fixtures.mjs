@@ -38,6 +38,8 @@ function basePacket() {
       ['hook-risk-fixtures', 'npm run hook:risk:fixtures'],
       ['hook-gas-ceilings', 'npm run hook:gas-ceilings'],
       ['hook-gas-ceilings-fixtures', 'npm run hook:gas-ceilings:fixtures'],
+      ['hook-permission-docs', 'npm run hook:permission-docs'],
+      ['hook-permission-docs-fixtures', 'npm run hook:permission-docs:fixtures'],
       ['hook-marketstate-abi', 'npm run hook:marketstate-abi'],
       ['hook-marketstate-abi-fixtures', 'npm run hook:marketstate-abi:fixtures'],
       ['hook-readiness-fixtures', 'npm run hook:readiness:fixtures'],

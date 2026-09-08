@@ -42,6 +42,10 @@ jobs:
         run: npm run hook:gas-ceilings
       - name: hook gas-ceiling fixture proofs
         run: npm run hook:gas-ceilings:fixtures
+      - name: hook permission docs drift guard
+        run: npm run hook:permission-docs
+      - name: hook permission docs fixture proofs
+        run: npm run hook:permission-docs:fixtures
       - name: market state web ABI drift guard
         run: npm run hook:marketstate-abi
       - name: market state web ABI fixture proofs

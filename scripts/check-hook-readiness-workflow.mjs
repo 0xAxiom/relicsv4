@@ -26,6 +26,8 @@ const requiredSnippets = [
   'npm run hook:risk:fixtures',
   'npm run hook:gas-ceilings',
   'npm run hook:gas-ceilings:fixtures',
+  'npm run hook:permission-docs',
+  'npm run hook:permission-docs:fixtures',
   'npm run hook:marketstate-abi',
   'npm run hook:marketstate-abi:fixtures',
   'npm run hook:readiness:fixtures',

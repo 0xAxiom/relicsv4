@@ -96,6 +96,18 @@ const commands = [
     why: 'fixture-backed proof that raised callback gas ceilings or missing gas tests are rejected',
   },
   {
+    id: 'hook-permission-docs',
+    command: 'npm',
+    args: ['run', 'hook:permission-docs'],
+    why: 'static guard that human-facing permission docs match the current hook mask and enabled callbacks',
+  },
+  {
+    id: 'hook-permission-docs-fixtures',
+    command: 'npm',
+    args: ['run', 'hook:permission-docs:fixtures'],
+    why: 'fixture-backed proof that stale permission docs, source permission drift, and return-delta drift are rejected',
+  },
+  {
     id: 'hook-marketstate-abi',
     command: 'npm',
     args: ['run', 'hook:marketstate-abi'],
