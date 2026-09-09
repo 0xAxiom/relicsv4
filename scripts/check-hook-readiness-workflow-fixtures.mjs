@@ -136,6 +136,12 @@ const fixtures = [
     mustInclude: 'workflow must not include secret-context signal',
   },
   {
+    name: 'pull-request-target-trigger-rejected',
+    body: validWorkflow.replace('  pull_request:\n', '  pull_request_target:\n'),
+    shouldPass: false,
+    mustInclude: 'workflow must not include pull-request-target-trigger signal',
+  },
+  {
     name: 'broadcast-deploy-rejected',
     body: validWorkflow.replace('run: forge build', 'run: forge script script/DeployExample.s.sol --broadcast'),
     shouldPass: false,

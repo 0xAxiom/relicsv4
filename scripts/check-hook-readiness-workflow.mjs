@@ -43,6 +43,7 @@ const requiredSnippets = [
 ];
 
 const forbiddenPatterns = [
+  { id: 'pull-request-target-trigger', pattern: /^\s*pull_request_target\s*:/m },
   { id: 'secret-context', pattern: /\$\{\{\s*secrets\./i },
   { id: 'broadcast-deploy', pattern: /\b--broadcast\b/i },
   { id: 'private-key', pattern: /\b(?:PRIVATE_KEY|DEPLOYER_PRIVATE_KEY|HOOK_OWNER_PRIVATE_KEY|--private-key)\b/i },
@@ -94,6 +95,6 @@ if (errors.length > 0) {
 }
 
 console.log('Hook readiness workflow check passed');
-console.log(`Required gates: ${requiredSnippets.length}; forbidden submission/deploy signals: ${forbiddenPatterns.length}`);
+console.log(`Required gates: ${requiredSnippets.length}; forbidden trigger/submission/deploy signals: ${forbiddenPatterns.length}`);
 console.log(`Run steps inspected: ${runLines.length}`);
 console.log(`Job timeouts inspected: ${timeoutMatches.join(', ')}`);
