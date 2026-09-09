@@ -61,23 +61,25 @@ The script parses `src/ExampleV4Hook.sol`, extracts `getHookPermissions()`, and 
 6. no `block.prevrandao` randomness signal is present in the hook source,
 7. no `blockhash(...)` randomness signal is present in the hook source,
 8. no `delegatecall` or `selfdestruct` signal is present in the hook source,
-9. no untrusted external-call signal appears inside the observation hot path (callbacks plus `_evolveState`), including low-level `.call{...}`, `.call(...)`, `.staticcall(...)`, or `.callcode(...)` patterns that bypass ordinary method-call scanning,
-10. no contract-creation signal (`new`, `create`, or `create2`) appears inside the observation hot path,
-11. no inline assembly appears inside the observation hot path, because assembly can hide calls,
+9. no payable `receive()` or `fallback()` entrypoint is present in the hook source, so the
+   observation hook cannot quietly become an ETH custodian,
+10. no untrusted external-call signal appears inside the observation hot path (callbacks plus `_evolveState`), including low-level `.call{...}`, `.call(...)`, `.staticcall(...)`, or `.callcode(...)` patterns that bypass ordinary method-call scanning,
+11. no contract-creation signal (`new`, `create`, or `create2`) appears inside the observation hot path,
+12. no inline assembly appears inside the observation hot path, because assembly can hide calls,
    storage writes, contract creation, and gas hazards from the static gate,
-12. no token-transfer or PoolManager accounting signal (`sync`, `settle`, `settleFor`, `take`,
+13. no token-transfer or PoolManager accounting signal (`sync`, `settle`, `settleFor`, `take`,
    `clear`, `mint`, or `burn`) appears inside the observation hot path,
-13. no observation hot path reads `hookData` or creates a custom swap-data dependency,
-14. no observation hot path reads `msg.sender` or a router `sender` value for identity/routing,
-15. no `for` / `while` / `do` loop signal appears inside observation callbacks or `_evolveState`,
-16. `_evolveState` remains `internal pure`, so the customizable market-mapping seam cannot read live chain state directly,
-17. `_evolveState` is located and included in the hot-path scan, so the customizable mapping seam cannot quietly add loops, token settlement, sender identity, block randomness, contract creation, inline assembly, or unreviewed external-call dependencies,
-18. every enabled observation callback still calls `_validatePoolKey(key)`,
-19. every enabled observation callback still performs that PoolKey validation before any observation
+14. no observation hot path reads `hookData` or creates a custom swap-data dependency,
+15. no observation hot path reads `msg.sender` or a router `sender` value for identity/routing,
+16. no `for` / `while` / `do` loop signal appears inside observation callbacks or `_evolveState`,
+17. `_evolveState` remains `internal pure`, so the customizable market-mapping seam cannot read live chain state directly,
+18. `_evolveState` is located and included in the hot-path scan, so the customizable mapping seam cannot quietly add loops, token settlement, sender identity, block randomness, contract creation, inline assembly, or unreviewed external-call dependencies,
+19. every enabled observation callback still calls `_validatePoolKey(key)`,
+20. every enabled observation callback still performs that PoolKey validation before any observation
     read, event emission, or market-state write,
-20. `afterInitialize` still rejects an unexpected opening `sqrtPriceX96` / tick before writing market state,
-21. `afterSwap` and `afterAddLiquidity` still return zero deltas, and
-22. the permission risk score remains in the low self-review band.
+21. `afterInitialize` still rejects an unexpected opening `sqrtPriceX96` / tick before writing market state,
+22. `afterSwap` and `afterAddLiquidity` still return zero deltas, and
+23. the permission risk score remains in the low self-review band.
 
 It also emits a composite source-risk score using the v4 security-foundations categories:
 permissions, callback external-call surface, mutable-state complexity, upgradeability/admin-control
@@ -130,7 +132,8 @@ makes the CI guard corrigible instead of just another unchecked witness.
 `npm run hook:risk:fixtures` exercises the static gate against temporary mutated copies of the
 hook source. The current source must pass, while every synthetic one-bit permission drift across all
 14 v4 hook flags, synthetic `tx.origin` usage, synthetic `block.timestamp` usage, synthetic
-`block.prevrandao` usage, synthetic `blockhash` usage, synthetic `delegatecall` / `selfdestruct` runtime-control signals, synthetic callback-local token handling,
+synthetic `block.prevrandao` usage, synthetic `blockhash` usage, synthetic `delegatecall` / `selfdestruct` runtime-control signals, synthetic callback-local token handling,
+synthetic payable `receive()` / `fallback()` ETH custody entrypoints,
 synthetic PoolManager accounting calls,
 synthetic hot-path contract creation, synthetic hot-path inline assembly,
 synthetic hookData dependence, synthetic sender-identity dependence, synthetic callback loops,

@@ -158,6 +158,32 @@ const fixtures = [
     mustInclude: 'dangerous runtime-control signal detected in hook source',
   },
   {
+    name: 'payable-receive-rejected',
+    path: writeFixture(
+      'payable-receive-rejected',
+      mutateOnce(
+        'payable receive guard',
+        'function getMarketState() external view returns (MarketState memory) {',
+        'receive() external payable {}\n\n    function getMarketState() external view returns (MarketState memory) {',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'payable receive/fallback entrypoint detected in hook source',
+  },
+  {
+    name: 'payable-fallback-rejected',
+    path: writeFixture(
+      'payable-fallback-rejected',
+      mutateOnce(
+        'payable fallback guard',
+        'function getMarketState() external view returns (MarketState memory) {',
+        'fallback() external payable {}\n\n    function getMarketState() external view returns (MarketState memory) {',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'payable receive/fallback entrypoint detected in hook source',
+  },
+  {
     name: 'callback-token-handling-rejected',
     path: writeFixture(
       'callback-token-handling-rejected',
