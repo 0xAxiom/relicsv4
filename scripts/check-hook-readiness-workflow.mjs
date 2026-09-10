@@ -78,6 +78,15 @@ const runLines = workflow
 
 expect(runLines.length > 0, 'workflow must contain run steps');
 
+const checkoutBlocks = [...workflow.matchAll(/^\s*-\s+uses:\s+actions\/checkout@v4\s*\n([\s\S]*?)(?=^\s*-\s+(?:uses|name):|^\s{2}[A-Za-z0-9_-]+:|(?![\s\S]))/gm)];
+expect(checkoutBlocks.length >= 2, 'workflow must contain explicit checkout steps for both evidence jobs');
+for (const [index, checkoutBlock] of checkoutBlocks.entries()) {
+  expect(
+    /\n\s+with:\s*\n[\s\S]*?\n\s+persist-credentials:\s*false\s*(?:\n|$)/.test(checkoutBlock),
+    `checkout step ${index + 1} must set persist-credentials: false so local evidence jobs cannot reuse GitHub write credentials`,
+  );
+}
+
 const timeoutMatches = [...workflow.matchAll(/^\s*timeout-minutes:\s*(\d+)\s*$/gm)].map((match) => Number(match[1]));
 expect(timeoutMatches.length >= 2, 'workflow jobs must declare explicit timeout-minutes');
 for (const timeout of timeoutMatches) {

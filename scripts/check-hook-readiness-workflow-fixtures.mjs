@@ -29,6 +29,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -69,6 +71,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false
           submodules: recursive
       - uses: foundry-rs/foundry-toolchain@v1
         with:
@@ -158,6 +161,12 @@ const fixtures = [
     body: validWorkflow.replace('contents: read', 'contents: write'),
     shouldPass: false,
     mustInclude: 'workflow must not include workflow-write-permission signal',
+  },
+  {
+    name: 'persisted-checkout-credentials-rejected',
+    body: validWorkflow.replace('          persist-credentials: false\n', ''),
+    shouldPass: false,
+    mustInclude: 'must set persist-credentials: false',
   },
   {
     name: 'network-submission-command-rejected',
