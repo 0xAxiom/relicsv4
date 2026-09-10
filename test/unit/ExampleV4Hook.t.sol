@@ -293,6 +293,91 @@ contract ExampleV4HookTest is HookTestBase {
         manager.initialize(key, TickMath.getSqrtPriceAtTick(60));
     }
 
+    function test_afterInitializeUnexpectedPriceRevertsBeforeStateWrite() public {
+        ExampleV4Hook hook = _mineAndDeployHook(address(tokenA));
+        (Currency c0, Currency c1) = _sorted(address(tokenA), address(tokenB));
+        PoolKey memory key = _poolKey(hook, c0, c1);
+        uint160 expectedPrice = TickMath.getSqrtPriceAtTick(0);
+        hook.bindCanonicalPool(
+            PoolId.unwrap(key.toId()),
+            Currency.unwrap(c0),
+            Currency.unwrap(c1),
+            FEE,
+            TICK_SPACING,
+            expectedPrice,
+            0
+        );
+        IExampleHook.MarketState memory beforeState = hook.getMarketState();
+
+        uint160 wrongPrice = TickMath.getSqrtPriceAtTick(TICK_SPACING);
+        vm.prank(address(manager));
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                ExampleV4Hook.UnexpectedInitialPrice.selector,
+                expectedPrice,
+                wrongPrice,
+                int24(0),
+                TICK_SPACING
+            )
+        );
+        hook.afterInitialize(address(swapRouter), key, wrongPrice, TICK_SPACING);
+
+        IExampleHook.MarketState memory afterState = hook.getMarketState();
+        assertEq(
+            afterState.lastTick, beforeState.lastTick, "wrong init price must not set last tick"
+        );
+        assertEq(
+            afterState.highTick, beforeState.highTick, "wrong init price must not set high tick"
+        );
+        assertEq(afterState.lowTick, beforeState.lowTick, "wrong init price must not set low tick");
+        assertEq(
+            afterState.lastActivityBlock,
+            beforeState.lastActivityBlock,
+            "wrong init price must not set activity block"
+        );
+        assertEq(
+            afterState.entropy, beforeState.entropy, "wrong init price must not advance entropy"
+        );
+    }
+
+    function test_unboundPoolManagerCallbackRevertsBeforeStateWrite() public {
+        ExampleV4Hook hook = _mineAndDeployHook(address(tokenA));
+        (Currency c0, Currency c1) = _sorted(address(tokenA), address(tokenB));
+        PoolKey memory key = _poolKey(hook, c0, c1);
+        IExampleHook.MarketState memory beforeState = hook.getMarketState();
+
+        vm.prank(address(manager));
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                ExampleV4Hook.UnauthorizedPool.selector, PoolId.unwrap(key.toId())
+            )
+        );
+        hook.afterSwap(
+            address(swapRouter),
+            key,
+            SwapParams({
+                zeroForOne: false,
+                amountSpecified: -1e15,
+                sqrtPriceLimitX96: TickMath.MAX_SQRT_PRICE - 1
+            }),
+            toBalanceDelta(1e15, -1e15),
+            ""
+        );
+
+        IExampleHook.MarketState memory afterState = hook.getMarketState();
+        assertEq(
+            afterState.swapCount, beforeState.swapCount, "unbound callback must not count swaps"
+        );
+        assertEq(
+            afterState.entropy, beforeState.entropy, "unbound callback must not advance entropy"
+        );
+        assertEq(
+            afterState.lastActivityBlock,
+            beforeState.lastActivityBlock,
+            "unbound callback must not write state"
+        );
+    }
+
     function test_spoofedPoolCannotDriveState() public {
         (ExampleV4Hook hook,,) = _boundPool(address(tokenA), 0);
         // Try to initialize a DIFFERENT pool (different fee) using the same hook. The full
