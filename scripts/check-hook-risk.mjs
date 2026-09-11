@@ -182,6 +182,8 @@ const afterInitializeGuardsPriceBeforeStateWrite =
 if (!afterInitializeGuardsPriceBeforeStateWrite) {
   errors.push('_afterInitialize must reject unexpected sqrtPriceX96/tick before writing market state');
 }
+const afterInitializeReturnsSelector = /return\s+BaseHook\.afterInitialize\.selector\s*;/.test(callbackBodies._afterInitialize);
+if (!afterInitializeReturnsSelector) errors.push('_afterInitialize must return BaseHook.afterInitialize.selector');
 const afterSwapReturnsZeroDelta = /return\s*\(\s*BaseHook\.afterSwap\.selector\s*,\s*0\s*\)\s*;/.test(callbackBodies._afterSwap);
 if (!afterSwapReturnsZeroDelta) errors.push('_afterSwap must return BaseHook.afterSwap.selector with zero int128 delta');
 const afterAddLiquidityReturnsZeroDelta = /return\s*\(\s*BaseHook\.afterAddLiquidity\.selector\s*,\s*BalanceDeltaLibrary\.ZERO_DELTA\s*\)\s*;/.test(callbackBodies._afterAddLiquidity);
@@ -349,6 +351,9 @@ const checks = {
     afterInitializeGuardsPriceBeforeStateWrite
       ? 'afterInitialize rejects an unexpected opening sqrtPriceX96/tick before state writes'
       : 'afterInitialize missing expected opening-price guard before state writes',
+    afterInitializeReturnsSelector
+      ? 'afterInitialize returns the expected BaseHook.afterInitialize.selector'
+      : 'afterInitialize no longer returns the expected BaseHook.afterInitialize.selector',
     afterSwapReturnsZeroDelta && afterAddLiquidityReturnsZeroDelta
       ? 'afterSwap and afterAddLiquidity return zero deltas'
       : 'one or more observation callbacks no longer returns the expected zero delta',
@@ -383,6 +388,7 @@ const checks = {
     { item: 'All enabled observation callbacks validate the full PoolKey before writing state', pass: callbacksMissingPoolKeyValidation.length === 0 },
     { item: 'All enabled observation callbacks validate the full PoolKey before observation reads or state writes', pass: callbacksWithLatePoolKeyValidation.length === 0 },
     { item: 'afterInitialize rejects unexpected opening price before writing market state', pass: afterInitializeGuardsPriceBeforeStateWrite },
+    { item: 'afterInitialize returns the expected selector', pass: afterInitializeReturnsSelector },
     { item: 'Observation callbacks return zero deltas only', pass: afterSwapReturnsZeroDelta && afterAddLiquidityReturnsZeroDelta },
     { item: 'External current competition rules still require separate public-source verification before any submission wording', pass: true },
   ],

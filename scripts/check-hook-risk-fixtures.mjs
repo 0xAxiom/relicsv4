@@ -392,6 +392,19 @@ const fixtures = [
     mustInclude: '_afterInitialize must reject unexpected sqrtPriceX96/tick before writing market state',
   },
   {
+    name: 'after-initialize-wrong-selector-rejected',
+    path: writeFixture(
+      'after-initialize-wrong-selector-rejected',
+      mutateOnce(
+        'afterInitialize selector guard',
+        '        return BaseHook.afterInitialize.selector;',
+        '        return BaseHook.afterSwap.selector;',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: '_afterInitialize must return BaseHook.afterInitialize.selector',
+  },
+  {
     name: 'after-swap-nonzero-delta-rejected',
     path: writeFixture(
       'after-swap-nonzero-delta-rejected',

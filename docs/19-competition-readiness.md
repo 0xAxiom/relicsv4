@@ -78,8 +78,10 @@ The script parses `src/ExampleV4Hook.sol`, extracts `getHookPermissions()`, and 
 20. every enabled observation callback still performs that PoolKey validation before any observation
     read, event emission, or market-state write,
 21. `afterInitialize` still rejects an unexpected opening `sqrtPriceX96` / tick before writing market state,
-22. `afterSwap` and `afterAddLiquidity` still return zero deltas, and
-23. the permission risk score remains in the low self-review band.
+22. `afterInitialize` still returns `BaseHook.afterInitialize.selector`, so selector drift cannot
+    silently break the initialization callback while the permission bit remains enabled,
+23. `afterSwap` and `afterAddLiquidity` still return zero deltas, and
+24. the permission risk score remains in the low self-review band.
 
 It also emits a composite source-risk score using the v4 security-foundations categories:
 permissions, callback external-call surface, mutable-state complexity, upgradeability/admin-control
@@ -139,11 +141,11 @@ synthetic PoolManager accounting calls,
 synthetic hot-path contract creation, synthetic hot-path inline assembly,
 synthetic hookData dependence, synthetic sender-identity dependence, synthetic callback loops,
 synthetic `_evolveState` loops, synthetic `_evolveState` non-pure signatures, synthetic `_evolveState` external-call dependencies, synthetic low-level call-with-value dependencies, missing PoolKey
-validation, late PoolKey validation after an observation read, missing or late initial-price validation, and non-zero observation callback deltas must fail with the expected reason. This keeps
+validation, late PoolKey validation after an observation read, missing or late initial-price validation, wrong `afterInitialize` selector returns, and non-zero observation callback deltas must fail with the expected reason. This keeps
 the local competition/readiness gate honest: it is not enough for the happy-path source to pass; the
 guard itself has to prove it catches permission, authorization, entropy, runtime-control,
 token-accounting, routing-data, sender-identity, boundedness, customizable mapping drift,
-pool-validation, opening-price guard drift, assembly-obfuscation drift, and zero-delta drift across the whole v4 flag matrix called out by the v4 security
+pool-validation, opening-price guard drift, selector drift, assembly-obfuscation drift, and zero-delta drift across the whole v4 flag matrix called out by the v4 security
 checklist.
 
 `npm run public-claims` scans README, SECURITY, CONTRIBUTING, and `docs/*.md` for public wording
