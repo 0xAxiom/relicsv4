@@ -61,8 +61,8 @@ The script parses `src/ExampleV4Hook.sol`, extracts `getHookPermissions()`, and 
 6. no `block.prevrandao` randomness signal is present in the hook source,
 7. no `blockhash(...)` randomness signal is present in the hook source,
 8. no `delegatecall` or `selfdestruct` signal is present in the hook source,
-9. no payable `receive()` or `fallback()` entrypoint is present in the hook source, so the
-   observation hook cannot quietly become an ETH custodian,
+9. no payable `receive()` / `fallback()` entrypoint or payable function is present in the hook
+   source, so the observation hook cannot quietly become an ETH custodian or accidental payment surface,
 10. no untrusted external-call signal appears inside the observation hot path (callbacks plus `_evolveState`), including low-level `.call{...}`, `.call(...)`, `.staticcall(...)`, or `.callcode(...)` patterns that bypass ordinary method-call scanning,
 11. no contract-creation signal (`new`, `create`, or `create2`) appears inside the observation hot path,
 12. no inline assembly appears inside the observation hot path, because assembly can hide calls,
@@ -134,7 +134,7 @@ makes the CI guard corrigible instead of just another unchecked witness.
 hook source. The current source must pass, while every synthetic one-bit permission drift across all
 14 v4 hook flags, synthetic `tx.origin` usage, synthetic `block.timestamp` usage, synthetic
 synthetic `block.prevrandao` usage, synthetic `blockhash` usage, synthetic `delegatecall` / `selfdestruct` runtime-control signals, synthetic callback-local token handling,
-synthetic payable `receive()` / `fallback()` ETH custody entrypoints,
+synthetic payable `receive()` / `fallback()` ETH custody entrypoints, synthetic payable functions,
 synthetic PoolManager accounting calls,
 synthetic hot-path contract creation, synthetic hot-path inline assembly,
 synthetic hookData dependence, synthetic sender-identity dependence, synthetic callback loops,

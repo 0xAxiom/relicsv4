@@ -184,6 +184,19 @@ const fixtures = [
     mustInclude: 'payable receive/fallback entrypoint detected in hook source',
   },
   {
+    name: 'payable-function-rejected',
+    path: writeFixture(
+      'payable-function-rejected',
+      mutateOnce(
+        'payable function guard',
+        'function getMarketState() external view returns (MarketState memory) {',
+        'function unsafePayableProbe() external payable returns (uint256) { return msg.value; }\n\n    function getMarketState() external view returns (MarketState memory) {',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'payable function detected in hook source',
+  },
+  {
     name: 'callback-token-handling-rejected',
     path: writeFixture(
       'callback-token-handling-rejected',

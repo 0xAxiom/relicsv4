@@ -112,6 +112,14 @@ if (payableEntryPointSignals.length > 0) {
     `payable receive/fallback entrypoint detected in hook source: ${payableEntryPointSignals.join(', ')}; observation hooks must not custody ETH`,
   );
 }
+const payableFunctionSignals = [
+  ...source.matchAll(/\bfunction\s+([A-Za-z_][A-Za-z0-9_]*)\s*\([^)]*\)[^{;]*\bpayable\b/g),
+].map((match) => match[1]);
+if (payableFunctionSignals.length > 0) {
+  errors.push(
+    `payable function detected in hook source: ${payableFunctionSignals.join(', ')}; observation hooks must not expose ETH custody or accidental payment surfaces`,
+  );
+}
 const ownerAdminControlSignals = [
   ...source.matchAll(/\b(Ownable|onlyOwner|owner\s*\(|transferOwnership|renounceOwnership)\b/g),
 ].map((match) => match[1]);
@@ -311,6 +319,9 @@ const checks = {
     payableEntryPointSignals.length > 0
       ? `payable receive/fallback entrypoint(s) detected in hook source: ${payableEntryPointSignals.join(', ')}`
       : 'no payable receive/fallback entrypoint detected in hook source',
+    payableFunctionSignals.length > 0
+      ? `payable function(s) detected in hook source: ${payableFunctionSignals.join(', ')}`
+      : 'no payable function detected in hook source',
     ownerAdminControlSignals.length > 0
       ? `owner/admin-control signal(s) detected in hook source: ${[...new Set(ownerAdminControlSignals)].join(', ')}; review what powers remain before external launch claims`
       : 'no owner/admin-control signal detected in hook source',
@@ -362,6 +373,7 @@ const checks = {
     { item: 'No blockhash randomness signal detected in hook source', pass: !usesBlockhash },
     { item: 'No delegatecall or selfdestruct signal detected in hook source', pass: dangerousRuntimeControlSignals.length === 0 },
     { item: 'No payable receive/fallback entrypoint detected in hook source', pass: payableEntryPointSignals.length === 0 },
+    { item: 'No payable function detected in hook source', pass: payableFunctionSignals.length === 0 },
     { item: 'Owner/admin-control powers are visible in the source-risk score for human review', pass: true },
     { item: 'No token transfer or PoolManager accounting signal detected in observation callbacks or _evolveState', pass: tokenHandlingSignals.length === 0 },
     { item: 'No hookData dependency in observation callbacks or _evolveState', pass: hookDataSignals.length === 0 },
