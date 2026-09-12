@@ -322,7 +322,7 @@ const hooklistDraft = {
   schemaVersion: 1,
   generatedAt: packet.generatedAt,
   submissionStatus: 'not-submitted',
-  destination: 'human-reviewed-hooklist-or-competition-intake-only',
+  destination: 'human-reviewed-hooklist-intake-only',
   caveat: reviewDraftCaveat,
   liveUpstreamSchemaChecked: false,
   upstreamReviewReferences: structuredClone(upstreamReviewReferences),
@@ -351,28 +351,52 @@ const hooklistDraft = {
     swapAccess: 'none-in-hook-source; routers still need route testing before public claims',
     upgradeable: 'not-assessed-from-runtime; requires deployed-bytecode/proxy-slot checks',
   },
-  competitionRulesIntake: {
-    status: 'not-verified',
-    eligibilityClaimed: false,
-    rulesUrl: null,
-    accessDate: null,
-    allowedChains: null,
-    deadline: null,
-    judgingCriteria: null,
-    submissionDestination: null,
-    requiredArtifacts: null,
-    licensingTerms: null,
-    unauditedEducationalExamplesEligible: null,
-    note:
-      'Melted flagged a $10,000 Uniswap v4 hook competition, but this local packet does not verify live competition rules or claim eligibility. Populate these fields only from current public sources during human review.',
-  },
   requiredBeforeExternalUse: [
-    'Verify the current public Hooklist/competition schema and issue template.',
-    'Verify live competition rules from public sources: URL, access date, allowed chains, deadline, judging criteria, submission destination, required artifacts, licensing, and unaudited-example eligibility.',
+    'Verify the current public Hooklist schema and issue template.',
     'Populate real deployed hook address, chain id, source verification, and runtime code evidence from receipts/RPC reads.',
     'Run exact-input and exact-output quote checks through the intended router path.',
     'Remove or qualify any field unsupported by live source, tests, or runtime evidence.',
     'Get explicit human authorization before submitting anything externally.',
+  ],
+};
+
+const competitionDraft = {
+  schemaVersion: 1,
+  generatedAt: packet.generatedAt,
+  submissionStatus: 'not-submitted',
+  destination: 'human-reviewed-competition-intake-only',
+  caveat: reviewDraftCaveat,
+  repository: packet.repository,
+  sourcePath: packet.hook,
+  hookSourceSha256: packet.hookSourceSha256,
+  upstreamReviewReferences: structuredClone(upstreamReviewReferences),
+  ruleSourceStatus: 'not-verified',
+  eligibilityClaimed: false,
+  rulesUrl: null,
+  accessDate: null,
+  allowedChains: null,
+  deadline: null,
+  judgingCriteria: null,
+  submissionDestination: null,
+  requiredArtifacts: null,
+  licensingTerms: null,
+  unauditedEducationalExamplesEligible: null,
+  deploymentRequired: null,
+  signingOrPaymentRequired: null,
+  note:
+    'Melted flagged a $10,000 Uniswap v4 hook competition, but this local packet does not verify live competition rules or claim eligibility. Populate these fields only from current official public sources during human review.',
+  localEvidenceFiles: [
+    'release-evidence.json',
+    'hook-readiness.md',
+    'hooklist-local-draft.json',
+    'competition-local-draft.json',
+    'routing-local-draft.json',
+  ],
+  requiredBeforeExternalUse: [
+    'Verify live competition rules from official public sources: URL, access date, allowed chains, deadline, judging criteria, submission destination, required artifacts, licensing, and unaudited-example eligibility.',
+    'Record whether deployment, signing, payment, or account submission is required; those actions need explicit human authorization and stay outside this autonomous packet generator.',
+    'Keep competition review separate from Hooklist and routing review; none implies the others.',
+    'Remove or qualify any field unsupported by live source, tests, or runtime evidence.',
   ],
 };
 
@@ -402,6 +426,7 @@ const routingDraft = {
     'release-evidence.json',
     'hook-readiness.md',
     'hooklist-local-draft.json',
+    'competition-local-draft.json',
     'routing-local-draft.json',
   ],
   requiredBeforeExternalUse: [
@@ -453,6 +478,7 @@ rmSync(tmpOutputDir, { recursive: true, force: true });
 mkdirSync(tmpOutputDir, { recursive: true });
 writeFileSync(resolve(tmpOutputDir, 'release-evidence.json'), `${JSON.stringify(packet, null, 2)}\n`);
 writeFileSync(resolve(tmpOutputDir, 'hooklist-local-draft.json'), `${JSON.stringify(hooklistDraft, null, 2)}\n`);
+writeFileSync(resolve(tmpOutputDir, 'competition-local-draft.json'), `${JSON.stringify(competitionDraft, null, 2)}\n`);
 writeFileSync(resolve(tmpOutputDir, 'routing-local-draft.json'), `${JSON.stringify(routingDraft, null, 2)}\n`);
 writeFileSync(resolve(tmpOutputDir, 'hook-readiness.md'), markdown);
 rmSync(outputDir, { recursive: true, force: true });

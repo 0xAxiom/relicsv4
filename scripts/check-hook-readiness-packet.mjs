@@ -26,6 +26,7 @@ const requiredFiles = [
   'release-evidence.json',
   'hook-readiness.md',
   'hooklist-local-draft.json',
+  'competition-local-draft.json',
   'routing-local-draft.json',
 ];
 
@@ -50,6 +51,7 @@ for (const file of requiredFiles) {
 
 const evidence = readJson('release-evidence.json');
 const hooklistDraft = readJson('hooklist-local-draft.json');
+const competitionDraft = readJson('competition-local-draft.json');
 const routingDraft = readJson('routing-local-draft.json');
 const markdown = readFileSync(resolve(packetDir, 'hook-readiness.md'), 'utf8');
 const currentHookSourceSha256 = createHash('sha256').update(readFileSync(hookSourcePath, 'utf8')).digest('hex');
@@ -131,6 +133,7 @@ function markdownOutsideFencedBlocks(text) {
 const generatedPublicClaimFindings = [
   ...unsafeClaimFindings('release-evidence.json', JSON.stringify(packetEvidenceForClaimScan(evidence), null, 2)),
   ...unsafeClaimFindings('hooklist-local-draft.json', JSON.stringify(hooklistDraft, null, 2)),
+  ...unsafeClaimFindings('competition-local-draft.json', JSON.stringify(competitionDraft, null, 2)),
   ...unsafeClaimFindings('routing-local-draft.json', JSON.stringify(routingDraft, null, 2)),
   ...unsafeClaimFindings('hook-readiness.md', markdownOutsideFencedBlocks(markdown)),
 ];
@@ -287,6 +290,7 @@ expect(
 );
 
 expect(hooklistDraft.submissionStatus === 'not-submitted', 'hooklist draft must remain not-submitted');
+expect(hooklistDraft.destination === 'human-reviewed-hooklist-intake-only', 'hooklist draft must stay separate from competition and routing intake');
 expect(hooklistDraft.liveUpstreamSchemaChecked === false, 'hooklist draft must require live upstream schema re-check');
 expectUpstreamReviewReferences(hooklistDraft.upstreamReviewReferences, 'hooklist draft');
 expect(hooklistDraft.deploymentStatus === 'not-deployed-by-this-packet', 'hooklist draft must not imply deployment');
@@ -295,20 +299,36 @@ expect(hooklistDraft.hookAddress === null && hooklistDraft.chainId === null, 'ho
 expect(hooklistDraft.permissions?.actualMask === evidence.hookRisk?.actualMask, 'hooklist draft mask must match hook risk output');
 expect(hooklistDraft.propertiesForHumanReview?.returnsDelta === false, 'hooklist draft must mark returnsDelta false for the starter hook');
 expect(hooklistDraft.propertiesForHumanReview?.upgradeable !== false, 'hooklist draft must not assert non-upgradeability without deployed runtime checks');
-expect(hooklistDraft.competitionRulesIntake?.status === 'not-verified', 'competition rules intake must remain not-verified until live public rules are checked');
-expect(hooklistDraft.competitionRulesIntake?.eligibilityClaimed === false, 'competition rules intake must not claim eligibility from local-only evidence');
-expect(hooklistDraft.competitionRulesIntake?.rulesUrl === null, 'competition rules URL must stay null until sourced from a live public rules page');
-expect(hooklistDraft.competitionRulesIntake?.accessDate === null, 'competition rules access date must stay null until sourced from a live public rules page');
-expect(hooklistDraft.competitionRulesIntake?.allowedChains === null, 'competition allowed chains must stay null until live public rules are checked');
-expect(hooklistDraft.competitionRulesIntake?.deadline === null, 'competition deadline must stay null until live public rules are checked');
-expect(hooklistDraft.competitionRulesIntake?.judgingCriteria === null, 'competition judging criteria must stay null until live public rules are checked');
-expect(hooklistDraft.competitionRulesIntake?.submissionDestination === null, 'competition submission destination must stay null until live public rules are checked');
-expect(hooklistDraft.competitionRulesIntake?.requiredArtifacts === null, 'competition required artifacts must stay null until live public rules are checked');
-expect(hooklistDraft.competitionRulesIntake?.licensingTerms === null, 'competition licensing terms must stay null until live public rules are checked');
+expect(hooklistDraft.competitionRulesIntake === undefined, 'hooklist draft must not carry competition rules intake fields');
+
+expect(competitionDraft.submissionStatus === 'not-submitted', 'competition draft must remain not-submitted');
+expect(competitionDraft.destination === 'human-reviewed-competition-intake-only', 'competition draft must stay separate from Hooklist and routing intake');
+expectUpstreamReviewReferences(competitionDraft.upstreamReviewReferences, 'competition draft');
+expect(competitionDraft.hookSourceSha256 === evidence.hookSourceSha256, 'competition draft hook source hash must match release evidence');
+expect(competitionDraft.sourcePath === evidence.hook, 'competition draft source path must match release evidence');
+expect(competitionDraft.ruleSourceStatus === 'not-verified', 'competition rules intake must remain not-verified until live public rules are checked');
+expect(competitionDraft.eligibilityClaimed === false, 'competition rules intake must not claim eligibility from local-only evidence');
+expect(competitionDraft.rulesUrl === null, 'competition rules URL must stay null until sourced from a live public rules page');
+expect(competitionDraft.accessDate === null, 'competition rules access date must stay null until sourced from a live public rules page');
+expect(competitionDraft.allowedChains === null, 'competition allowed chains must stay null until live public rules are checked');
+expect(competitionDraft.deadline === null, 'competition deadline must stay null until live public rules are checked');
+expect(competitionDraft.judgingCriteria === null, 'competition judging criteria must stay null until live public rules are checked');
+expect(competitionDraft.submissionDestination === null, 'competition submission destination must stay null until live public rules are checked');
+expect(competitionDraft.requiredArtifacts === null, 'competition required artifacts must stay null until live public rules are checked');
+expect(competitionDraft.licensingTerms === null, 'competition licensing terms must stay null until live public rules are checked');
 expect(
-  hooklistDraft.competitionRulesIntake?.unauditedEducationalExamplesEligible === null,
+  competitionDraft.unauditedEducationalExamplesEligible === null,
   'competition unaudited-example eligibility must stay null until live public rules are checked',
 );
+expect(competitionDraft.deploymentRequired === null, 'competition deployment-required status must stay null until live public rules are checked');
+expect(competitionDraft.signingOrPaymentRequired === null, 'competition signing/payment status must stay null until live public rules are checked');
+expect(Array.isArray(competitionDraft.localEvidenceFiles), 'competition draft must list its local evidence files');
+for (const file of requiredFiles) {
+  expect(
+    competitionDraft.localEvidenceFiles?.includes(file),
+    `competition draft local evidence files must include ${file}`,
+  );
+}
 
 expect(routingDraft.submissionStatus === 'not-submitted', 'routing draft must remain not-submitted');
 expect(routingDraft.destination === 'human-reviewed-routing-intake-only', 'routing draft must stay separate from Hooklist/competition intake');
