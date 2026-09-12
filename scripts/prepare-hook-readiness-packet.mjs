@@ -179,9 +179,15 @@ const commands = [
     : []),
   {
     id: 'docs-links',
-    command: 'node',
-    args: ['scripts/check-links.mjs'],
-    why: 'offline README/docs internal-link integrity',
+    command: 'npm',
+    args: ['run', 'docs:links'],
+    why: 'offline README/docs internal-link and Markdown-anchor integrity',
+  },
+  {
+    id: 'docs-links-fixtures',
+    command: 'npm',
+    args: ['run', 'docs:links:fixtures'],
+    why: 'fixture-backed proof that missing files and stale Markdown anchors are rejected',
   },
   {
     id: 'diff-check',

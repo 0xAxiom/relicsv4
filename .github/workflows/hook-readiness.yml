@@ -51,7 +51,9 @@ jobs:
       - name: public claims fixture proofs
         run: npm run public-claims:fixtures
       - name: docs link check
-        run: node scripts/check-links.mjs
+        run: npm run docs:links
+      - name: docs link fixture proofs
+        run: npm run docs:links:fixtures
 
   foundry-hook-evidence:
     runs-on: ubuntu-latest

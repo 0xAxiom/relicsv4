@@ -63,7 +63,9 @@ jobs:
       - name: public claims fixture proofs
         run: npm run public-claims:fixtures
       - name: docs link check
-        run: node scripts/check-links.mjs
+        run: npm run docs:links
+      - name: docs link fixture proofs
+        run: npm run docs:links:fixtures
 
   foundry-hook-evidence:
     runs-on: ubuntu-latest
@@ -152,7 +154,7 @@ const fixtures = [
   },
   {
     name: 'github-write-rejected',
-    body: validWorkflow.replace('run: node scripts/check-links.mjs', 'run: gh issue create --title hook --body packet'),
+    body: validWorkflow.replace('run: npm run docs:links', 'run: gh issue create --title hook --body packet'),
     shouldPass: false,
     mustInclude: 'workflow must not include github-write signal',
   },

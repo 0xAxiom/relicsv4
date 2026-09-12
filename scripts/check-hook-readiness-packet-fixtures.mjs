@@ -50,7 +50,8 @@ function basePacket() {
       ['forge-build', 'forge build'],
       ['hook-tests', 'forge test --match-contract ExampleV4HookTest'],
       ['hook-gas-report', 'forge test --match-contract ExampleV4HookTest --gas-report'],
-      ['docs-links', 'node scripts/check-links.mjs'],
+      ['docs-links', 'npm run docs:links'],
+      ['docs-links-fixtures', 'npm run docs:links:fixtures'],
       ['diff-check', 'git diff --check'],
     ].map(([id, command]) => ({ id, command, status: 0, pass: true })),
     hookRisk: {
@@ -109,7 +110,7 @@ function basePacket() {
         'Populate competitionRules only from an official public rules page; Melted flagged a prize, but this packet does not verify contest terms.',
       ],
     },
-    summary: { pass: true, passed: 16, failed: 0, fullSuiteIncluded: false },
+    summary: { pass: true, passed: 19, failed: 0, fullSuiteIncluded: false },
   };
 
   const hooklistDraft = {

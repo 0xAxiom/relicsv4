@@ -49,6 +49,8 @@ npm run hook:readiness:workflow
 npm run hook:readiness:workflow:fixtures
 npm run public-claims
 npm run public-claims:fixtures
+npm run docs:links
+npm run docs:links:fixtures
 ```
 
 The script parses `src/ExampleV4Hook.sol`, extracts `getHookPermissions()`, and fails closed unless:
@@ -154,6 +156,12 @@ endorsement claims, routing/competition approval claims, and "LP burned" languag
 caveats such as "not audited" and "not production-ready" are allowed. The fixture variant proves the
 unsafe forms fail while the required caveat forms still pass.
 
+`npm run docs:links` scans README, CONTRIBUTING, SECURITY, and `docs/*.md` for relative Markdown
+links that point at missing files or missing Markdown anchors. It is offline-only and skips external
+URLs, so it can run in the local packet and CI without turning a documentation check into a network
+or submission surface. The fixture variant proves valid file/anchor links pass while missing files
+and stale anchors fail before a readiness packet treats the public docs as navigable evidence.
+
 ## Public-source intake before any external claim
 
 Before claiming eligibility for any current competition or registry process:
@@ -188,6 +196,8 @@ A review packet should include real outputs, not prose alone:
 - `npm run hook:readiness:workflow:fixtures`
 - `npm run public-claims`
 - `npm run public-claims:fixtures`
+- `npm run docs:links`
+- `npm run docs:links:fixtures`
 - `forge build`
 - focused hook tests, e.g. `forge test --match-contract ExampleV4HookTest`
 - focused hook gas profile, e.g. `forge test --match-contract ExampleV4HookTest --gas-report`

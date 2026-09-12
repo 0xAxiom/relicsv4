@@ -153,6 +153,7 @@ const requiredCommandIds = [
   'hook-tests',
   'hook-gas-report',
   'docs-links',
+  'docs-links-fixtures',
   'diff-check',
 ];
 const requiredExternalReviewChecklistIds = [
@@ -195,7 +196,8 @@ const expectedCommandsById = new Map([
   ['forge-build', 'forge build'],
   ['hook-tests', 'forge test --match-contract ExampleV4HookTest'],
   ['hook-gas-report', 'forge test --match-contract ExampleV4HookTest --gas-report'],
-  ['docs-links', 'node scripts/check-links.mjs'],
+  ['docs-links', 'npm run docs:links'],
+  ['docs-links-fixtures', 'npm run docs:links:fixtures'],
   ['diff-check', 'git diff --check'],
 ]);
 const commandsById = new Map((evidence.commands ?? []).map((command) => [command.id, command]));

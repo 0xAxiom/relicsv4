@@ -32,6 +32,8 @@
     "hook:readiness:fixtures": "node scripts/check-hook-readiness-packet-fixtures.mjs",
     "hook:readiness:workflow": "node scripts/check-hook-readiness-workflow.mjs",
     "hook:readiness:workflow:fixtures": "node scripts/check-hook-readiness-workflow-fixtures.mjs",
+    "docs:links": "node scripts/check-links.mjs",
+    "docs:links:fixtures": "node scripts/check-links-fixtures.mjs",
     "secrets:scan": "bash scripts/secret-scan.sh"
   }
 }
