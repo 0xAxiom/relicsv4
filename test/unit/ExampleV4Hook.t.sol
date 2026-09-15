@@ -340,7 +340,33 @@ contract ExampleV4HookTest is HookTestBase {
         );
     }
 
-    function test_unboundPoolManagerCallbackRevertsBeforeStateWrite() public {
+    function test_unboundAfterInitializeRevertsBeforeStateWrite() public {
+        ExampleV4Hook hook = _mineAndDeployHook(address(tokenA));
+        (Currency c0, Currency c1) = _sorted(address(tokenA), address(tokenB));
+        PoolKey memory key = _poolKey(hook, c0, c1);
+        IExampleHook.MarketState memory beforeState = hook.getMarketState();
+
+        vm.prank(address(manager));
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                ExampleV4Hook.UnauthorizedPool.selector, PoolId.unwrap(key.toId())
+            )
+        );
+        hook.afterInitialize(address(swapRouter), key, TickMath.getSqrtPriceAtTick(0), 0);
+
+        IExampleHook.MarketState memory afterState = hook.getMarketState();
+        assertEq(afterState.lastTick, beforeState.lastTick, "unbound init must not set last tick");
+        assertEq(afterState.highTick, beforeState.highTick, "unbound init must not set high tick");
+        assertEq(afterState.lowTick, beforeState.lowTick, "unbound init must not set low tick");
+        assertEq(
+            afterState.lastActivityBlock,
+            beforeState.lastActivityBlock,
+            "unbound init must not write activity block"
+        );
+        assertEq(afterState.entropy, beforeState.entropy, "unbound init must not advance entropy");
+    }
+
+    function test_unboundAfterSwapRevertsBeforeStateWrite() public {
         ExampleV4Hook hook = _mineAndDeployHook(address(tokenA));
         (Currency c0, Currency c1) = _sorted(address(tokenA), address(tokenB));
         PoolKey memory key = _poolKey(hook, c0, c1);
@@ -365,16 +391,53 @@ contract ExampleV4HookTest is HookTestBase {
         );
 
         IExampleHook.MarketState memory afterState = hook.getMarketState();
+        assertEq(afterState.swapCount, beforeState.swapCount, "unbound swap must not count swaps");
+        assertEq(afterState.entropy, beforeState.entropy, "unbound swap must not advance entropy");
         assertEq(
-            afterState.swapCount, beforeState.swapCount, "unbound callback must not count swaps"
+            afterState.lastActivityBlock,
+            beforeState.lastActivityBlock,
+            "unbound swap must not write activity block"
         );
+    }
+
+    function test_unboundAfterAddLiquidityRevertsBeforeStateWrite() public {
+        ExampleV4Hook hook = _mineAndDeployHook(address(tokenA));
+        (Currency c0, Currency c1) = _sorted(address(tokenA), address(tokenB));
+        PoolKey memory key = _poolKey(hook, c0, c1);
+        IExampleHook.MarketState memory beforeState = hook.getMarketState();
+
+        vm.prank(address(manager));
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                ExampleV4Hook.UnauthorizedPool.selector, PoolId.unwrap(key.toId())
+            )
+        );
+        hook.afterAddLiquidity(
+            address(modifyRouter),
+            key,
+            ModifyLiquidityParams({
+                tickLower: -600, tickUpper: 600, liquidityDelta: 1e21, salt: bytes32(0)
+            }),
+            BalanceDeltaLibrary.ZERO_DELTA,
+            BalanceDeltaLibrary.ZERO_DELTA,
+            ""
+        );
+
+        IExampleHook.MarketState memory afterState = hook.getMarketState();
         assertEq(
-            afterState.entropy, beforeState.entropy, "unbound callback must not advance entropy"
+            afterState.liquidityEventCount,
+            beforeState.liquidityEventCount,
+            "unbound liquidity add must not count events"
         );
         assertEq(
             afterState.lastActivityBlock,
             beforeState.lastActivityBlock,
-            "unbound callback must not write state"
+            "unbound liquidity add must not write activity block"
+        );
+        assertEq(
+            afterState.entropy,
+            beforeState.entropy,
+            "unbound liquidity add must not advance entropy"
         );
     }
 
