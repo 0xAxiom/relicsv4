@@ -235,7 +235,8 @@ This writes:
   draft with rule-source status `not-verified`, `eligibilityClaimed: false`, and live-rule fields
   left null until a human verifies current official public competition rules. It records whether
   deployment, signing, payment, or account submission is required as unknown/null rather than
-  inferring those facts from local tests.
+  inferring those facts from local tests, and carries required-before-external-use steps for live
+  rules, authorization-gated actions, Hooklist/routing separation, and unsupported-field review.
 - `output/hook-readiness/latest/routing-local-draft.json` — a separate local routing-review draft
   that keeps routing facts and required live quote/swap checks separate from Hooklist or contest
   review. It also carries the current hook source SHA-256, keeps `liveRoutingIntakeChecked: false`,
@@ -264,7 +265,8 @@ packets. The valid local packet must pass, while stale Git/source hashes, wrong 
 missing required command evidence, duplicate command identifiers, full-suite flags without matching
 `forge test` evidence, missing tool-version evidence, return-delta drift, deployment claims,
 Hooklist/routing conflation, unsourced
-competition eligibility/deadline claims, routing live-intake/source-hash/deployment-identifier drift,
+competition eligibility/deadline claims, missing competition required-before-external-use review
+steps, routing live-intake/source-hash/deployment-identifier drift,
 missing routing local-evidence file listings, missing or live-claimed upstream-review references,
 routing-intake URL drift, and generated packet audit/routing-approval claims must fail with the expected reason. This keeps
 the local readiness evidence from becoming another stale

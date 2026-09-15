@@ -161,6 +161,12 @@ function basePacket() {
       'competition-local-draft.json',
       'routing-local-draft.json',
     ],
+    requiredBeforeExternalUse: [
+      'Verify live competition rules from official public sources: URL, access date, allowed chains, deadline, judging criteria, submission destination, required artifacts, licensing, and unaudited-example eligibility.',
+      'Record whether deployment, signing, payment, or account submission is required; those actions need explicit human authorization and stay outside this autonomous packet generator.',
+      'Keep competition review separate from Hooklist and routing review; none implies the others.',
+      'Remove or qualify any field unsupported by live source, tests, or runtime evidence.',
+    ],
   };
 
   const routingDraft = {
@@ -406,6 +412,16 @@ const fixtures = [
     },
     shouldPass: false,
     mustInclude: 'competition deadline must stay null until live public rules are checked',
+  },
+  {
+    name: 'competition-required-review-steps-omission-rejected',
+    mutate: (packet) => {
+      packet.competitionDraft.requiredBeforeExternalUse = packet.competitionDraft.requiredBeforeExternalUse.filter(
+        (step) => !step.includes('deployment, signing, payment, or account submission'),
+      );
+    },
+    shouldPass: false,
+    mustInclude: 'competition draft required-before-external-use steps must mention deployment, signing, payment, or account submission',
   },
   {
     name: 'generated-audit-claim-rejected',

@@ -182,6 +182,12 @@ const expectedExternalReviewText = new Map([
   ['claims-review', 'local evidence is not an audit'],
   ['human-authorization', 'explicit human authorization'],
 ]);
+const expectedCompetitionDraftRequiredText = [
+  'Verify live competition rules from official public sources',
+  'deployment, signing, payment, or account submission',
+  'separate from Hooklist and routing review',
+  'unsupported by live source, tests, or runtime evidence',
+];
 const expectedCommandsById = new Map([
   ['hook-risk', 'npm run hook:risk'],
   ['hook-risk-fixtures', 'npm run hook:risk:fixtures'],
@@ -224,6 +230,20 @@ function expectUpstreamReviewReferences(references, label) {
     Array.isArray(references?.requiredBeforeExternalUse) && references.requiredBeforeExternalUse.length >= 3,
     `${label} upstream references must include required-before-external-use review steps`,
   );
+}
+
+function expectRequiredBeforeExternalUse(entries, label, expectedFragments) {
+  expect(Array.isArray(entries), `${label} must include required-before-external-use steps`);
+  expect(
+    (entries ?? []).length >= expectedFragments.length,
+    `${label} must include at least ${expectedFragments.length} required-before-external-use steps`,
+  );
+  for (const fragment of expectedFragments) {
+    expect(
+      (entries ?? []).some((entry) => typeof entry === 'string' && entry.includes(fragment)),
+      `${label} required-before-external-use steps must mention ${fragment}`,
+    );
+  }
 }
 
 expect(evidence.submissionStatus === 'not-submitted', 'release evidence must remain not-submitted');
@@ -329,6 +349,11 @@ for (const file of requiredFiles) {
     `competition draft local evidence files must include ${file}`,
   );
 }
+expectRequiredBeforeExternalUse(
+  competitionDraft.requiredBeforeExternalUse,
+  'competition draft',
+  expectedCompetitionDraftRequiredText,
+);
 
 expect(routingDraft.submissionStatus === 'not-submitted', 'routing draft must remain not-submitted');
 expect(routingDraft.destination === 'human-reviewed-routing-intake-only', 'routing draft must stay separate from Hooklist/competition intake');
