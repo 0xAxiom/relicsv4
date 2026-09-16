@@ -240,6 +240,17 @@ const hookDataSignals = [...observationHotPathSource.matchAll(/\bhookData\b/g)].
 if (hookDataSignals.length > 0) {
   errors.push('hookData signal detected inside observation hot path; starter routing must not require custom swap data');
 }
+const namedHookDataParameterSignals = Object.entries(callbackBodies).flatMap(([name, body]) => {
+  const signature = body.slice(0, body.indexOf('{'));
+  return [...signature.matchAll(/\bbytes\s+calldata\s+([A-Za-z_][A-Za-z0-9_]*)/g)].map(
+    ([, parameter]) => `${name}.${parameter}`,
+  );
+});
+if (namedHookDataParameterSignals.length > 0) {
+  errors.push(
+    `named hook-data callback parameter detected: ${namedHookDataParameterSignals.join(', ')}; observation callbacks must keep hook data unnamed so routing cannot drift into a custom-data dependency`,
+  );
+}
 const senderIdentitySignals = [
   ...observationHotPathSource.matchAll(/\bmsg\s*\.\s*sender\b/g),
   ...observationHotPathSource.matchAll(/\bsender\b/g),
@@ -333,6 +344,9 @@ const checks = {
     hookDataSignals.length > 0
       ? 'hookData signal detected inside observation hot path; custom swap data would need routing review'
       : 'no hookData signal detected inside observation hot path',
+    namedHookDataParameterSignals.length > 0
+      ? `named hook-data callback parameter(s) detected: ${namedHookDataParameterSignals.join(', ')}`
+      : 'hook-data callback parameters remain unnamed; starter routes require no custom swap data',
     senderIdentitySignals.length > 0
       ? 'sender identity signal detected inside observation hot path; router/user identity handling would need explicit routing review'
       : 'no msg.sender or router sender identity signal detected inside observation hot path',
@@ -382,6 +396,7 @@ const checks = {
     { item: 'Owner/admin-control powers are visible in the source-risk score for human review', pass: true },
     { item: 'No token transfer or PoolManager accounting signal detected in observation callbacks or _evolveState', pass: tokenHandlingSignals.length === 0 },
     { item: 'No hookData dependency in observation callbacks or _evolveState', pass: hookDataSignals.length === 0 },
+    { item: 'Hook-data callback parameters remain unnamed to avoid custom routing-data dependencies', pass: namedHookDataParameterSignals.length === 0 },
     { item: 'No msg.sender/router sender identity dependency in observation callbacks or _evolveState', pass: senderIdentitySignals.length === 0 },
     { item: 'No loop signal in observation callbacks or _evolveState', pass: loopSignals.length === 0 },
     { item: '_evolveState stays internal pure and cannot read live chain state directly', pass: evolveStateIsPure },

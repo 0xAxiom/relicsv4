@@ -236,6 +236,19 @@ const fixtures = [
     mustInclude: 'hookData signal detected inside observation hot path',
   },
   {
+    name: 'named-custom-hookdata-parameter-rejected',
+    path: writeFixture(
+      'named-custom-hookdata-parameter-rejected',
+      mutateOnce(
+        'named hook-data parameter guard',
+        '        bytes calldata\n    )\n        internal\n        override\n        returns (bytes4, int128)\n    {\n        _validatePoolKey(key);',
+        '        bytes calldata customRouteData\n    )\n        internal\n        override\n        returns (bytes4, int128)\n    {\n        _validatePoolKey(key);',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'named hook-data callback parameter detected',
+  },
+  {
     name: 'callback-sender-identity-rejected',
     path: writeFixture(
       'callback-sender-identity-rejected',
