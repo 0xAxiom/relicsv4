@@ -457,7 +457,34 @@ contract ExampleV4HookTest is HookTestBase {
         manager.initialize(spoof, TickMath.getSqrtPriceAtTick(0));
     }
 
-    function test_callbackRejectsPoolKeyThatDoesNotNameThisHook() public {
+    function test_afterInitializeRejectsPoolKeyThatDoesNotNameThisHookBeforeStateWrite() public {
+        (ExampleV4Hook hook, PoolKey memory key, uint160 sqrtPriceX96) =
+            _boundPool(address(tokenA), 0);
+        PoolKey memory wrongHookKey = PoolKey({
+            currency0: key.currency0,
+            currency1: key.currency1,
+            fee: key.fee,
+            tickSpacing: key.tickSpacing,
+            hooks: IHooks(address(0))
+        });
+        IExampleHook.MarketState memory beforeState = hook.getMarketState();
+
+        vm.prank(address(manager));
+        vm.expectRevert(ExampleV4Hook.HookAddressMismatch.selector);
+        hook.afterInitialize(address(swapRouter), wrongHookKey, sqrtPriceX96, 0);
+
+        IExampleHook.MarketState memory afterState = hook.getMarketState();
+        assertEq(
+            afterState.lastActivityBlock,
+            beforeState.lastActivityBlock,
+            "wrong hook init must not write activity block"
+        );
+        assertEq(
+            afterState.entropy, beforeState.entropy, "wrong hook init must not advance entropy"
+        );
+    }
+
+    function test_afterSwapRejectsPoolKeyThatDoesNotNameThisHookBeforeStateWrite() public {
         (ExampleV4Hook hook, PoolKey memory key,) = _boundPool(address(tokenA), 0);
         PoolKey memory wrongHookKey = PoolKey({
             currency0: key.currency0,
@@ -466,6 +493,7 @@ contract ExampleV4HookTest is HookTestBase {
             tickSpacing: key.tickSpacing,
             hooks: IHooks(address(0))
         });
+        IExampleHook.MarketState memory beforeState = hook.getMarketState();
 
         vm.prank(address(manager));
         vm.expectRevert(ExampleV4Hook.HookAddressMismatch.selector);
@@ -479,6 +507,49 @@ contract ExampleV4HookTest is HookTestBase {
             }),
             BalanceDeltaLibrary.ZERO_DELTA,
             ""
+        );
+
+        IExampleHook.MarketState memory afterState = hook.getMarketState();
+        assertEq(afterState.swapCount, beforeState.swapCount, "wrong hook swap must not count");
+        assertEq(
+            afterState.entropy, beforeState.entropy, "wrong hook swap must not advance entropy"
+        );
+    }
+
+    function test_afterAddLiquidityRejectsPoolKeyThatDoesNotNameThisHookBeforeStateWrite() public {
+        (ExampleV4Hook hook, PoolKey memory key,) = _boundPool(address(tokenA), 0);
+        PoolKey memory wrongHookKey = PoolKey({
+            currency0: key.currency0,
+            currency1: key.currency1,
+            fee: key.fee,
+            tickSpacing: key.tickSpacing,
+            hooks: IHooks(address(0))
+        });
+        IExampleHook.MarketState memory beforeState = hook.getMarketState();
+
+        vm.prank(address(manager));
+        vm.expectRevert(ExampleV4Hook.HookAddressMismatch.selector);
+        hook.afterAddLiquidity(
+            address(modifyRouter),
+            wrongHookKey,
+            ModifyLiquidityParams({
+                tickLower: -600, tickUpper: 600, liquidityDelta: 1e21, salt: bytes32(0)
+            }),
+            BalanceDeltaLibrary.ZERO_DELTA,
+            BalanceDeltaLibrary.ZERO_DELTA,
+            ""
+        );
+
+        IExampleHook.MarketState memory afterState = hook.getMarketState();
+        assertEq(
+            afterState.liquidityEventCount,
+            beforeState.liquidityEventCount,
+            "wrong hook liquidity add must not count"
+        );
+        assertEq(
+            afterState.entropy,
+            beforeState.entropy,
+            "wrong hook liquidity add must not advance entropy"
         );
     }
 
