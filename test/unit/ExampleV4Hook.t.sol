@@ -203,6 +203,25 @@ contract ExampleV4HookTest is HookTestBase {
         assertFalse(hook.isPoolBound(), "invalid bind must not write state");
     }
 
+    function test_bindRejectsEqualCurrenciesBeforeStateWrite() public {
+        ExampleV4Hook hook = _mineAndDeployHook(address(tokenA));
+        (Currency c0, Currency c1) = _sorted(address(tokenA), address(tokenB));
+        PoolKey memory key = _poolKey(hook, c0, c1);
+
+        vm.expectRevert(ExampleV4Hook.InvalidPool.selector);
+        hook.bindCanonicalPool(
+            PoolId.unwrap(key.toId()),
+            Currency.unwrap(c0),
+            Currency.unwrap(c0),
+            key.fee,
+            key.tickSpacing,
+            TickMath.getSqrtPriceAtTick(0),
+            0
+        );
+
+        _assertPoolBindingUnset(hook);
+    }
+
     function test_bindRejectsZeroExpectedInitialPriceBeforeStateWrite() public {
         ExampleV4Hook hook = _mineAndDeployHook(address(tokenA));
         (Currency c0, Currency c1) = _sorted(address(tokenA), address(tokenB));
@@ -738,6 +757,18 @@ contract ExampleV4HookTest is HookTestBase {
     }
 
     // ---- helper ----
+
+    function _assertPoolBindingUnset(ExampleV4Hook hook) internal view {
+        assertFalse(hook.isPoolBound(), "failed bind must leave pool unbound");
+        assertEq(hook.canonicalPoolId(), bytes32(0), "failed bind must not set pool id");
+        assertEq(hook.currency0(), address(0), "failed bind must not set currency0");
+        assertEq(hook.currency1(), address(0), "failed bind must not set currency1");
+        assertEq(hook.poolFee(), 0, "failed bind must not set fee");
+        assertEq(hook.poolTickSpacing(), 0, "failed bind must not set spacing");
+        assertEq(hook.expectedSqrtPriceX96(), 0, "failed bind must not set expected price");
+        assertEq(hook.expectedInitialTick(), 0, "failed bind must not set expected tick");
+        assertFalse(hook.artTokenIsCurrency0(), "failed bind must not set token ordering");
+    }
 
     function _boundPool(
         address art,
