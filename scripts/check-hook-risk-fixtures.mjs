@@ -197,6 +197,19 @@ const fixtures = [
     mustInclude: 'payable function detected in hook source',
   },
   {
+    name: 'public-callback-entrypoint-rejected',
+    path: writeFixture(
+      'public-callback-entrypoint-rejected',
+      mutateOnce(
+        'public callback entrypoint guard',
+        'function getMarketState() external view returns (MarketState memory) {',
+        'function afterSwap() external pure returns (bytes4) { return BaseHook.afterSwap.selector; }\n\n    function getMarketState() external view returns (MarketState memory) {',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'public/external hook callback entrypoint(s) declared in hook source',
+  },
+  {
     name: 'callback-token-handling-rejected',
     path: writeFixture(
       'callback-token-handling-rejected',

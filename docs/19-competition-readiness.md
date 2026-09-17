@@ -84,8 +84,10 @@ The script parses `src/ExampleV4Hook.sol`, extracts `getHookPermissions()`, and 
 22. `afterInitialize` still rejects an unexpected opening `sqrtPriceX96` / tick before writing market state,
 23. `afterInitialize` still returns `BaseHook.afterInitialize.selector`, so selector drift cannot
     silently break the initialization callback while the permission bit remains enabled,
-24. `afterSwap` and `afterAddLiquidity` still return zero deltas, and
-25. the permission risk score remains in the low self-review band.
+24. `afterSwap` and `afterAddLiquidity` still return zero deltas,
+25. the hook source does not declare public/external callback implementations that could bypass
+    `BaseHook`'s PoolManager-gated wrappers, and
+26. the permission risk score remains in the low self-review band.
 
 It also emits a composite source-risk score using the v4 security-foundations categories:
 permissions, callback external-call surface, mutable-state complexity, upgradeability/admin-control
@@ -141,6 +143,7 @@ hook source. The current source must pass, while every synthetic one-bit permiss
 14 v4 hook flags, synthetic `tx.origin` usage, synthetic `block.timestamp` usage, synthetic
 synthetic `block.prevrandao` usage, synthetic `blockhash` usage, synthetic `delegatecall` / `selfdestruct` runtime-control signals, synthetic callback-local token handling,
 synthetic payable `receive()` / `fallback()` ETH custody entrypoints, synthetic payable functions,
+synthetic public/external hook callback entrypoints that would bypass `BaseHook`'s PoolManager-gated wrappers,
 synthetic PoolManager accounting calls,
 synthetic hot-path contract creation, synthetic hot-path inline assembly,
 synthetic hookData dependence, synthetic named hook-data callback parameters, synthetic sender-identity dependence, synthetic callback loops,

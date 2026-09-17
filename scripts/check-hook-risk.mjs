@@ -123,6 +123,16 @@ if (payableFunctionSignals.length > 0) {
 const ownerAdminControlSignals = [
   ...source.matchAll(/\b(Ownable|onlyOwner|owner\s*\(|transferOwnership|renounceOwnership)\b/g),
 ].map((match) => match[1]);
+const publicHookCallbackEntryPoints = [
+  ...source.matchAll(
+    /\bfunction\s+(beforeInitialize|afterInitialize|beforeAddLiquidity|afterAddLiquidity|beforeRemoveLiquidity|afterRemoveLiquidity|beforeSwap|afterSwap|beforeDonate|afterDonate)\s*\([^)]*\)[^{;]*\b(?:external|public)\b/g,
+  ),
+].map((match) => match[1]);
+if (publicHookCallbackEntryPoints.length > 0) {
+  errors.push(
+    `public/external hook callback entrypoint(s) declared in hook source: ${publicHookCallbackEntryPoints.join(', ')}; callbacks must stay behind BaseHook's PoolManager-gated wrappers`,
+  );
+}
 
 const callbackSource = [
   source.match(/function\s+_afterInitialize[\s\S]*?\n    }\n\n    function\s+_afterSwap/)?.[0] ?? '',
@@ -338,6 +348,9 @@ const checks = {
     ownerAdminControlSignals.length > 0
       ? `owner/admin-control signal(s) detected in hook source: ${[...new Set(ownerAdminControlSignals)].join(', ')}; review what powers remain before external launch claims`
       : 'no owner/admin-control signal detected in hook source',
+    publicHookCallbackEntryPoints.length > 0
+      ? `public/external hook callback entrypoint(s) declared in hook source: ${publicHookCallbackEntryPoints.join(', ')}`
+      : 'no public/external hook callback implementations declared in hook source; callbacks remain behind BaseHook wrappers',
     tokenHandlingSignals.length > 0
       ? `token-handling/PoolManager accounting signal(s) detected inside observation hot path: ${tokenHandlingSignals.join(', ')}`
       : 'no token transfer or PoolManager accounting signal detected inside observation hot path',
@@ -394,6 +407,7 @@ const checks = {
     { item: 'No payable receive/fallback entrypoint detected in hook source', pass: payableEntryPointSignals.length === 0 },
     { item: 'No payable function detected in hook source', pass: payableFunctionSignals.length === 0 },
     { item: 'Owner/admin-control powers are visible in the source-risk score for human review', pass: true },
+    { item: 'No public/external hook callback implementation bypasses BaseHook PoolManager-gated wrappers', pass: publicHookCallbackEntryPoints.length === 0 },
     { item: 'No token transfer or PoolManager accounting signal detected in observation callbacks or _evolveState', pass: tokenHandlingSignals.length === 0 },
     { item: 'No hookData dependency in observation callbacks or _evolveState', pass: hookDataSignals.length === 0 },
     { item: 'Hook-data callback parameters remain unnamed to avoid custom routing-data dependencies', pass: namedHookDataParameterSignals.length === 0 },
