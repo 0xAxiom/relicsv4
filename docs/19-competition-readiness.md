@@ -147,7 +147,7 @@ synthetic public/external hook callback entrypoints that would bypass `BaseHook`
 synthetic PoolManager accounting calls,
 synthetic hot-path contract creation, synthetic hot-path inline assembly,
 synthetic hookData dependence, synthetic named hook-data callback parameters, synthetic sender-identity dependence, synthetic callback loops,
-synthetic `_evolveState` loops, synthetic `_evolveState` non-pure signatures, synthetic `_evolveState` external-call dependencies, synthetic low-level call-with-value dependencies, missing PoolKey
+synthetic `_evolveState` loops, synthetic `_evolveState` non-pure signatures, synthetic `_evolveState` external-call dependencies, synthetic low-level call-with-value / `staticcall` / `callcode` dependencies, missing PoolKey
 validation, late PoolKey validation after an observation read, missing or late initial-price validation, wrong `afterInitialize` selector returns, and non-zero observation callback deltas must fail with the expected reason. This keeps
 the local competition/readiness gate honest: it is not enough for the happy-path source to pass; the
 guard itself has to prove it catches permission, authorization, entropy, runtime-control,

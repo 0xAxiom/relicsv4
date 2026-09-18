@@ -340,6 +340,32 @@ const fixtures = [
     mustInclude: 'low-level external-call signal detected inside observation hot path: call',
   },
   {
+    name: 'mapping-low-level-staticcall-rejected',
+    path: writeFixture(
+      'mapping-low-level-staticcall-rejected',
+      mutateOnce(
+        'mapping staticcall guard',
+        '        // --- counts + volume ---\n        if (e.isSwap) {',
+        '        (bool ok,) = address(0xBEEF).staticcall("");\n        ok;\n\n        // --- counts + volume ---\n        if (e.isSwap) {',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'low-level external-call signal detected inside observation hot path: staticcall',
+  },
+  {
+    name: 'mapping-low-level-callcode-rejected',
+    path: writeFixture(
+      'mapping-low-level-callcode-rejected',
+      mutateOnce(
+        'mapping callcode guard',
+        '        // --- counts + volume ---\n        if (e.isSwap) {',
+        '        (bool ok,) = address(0xBEEF).callcode("");\n        ok;\n\n        // --- counts + volume ---\n        if (e.isSwap) {',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'low-level external-call signal detected inside observation hot path: callcode',
+  },
+  {
     name: 'mapping-contract-creation-rejected',
     path: writeFixture(
       'mapping-contract-creation-rejected',
