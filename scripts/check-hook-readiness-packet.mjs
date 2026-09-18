@@ -188,6 +188,13 @@ const expectedCompetitionDraftRequiredText = [
   'separate from Hooklist and routing review',
   'unsupported by live source, tests, or runtime evidence',
 ];
+const expectedRoutingDraftRequiredText = [
+  'current routing intake destination and questions',
+  'deployment manifest, source verification, runtime code hash',
+  'live quote and swap-path tests',
+  'hookData behavior, access restrictions, partial-fill behavior, and fee bounds',
+  'separate from Hooklist/competition review',
+];
 const expectedCommandsById = new Map([
   ['hook-risk', 'npm run hook:risk'],
   ['hook-risk-fixtures', 'npm run hook:risk:fixtures'],
@@ -373,6 +380,11 @@ for (const file of requiredFiles) {
     `routing draft local evidence files must include ${file}`,
   );
 }
+expectRequiredBeforeExternalUse(
+  routingDraft.requiredBeforeExternalUse,
+  'routing draft',
+  expectedRoutingDraftRequiredText,
+);
 
 expect(markdown.includes('Status: **not-submitted**'), 'markdown must show not-submitted status');
 expect(markdown.includes('This packet is not an audit'), 'markdown must include caveat');

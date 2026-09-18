@@ -190,6 +190,13 @@ function basePacket() {
       'competition-local-draft.json',
       'routing-local-draft.json',
     ],
+    requiredBeforeExternalUse: [
+      'Re-check the current routing intake destination and questions from public sources.',
+      'Attach deployment manifest, source verification, runtime code hash, and proxy/upgrade checks for the actual hook.',
+      'Run live quote and swap-path tests for buy and sell routes on the intended chain.',
+      'Document hookData behavior, access restrictions, partial-fill behavior, and fee bounds from live tests.',
+      'Keep routing review separate from Hooklist/competition review; neither implies the other.',
+    ],
   };
 
   const markdown = `# Hook readiness packet\n\nStatus: **not-submitted**\n\n> This packet is not an audit, deployment proof, Hooklist listing, routing approval, competition submission, or competition acceptance.\n\n## Upstream review references\n\n- Hooklist repository: https://github.com/Uniswap/hooklist\n- Routing intake: https://share.hsforms.com/15fMHwt6NTzuKuQdxw6nHwws8pgg\n\n## External review checklist\n\n- [ ] \`live-rules-source\` (required-before-external-use): Read the current public competition or Hooklist rules page and record URL plus access date.\n- [ ] \`eligibility-scope\` (required-before-external-use): Verify allowed chains, deadline, judging criteria, submission destination, licensing terms, and whether unaudited educational examples are eligible.\n- [ ] \`deployment-runtime-evidence\` (required-before-external-use): Populate deployed hook address, chain id, source verification, runtime code hash, proxy/upgrade checks, and receipts from live reads.\n- [ ] \`routing-evidence\` (required-before-external-use): Run exact-input and exact-output quote checks plus buy/sell route tests through the intended router path.\n- [ ] \`claims-review\` (required-before-external-use): Remove or qualify unsupported claims; local evidence is not an audit, listing, routing approval, competition submission, or acceptance.\n- [ ] \`human-authorization\` (required-before-external-use): Get explicit human authorization before any external submission, signing, deployment, or fund movement.\n\n## Command evidence\n`;
@@ -394,6 +401,16 @@ const fixtures = [
     },
     shouldPass: false,
     mustInclude: 'routing draft local evidence files must include routing-local-draft.json',
+  },
+  {
+    name: 'routing-required-review-steps-omission-rejected',
+    mutate: (packet) => {
+      packet.routingDraft.requiredBeforeExternalUse = packet.routingDraft.requiredBeforeExternalUse.filter(
+        (step) => !step.includes('live quote and swap-path tests'),
+      );
+    },
+    shouldPass: false,
+    mustInclude: 'routing draft required-before-external-use steps must mention live quote and swap-path tests',
   },
   {
     name: 'competition-eligibility-claim-rejected',

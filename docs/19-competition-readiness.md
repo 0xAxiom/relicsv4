@@ -272,7 +272,8 @@ missing required command evidence, duplicate command identifiers, full-suite fla
 Hooklist/routing conflation, unsourced
 competition eligibility/deadline claims, missing competition required-before-external-use review
 steps, routing live-intake/source-hash/deployment-identifier drift,
-missing routing local-evidence file listings, missing or live-claimed upstream-review references,
+missing routing local-evidence file listings, missing routing required-before-external-use review
+steps, missing or live-claimed upstream-review references,
 routing-intake URL drift, and generated packet audit/routing-approval claims must fail with the expected reason. This keeps
 the local readiness evidence from becoming another stale
 witness.
