@@ -74,23 +74,25 @@ The script parses `src/ExampleV4Hook.sol`, extracts `getHookPermissions()`, and 
 14. no observation hot path reads `hookData` or creates a custom swap-data dependency,
 15. hook-data callback parameters stay unnamed, so a future custom routing-data dependency cannot
     hide behind a renamed bytes parameter,
-16. no observation hot path reads `msg.sender` or a router `sender` value for identity/routing,
-17. no `for` / `while` / `do` loop signal appears inside observation callbacks or `_evolveState`,
-18. `_evolveState` remains `internal pure`, so the customizable market-mapping seam cannot read live chain state directly,
-19. `_evolveState` is located and included in the hot-path scan, so the customizable mapping seam cannot quietly add loops, token settlement, sender identity, block randomness, contract creation, inline assembly, or unreviewed external-call dependencies,
-20. one-shot canonical pool binding rejects zero pool ids, duplicate or inverted currency order,
+16. callback sender/router address parameters stay unnamed, so a future router/user identity
+    dependency cannot hide behind a renamed first address parameter,
+17. no observation hot path reads `msg.sender` or a router `sender` value for identity/routing,
+18. no `for` / `while` / `do` loop signal appears inside observation callbacks or `_evolveState`,
+19. `_evolveState` remains `internal pure`, so the customizable market-mapping seam cannot read live chain state directly,
+20. `_evolveState` is located and included in the hot-path scan, so the customizable mapping seam cannot quietly add loops, token settlement, sender identity, block randomness, contract creation, inline assembly, or unreviewed external-call dependencies,
+21. one-shot canonical pool binding rejects zero pool ids, duplicate or inverted currency order,
     missing art-token pairs, mismatched PoolId values, and zero expected opening price before any
     binding state is written,
-21. every enabled observation callback still calls `_validatePoolKey(key)`,
-22. every enabled observation callback still performs that PoolKey validation before any observation
+22. every enabled observation callback still calls `_validatePoolKey(key)`,
+23. every enabled observation callback still performs that PoolKey validation before any observation
     read, event emission, or market-state write,
-23. `afterInitialize` still rejects an unexpected opening `sqrtPriceX96` / tick before writing market state,
-24. `afterInitialize` still returns `BaseHook.afterInitialize.selector`, so selector drift cannot
+24. `afterInitialize` still rejects an unexpected opening `sqrtPriceX96` / tick before writing market state,
+25. `afterInitialize` still returns `BaseHook.afterInitialize.selector`, so selector drift cannot
     silently break the initialization callback while the permission bit remains enabled,
-25. `afterSwap` and `afterAddLiquidity` still return zero deltas,
-26. the hook source does not declare public/external callback implementations that could bypass
+26. `afterSwap` and `afterAddLiquidity` still return zero deltas,
+27. the hook source does not declare public/external callback implementations that could bypass
     `BaseHook`'s PoolManager-gated wrappers, and
-27. the permission risk score remains in the low self-review band.
+28. the permission risk score remains in the low self-review band.
 
 It also emits a composite source-risk score using the v4 security-foundations categories:
 permissions, callback external-call surface, mutable-state complexity, upgradeability/admin-control
@@ -149,7 +151,7 @@ synthetic payable `receive()` / `fallback()` ETH custody entrypoints, synthetic 
 synthetic public/external hook callback entrypoints that would bypass `BaseHook`'s PoolManager-gated wrappers,
 synthetic PoolManager accounting calls,
 synthetic hot-path contract creation, synthetic hot-path inline assembly,
-synthetic hookData dependence, synthetic named hook-data callback parameters, synthetic sender-identity dependence, synthetic callback loops,
+synthetic hookData dependence, synthetic named hook-data callback parameters, synthetic named callback sender/router parameters, synthetic sender-identity dependence, synthetic callback loops,
 synthetic `_evolveState` loops, synthetic `_evolveState` non-pure signatures, synthetic `_evolveState` external-call dependencies, synthetic low-level call-with-value / `staticcall` / `callcode` dependencies, missing PoolKey
 validation, late PoolKey validation after an observation read, missing or late initial-price validation, wrong `afterInitialize` selector returns, and non-zero observation callback deltas must fail with the expected reason. This keeps
 the local competition/readiness gate honest: it is not enough for the happy-path source to pass; the

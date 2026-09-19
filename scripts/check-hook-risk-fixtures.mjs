@@ -262,6 +262,19 @@ const fixtures = [
     mustInclude: 'named hook-data callback parameter detected',
   },
   {
+    name: 'named-callback-sender-parameter-rejected',
+    path: writeFixture(
+      'named-callback-sender-parameter-rejected',
+      mutateOnce(
+        'named callback sender parameter guard',
+        'function _afterSwap(\n        address,\n        PoolKey calldata key,',
+        'function _afterSwap(\n        address router,\n        PoolKey calldata key,',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'named callback sender/router parameter detected',
+  },
+  {
     name: 'callback-sender-identity-rejected',
     path: writeFixture(
       'callback-sender-identity-rejected',
