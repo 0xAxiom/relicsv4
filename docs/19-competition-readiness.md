@@ -78,16 +78,19 @@ The script parses `src/ExampleV4Hook.sol`, extracts `getHookPermissions()`, and 
 17. no `for` / `while` / `do` loop signal appears inside observation callbacks or `_evolveState`,
 18. `_evolveState` remains `internal pure`, so the customizable market-mapping seam cannot read live chain state directly,
 19. `_evolveState` is located and included in the hot-path scan, so the customizable mapping seam cannot quietly add loops, token settlement, sender identity, block randomness, contract creation, inline assembly, or unreviewed external-call dependencies,
-20. every enabled observation callback still calls `_validatePoolKey(key)`,
-21. every enabled observation callback still performs that PoolKey validation before any observation
+20. one-shot canonical pool binding rejects zero pool ids, duplicate or inverted currency order,
+    missing art-token pairs, mismatched PoolId values, and zero expected opening price before any
+    binding state is written,
+21. every enabled observation callback still calls `_validatePoolKey(key)`,
+22. every enabled observation callback still performs that PoolKey validation before any observation
     read, event emission, or market-state write,
-22. `afterInitialize` still rejects an unexpected opening `sqrtPriceX96` / tick before writing market state,
-23. `afterInitialize` still returns `BaseHook.afterInitialize.selector`, so selector drift cannot
+23. `afterInitialize` still rejects an unexpected opening `sqrtPriceX96` / tick before writing market state,
+24. `afterInitialize` still returns `BaseHook.afterInitialize.selector`, so selector drift cannot
     silently break the initialization callback while the permission bit remains enabled,
-24. `afterSwap` and `afterAddLiquidity` still return zero deltas,
-25. the hook source does not declare public/external callback implementations that could bypass
+25. `afterSwap` and `afterAddLiquidity` still return zero deltas,
+26. the hook source does not declare public/external callback implementations that could bypass
     `BaseHook`'s PoolManager-gated wrappers, and
-26. the permission risk score remains in the low self-review band.
+27. the permission risk score remains in the low self-review band.
 
 It also emits a composite source-risk score using the v4 security-foundations categories:
 permissions, callback external-call surface, mutable-state complexity, upgradeability/admin-control

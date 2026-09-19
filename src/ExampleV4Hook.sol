@@ -154,7 +154,9 @@ contract ExampleV4Hook is BaseHook, Ownable, IExampleHook {
         onlyOwner
     {
         if (isPoolBound) revert CanonicalPoolAlreadyBound();
-        if (poolId == bytes32(0) || currency0_ == currency1_) revert InvalidPool();
+        if (poolId == bytes32(0) || uint160(currency0_) >= uint160(currency1_)) {
+            revert InvalidPool();
+        }
         if (expectedSqrtPriceX96_ == 0) revert InvalidInitialPrice();
         if (currency0_ != artToken && currency1_ != artToken) revert ArtTokenNotInPool();
 

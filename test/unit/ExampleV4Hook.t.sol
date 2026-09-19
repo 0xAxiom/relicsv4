@@ -222,6 +222,32 @@ contract ExampleV4HookTest is HookTestBase {
         _assertPoolBindingUnset(hook);
     }
 
+    function test_bindRejectsUnsortedCurrenciesBeforeStateWrite() public {
+        ExampleV4Hook hook = _mineAndDeployHook(address(tokenA));
+        (Currency c0, Currency c1) = _sorted(address(tokenA), address(tokenB));
+        PoolKey memory sortedKey = _poolKey(hook, c0, c1);
+        PoolKey memory unsortedKey = PoolKey({
+            currency0: c1,
+            currency1: c0,
+            fee: sortedKey.fee,
+            tickSpacing: sortedKey.tickSpacing,
+            hooks: IHooks(address(hook))
+        });
+
+        vm.expectRevert(ExampleV4Hook.InvalidPool.selector);
+        hook.bindCanonicalPool(
+            PoolId.unwrap(unsortedKey.toId()),
+            Currency.unwrap(c1),
+            Currency.unwrap(c0),
+            sortedKey.fee,
+            sortedKey.tickSpacing,
+            TickMath.getSqrtPriceAtTick(0),
+            0
+        );
+
+        _assertPoolBindingUnset(hook);
+    }
+
     function test_bindRejectsZeroExpectedInitialPriceBeforeStateWrite() public {
         ExampleV4Hook hook = _mineAndDeployHook(address(tokenA));
         (Currency c0, Currency c1) = _sorted(address(tokenA), address(tokenB));
