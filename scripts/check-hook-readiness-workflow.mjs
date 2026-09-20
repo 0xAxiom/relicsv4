@@ -37,6 +37,7 @@ const requiredSnippets = [
   'npm run public-claims:fixtures',
   'npm run docs:links',
   'npm run docs:links:fixtures',
+  'npm run manifest:check',
   'forge build',
   'forge test --match-contract ExampleV4HookTest',
   'forge test --match-contract ExampleV4HookTest --gas-report',

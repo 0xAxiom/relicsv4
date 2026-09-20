@@ -9,7 +9,7 @@ The safe default is: **prepare facts locally; submit nothing automatically.**
 
 CI mirrors that boundary in `.github/workflows/hook-readiness.yml`: it runs the local hook-risk,
 gas-ceiling, hook-permission-docs drift, MarketState/web-ABI drift, readiness-fixture, workflow-fixture, public-claims,
-docs-link, focused hook-test, and gas-report gates with no secrets and no submission/deployment step. A green workflow is evidence
+docs-link, public-export-manifest, focused hook-test, and gas-report gates with no secrets and no submission/deployment step. A green workflow is evidence
 that the local gates still hold; it is not a listing, routing approval, audit, competition
 submission, or competition acceptance.
 
@@ -51,6 +51,7 @@ npm run public-claims
 npm run public-claims:fixtures
 npm run docs:links
 npm run docs:links:fixtures
+npm run manifest:check
 ```
 
 The script parses `src/ExampleV4Hook.sol`, extracts `getHookPermissions()`, and fails closed unless:
@@ -208,6 +209,7 @@ A review packet should include real outputs, not prose alone:
 - `npm run public-claims:fixtures`
 - `npm run docs:links`
 - `npm run docs:links:fixtures`
+- `npm run manifest:check`
 - `forge build`
 - focused hook tests, e.g. `forge test --match-contract ExampleV4HookTest`
 - focused hook gas profile, e.g. `forge test --match-contract ExampleV4HookTest --gas-report`
@@ -231,9 +233,9 @@ This writes:
   parsed `hook:risk` summary including permission and composite source-risk scores, and an
   explicit external-review checklist that keeps live rules, eligibility, deployment/runtime,
   routing, claims, and human-authorization work marked `required-before-external-use`. The command
-  evidence includes the MarketState/web-ABI drift guard, the hook-readiness workflow guard, and
-  their self-fixtures, so the packet does not treat an untested CI witness or stale web tuple as
-  release evidence. It also carries reference-only upstream
+  evidence includes the MarketState/web-ABI drift guard, the hook-readiness workflow guard, their
+  self-fixtures, and the public-export manifest freshness check, so the packet does not treat an
+  untested CI witness, stale web tuple, or stale clean-room inventory as release evidence. It also carries reference-only upstream
   starting points for Hooklist schema/issue review and routing intake review, with
   `status: reference-only-not-live-verified`, `competitionRules: null`, and `liveCheckedAt: null`
   until a human verifies current public sources.

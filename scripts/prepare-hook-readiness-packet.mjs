@@ -190,6 +190,12 @@ const commands = [
     why: 'fixture-backed proof that missing files and stale Markdown anchors are rejected',
   },
   {
+    id: 'public-export-manifest',
+    command: 'npm',
+    args: ['run', 'manifest:check'],
+    why: 'clean-room public-export inventory freshness check before packaging Hooklist/routing/competition evidence',
+  },
+  {
     id: 'diff-check',
     command: 'git',
     args: ['diff', '--check'],

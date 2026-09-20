@@ -66,6 +66,8 @@ jobs:
         run: npm run docs:links
       - name: docs link fixture proofs
         run: npm run docs:links:fixtures
+      - name: public export manifest freshness
+        run: npm run manifest:check
 
   foundry-hook-evidence:
     runs-on: ubuntu-latest
@@ -133,6 +135,12 @@ const fixtures = [
     body: validWorkflow.replace('timeout-minutes: 30', 'timeout-minutes: 90'),
     shouldPass: false,
     mustInclude: 'workflow job timeout must stay within 1-30 minutes',
+  },
+  {
+    name: 'missing-public-export-manifest-check-rejected',
+    body: validWorkflow.replace('      - name: public export manifest freshness\n        run: npm run manifest:check\n', ''),
+    shouldPass: false,
+    mustInclude: 'workflow must include "npm run manifest:check"',
   },
   {
     name: 'secret-context-rejected',

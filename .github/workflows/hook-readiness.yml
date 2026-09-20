@@ -54,6 +54,8 @@ jobs:
         run: npm run docs:links
       - name: docs link fixture proofs
         run: npm run docs:links:fixtures
+      - name: public export manifest freshness
+        run: npm run manifest:check
 
   foundry-hook-evidence:
     runs-on: ubuntu-latest

@@ -52,6 +52,7 @@ function basePacket() {
       ['hook-gas-report', 'forge test --match-contract ExampleV4HookTest --gas-report'],
       ['docs-links', 'npm run docs:links'],
       ['docs-links-fixtures', 'npm run docs:links:fixtures'],
+      ['public-export-manifest', 'npm run manifest:check'],
       ['diff-check', 'git diff --check'],
     ].map(([id, command]) => ({ id, command, status: 0, pass: true })),
     hookRisk: {
@@ -266,11 +267,11 @@ const fixtures = [
   {
     name: 'missing-required-command-rejected',
     mutate: (packet) => {
-      packet.evidence.commands = packet.evidence.commands.filter((command) => command.id !== 'hook-gas-report');
+      packet.evidence.commands = packet.evidence.commands.filter((command) => command.id !== 'public-export-manifest');
       packet.evidence.summary.passed = packet.evidence.commands.length;
     },
     shouldPass: false,
-    mustInclude: 'release evidence must include required command id hook-gas-report',
+    mustInclude: 'release evidence must include required command id public-export-manifest',
   },
   {
     name: 'duplicate-command-id-rejected',
