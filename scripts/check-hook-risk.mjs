@@ -181,6 +181,25 @@ if (callbacksWithLatePoolKeyValidation.length > 0) {
     `callback(s) validate PoolKey after observation read/state write: ${callbacksWithLatePoolKeyValidation.join(', ')}`,
   );
 }
+const callbacksMissingCurrentTickRead = ['_afterSwap', '_afterAddLiquidity'].filter(
+  (name) => !/\bpoolManager\s*\.\s*getSlot0\s*\(\s*key\s*\.\s*toId\s*\(\s*\)\s*\)\s*;/.test(callbackBodies[name] ?? ''),
+);
+if (callbacksMissingCurrentTickRead.length > 0) {
+  errors.push(
+    `callback(s) missing current PoolManager.getSlot0(key.toId()) tick read: ${callbacksMissingCurrentTickRead.join(', ')}`,
+  );
+}
+const callbacksWithTickReadBeforePoolKeyValidation = ['_afterSwap', '_afterAddLiquidity'].filter((name) => {
+  const body = callbackBodies[name] ?? '';
+  const validationPosition = body.search(/\b_validatePoolKey\s*\(\s*key\s*\)\s*;/);
+  const tickReadPosition = body.search(/\bpoolManager\s*\.\s*getSlot0\s*\(\s*key\s*\.\s*toId\s*\(\s*\)\s*\)\s*;/);
+  return validationPosition !== -1 && tickReadPosition !== -1 && tickReadPosition < validationPosition;
+});
+if (callbacksWithTickReadBeforePoolKeyValidation.length > 0) {
+  errors.push(
+    `callback(s) read current tick before PoolKey validation: ${callbacksWithTickReadBeforePoolKeyValidation.join(', ')}`,
+  );
+}
 const afterInitializeBody = callbackBodies._afterInitialize;
 const afterInitializePriceGuard = /if\s*\(\s*sqrtPriceX96\s*!=\s*expectedSqrtPriceX96\s*\|\|\s*tick\s*!=\s*expectedInitialTick\s*\)\s*{[\s\S]*?revert\s+UnexpectedInitialPrice\s*\(/.test(afterInitializeBody);
 const firstAfterInitializeStateWrite = afterInitializeBody.search(/\b_state\s*\./);
@@ -389,6 +408,12 @@ const checks = {
     callbacksWithLatePoolKeyValidation.length > 0
       ? `callback(s) validate PoolKey after observation read/state write: ${callbacksWithLatePoolKeyValidation.join(', ')}`
       : 'all enabled observation callbacks validate PoolKey before observation reads/state writes',
+    callbacksMissingCurrentTickRead.length > 0
+      ? `callback(s) missing current PoolManager.getSlot0(key.toId()) tick read: ${callbacksMissingCurrentTickRead.join(', ')}`
+      : 'swap and liquidity observation callbacks read the current tick from PoolManager.getSlot0(key.toId())',
+    callbacksWithTickReadBeforePoolKeyValidation.length > 0
+      ? `callback(s) read current tick before PoolKey validation: ${callbacksWithTickReadBeforePoolKeyValidation.join(', ')}`
+      : 'swap and liquidity callbacks read the current tick only after PoolKey validation',
     afterInitializeGuardsPriceBeforeStateWrite
       ? 'afterInitialize rejects an unexpected opening sqrtPriceX96/tick before state writes'
       : 'afterInitialize missing expected opening-price guard before state writes',
@@ -431,6 +456,7 @@ const checks = {
     { item: '_evolveState stays internal pure and cannot read live chain state directly', pass: evolveStateIsPure },
     { item: 'All enabled observation callbacks validate the full PoolKey before writing state', pass: callbacksMissingPoolKeyValidation.length === 0 },
     { item: 'All enabled observation callbacks validate the full PoolKey before observation reads or state writes', pass: callbacksWithLatePoolKeyValidation.length === 0 },
+    { item: 'Swap and liquidity callbacks read the current tick from PoolManager after validation', pass: callbacksMissingCurrentTickRead.length === 0 && callbacksWithTickReadBeforePoolKeyValidation.length === 0 },
     { item: 'afterInitialize rejects unexpected opening price before writing market state', pass: afterInitializeGuardsPriceBeforeStateWrite },
     { item: 'afterInitialize returns the expected selector', pass: afterInitializeReturnsSelector },
     { item: 'Observation callbacks return zero deltas only', pass: afterSwapReturnsZeroDelta && afterAddLiquidityReturnsZeroDelta },

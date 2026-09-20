@@ -431,6 +431,32 @@ const fixtures = [
     mustInclude: 'callback(s) validate PoolKey after observation read/state write',
   },
   {
+    name: 'missing-current-tick-read-rejected',
+    path: writeFixture(
+      'missing-current-tick-read-rejected',
+      mutateOnce(
+        'current tick read guard',
+        '        (, int24 tick,,) = poolManager.getSlot0(key.toId());\n\n        // v4 deltas are from the swapper',
+        '        int24 tick = 0;\n\n        // v4 deltas are from the swapper',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'callback(s) missing current PoolManager.getSlot0(key.toId()) tick read',
+  },
+  {
+    name: 'tick-read-before-validation-rejected',
+    path: writeFixture(
+      'tick-read-before-validation-rejected',
+      mutateOnce(
+        'tick read ordering guard',
+        '        _validatePoolKey(key);\n        (, int24 tick,,) = poolManager.getSlot0(key.toId());',
+        '        (, int24 tick,,) = poolManager.getSlot0(key.toId());\n        _validatePoolKey(key);',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'callback(s) validate PoolKey after observation read/state write',
+  },
+  {
     name: 'missing-initial-price-guard-rejected',
     path: writeFixture(
       'missing-initial-price-guard-rejected',
