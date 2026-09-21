@@ -66,37 +66,41 @@ The script parses `src/ExampleV4Hook.sol`, extracts `getHookPermissions()`, and 
 8. no `delegatecall` or `selfdestruct` signal is present in the hook source,
 9. no payable `receive()` / `fallback()` entrypoint or payable function is present in the hook
    source, so the observation hook cannot quietly become an ETH custodian or accidental payment surface,
-10. no untrusted external-call signal appears inside the observation hot path (callbacks plus `_evolveState`), including low-level `.call{...}`, `.call(...)`, `.staticcall(...)`, or `.callcode(...)` patterns that bypass ordinary method-call scanning,
-11. no contract-creation signal (`new`, `create`, or `create2`) appears inside the observation hot path,
-12. no inline assembly appears inside the observation hot path, because assembly can hide calls,
+10. `ExampleV4Hook` still inherits `BaseHook`, wires the constructor's `poolManager_` into
+    `BaseHook(poolManager_)`, and visibly rejects a zero PoolManager address, so the static gate
+    treats inherited PoolManager caller verification as an explicit dependency rather than an
+    assumption,
+11. no untrusted external-call signal appears inside the observation hot path (callbacks plus `_evolveState`), including low-level `.call{...}`, `.call(...)`, `.staticcall(...)`, or `.callcode(...)` patterns that bypass ordinary method-call scanning,
+12. no contract-creation signal (`new`, `create`, or `create2`) appears inside the observation hot path,
+13. no inline assembly appears inside the observation hot path, because assembly can hide calls,
    storage writes, contract creation, and gas hazards from the static gate,
-13. no token-transfer or PoolManager accounting signal (`sync`, `settle`, `settleFor`, `take`,
+14. no token-transfer or PoolManager accounting signal (`sync`, `settle`, `settleFor`, `take`,
    `clear`, `mint`, or `burn`) appears inside the observation hot path,
-14. no observation hot path reads `hookData` or creates a custom swap-data dependency,
-15. hook-data callback parameters stay unnamed, so a future custom routing-data dependency cannot
+15. no observation hot path reads `hookData` or creates a custom swap-data dependency,
+16. hook-data callback parameters stay unnamed, so a future custom routing-data dependency cannot
     hide behind a renamed bytes parameter,
-16. callback sender/router address parameters stay unnamed, so a future router/user identity
+17. callback sender/router address parameters stay unnamed, so a future router/user identity
     dependency cannot hide behind a renamed first address parameter,
-17. no observation hot path reads `msg.sender` or a router `sender` value for identity/routing,
-18. no `for` / `while` / `do` loop signal appears inside observation callbacks or `_evolveState`,
-19. `_evolveState` remains `internal pure`, so the customizable market-mapping seam cannot read live chain state directly,
-20. `_evolveState` is located and included in the hot-path scan, so the customizable mapping seam cannot quietly add loops, token settlement, sender identity, block randomness, contract creation, inline assembly, or unreviewed external-call dependencies,
-21. one-shot canonical pool binding rejects zero pool ids, duplicate or inverted currency order,
+18. no observation hot path reads `msg.sender` or a router `sender` value for identity/routing,
+19. no `for` / `while` / `do` loop signal appears inside observation callbacks or `_evolveState`,
+20. `_evolveState` remains `internal pure`, so the customizable market-mapping seam cannot read live chain state directly,
+21. `_evolveState` is located and included in the hot-path scan, so the customizable mapping seam cannot quietly add loops, token settlement, sender identity, block randomness, contract creation, inline assembly, or unreviewed external-call dependencies,
+22. one-shot canonical pool binding rejects zero pool ids, duplicate or inverted currency order,
     missing art-token pairs, mismatched PoolId values, and zero expected opening price before any
     binding state is written,
-22. every enabled observation callback still calls `_validatePoolKey(key)`,
-23. every enabled observation callback still performs that PoolKey validation before any observation
+23. every enabled observation callback still calls `_validatePoolKey(key)`,
+24. every enabled observation callback still performs that PoolKey validation before any observation
     read, event emission, or market-state write,
-24. swap and liquidity observation callbacks still read the current tick from
+25. swap and liquidity observation callbacks still read the current tick from
     `poolManager.getSlot0(key.toId())`, and only after the full PoolKey has been validated, so a
     fork cannot quietly replace live pool price with a stale fixture or constant,
-25. `afterInitialize` still rejects an unexpected opening `sqrtPriceX96` / tick before writing market state,
-26. `afterInitialize` still returns `BaseHook.afterInitialize.selector`, so selector drift cannot
+26. `afterInitialize` still rejects an unexpected opening `sqrtPriceX96` / tick before writing market state,
+27. `afterInitialize` still returns `BaseHook.afterInitialize.selector`, so selector drift cannot
     silently break the initialization callback while the permission bit remains enabled,
-27. `afterSwap` and `afterAddLiquidity` still return zero deltas,
-28. the hook source does not declare public/external callback implementations that could bypass
+28. `afterSwap` and `afterAddLiquidity` still return zero deltas,
+29. the hook source does not declare public/external callback implementations that could bypass
     `BaseHook`'s PoolManager-gated wrappers, and
-29. the permission risk score remains in the low self-review band.
+30. the permission risk score remains in the low self-review band.
 
 It also emits a composite source-risk score using the v4 security-foundations categories:
 permissions, callback external-call surface, mutable-state complexity, upgradeability/admin-control
@@ -152,6 +156,7 @@ hook source. The current source must pass, while every synthetic one-bit permiss
 14 v4 hook flags, synthetic `tx.origin` usage, synthetic `block.timestamp` usage, synthetic
 synthetic `block.prevrandao` usage, synthetic `blockhash` usage, synthetic `delegatecall` / `selfdestruct` runtime-control signals, synthetic callback-local token handling,
 synthetic payable `receive()` / `fallback()` ETH custody entrypoints, synthetic payable functions,
+synthetic missing BaseHook inheritance, synthetic constructor PoolManager wiring drift, synthetic missing zero-PoolManager constructor guards,
 synthetic public/external hook callback entrypoints that would bypass `BaseHook`'s PoolManager-gated wrappers,
 synthetic PoolManager accounting calls,
 synthetic hot-path contract creation, synthetic hot-path inline assembly,

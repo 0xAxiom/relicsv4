@@ -123,6 +123,24 @@ if (payableFunctionSignals.length > 0) {
 const ownerAdminControlSignals = [
   ...source.matchAll(/\b(Ownable|onlyOwner|owner\s*\(|transferOwnership|renounceOwnership)\b/g),
 ].map((match) => match[1]);
+const contractHeaderMatch = source.match(/contract\s+ExampleV4Hook\s+is\s+([^\{]+)\{/m);
+const inheritedContracts = contractHeaderMatch?.[1]
+  ?.split(',')
+  .map((contractName) => contractName.trim()) ?? [];
+const inheritsBaseHook = inheritedContracts.includes('BaseHook');
+if (!inheritsBaseHook) {
+  errors.push('ExampleV4Hook must inherit BaseHook so external callbacks remain PoolManager-gated');
+}
+const constructorHeaderMatch = source.match(/constructor\s*\([\s\S]*?\)\s*([\s\S]*?)\s*\{/m);
+const constructorInitializerBlock = constructorHeaderMatch?.[1] ?? '';
+const constructorUsesBaseHookPoolManager = /\bBaseHook\s*\(\s*poolManager_\s*\)/.test(constructorInitializerBlock);
+if (!constructorUsesBaseHookPoolManager) {
+  errors.push('constructor must pass poolManager_ into BaseHook(poolManager_) for PoolManager caller verification');
+}
+const constructorRejectsZeroPoolManager = /address\s*\(\s*poolManager_\s*\)\s*==\s*address\s*\(\s*0\s*\)/.test(source);
+if (!constructorRejectsZeroPoolManager) {
+  errors.push('constructor must reject a zero PoolManager address before hook use');
+}
 const publicHookCallbackEntryPoints = [
   ...source.matchAll(
     /\bfunction\s+(beforeInitialize|afterInitialize|beforeAddLiquidity|afterAddLiquidity|beforeRemoveLiquidity|afterRemoveLiquidity|beforeSwap|afterSwap|beforeDonate|afterDonate)\s*\([^)]*\)[^{;]*\b(?:external|public)\b/g,
@@ -378,6 +396,15 @@ const checks = {
     ownerAdminControlSignals.length > 0
       ? `owner/admin-control signal(s) detected in hook source: ${[...new Set(ownerAdminControlSignals)].join(', ')}; review what powers remain before external launch claims`
       : 'no owner/admin-control signal detected in hook source',
+    inheritsBaseHook
+      ? 'ExampleV4Hook inherits BaseHook for PoolManager-gated external callback wrappers'
+      : 'ExampleV4Hook no longer inherits BaseHook; callback caller verification requires manual review',
+    constructorUsesBaseHookPoolManager
+      ? 'constructor passes poolManager_ into BaseHook(poolManager_)'
+      : 'constructor does not pass poolManager_ into BaseHook(poolManager_)',
+    constructorRejectsZeroPoolManager
+      ? 'constructor rejects a zero PoolManager address'
+      : 'constructor does not visibly reject a zero PoolManager address',
     publicHookCallbackEntryPoints.length > 0
       ? `public/external hook callback entrypoint(s) declared in hook source: ${publicHookCallbackEntryPoints.join(', ')}`
       : 'no public/external hook callback implementations declared in hook source; callbacks remain behind BaseHook wrappers',
@@ -446,6 +473,9 @@ const checks = {
     { item: 'No payable receive/fallback entrypoint detected in hook source', pass: payableEntryPointSignals.length === 0 },
     { item: 'No payable function detected in hook source', pass: payableFunctionSignals.length === 0 },
     { item: 'Owner/admin-control powers are visible in the source-risk score for human review', pass: true },
+    { item: 'Hook inherits BaseHook for PoolManager caller verification', pass: inheritsBaseHook },
+    { item: 'Constructor wires poolManager_ into BaseHook(poolManager_)', pass: constructorUsesBaseHookPoolManager },
+    { item: 'Constructor rejects a zero PoolManager address', pass: constructorRejectsZeroPoolManager },
     { item: 'No public/external hook callback implementation bypasses BaseHook PoolManager-gated wrappers', pass: publicHookCallbackEntryPoints.length === 0 },
     { item: 'No token transfer or PoolManager accounting signal detected in observation callbacks or _evolveState', pass: tokenHandlingSignals.length === 0 },
     { item: 'No hookData dependency in observation callbacks or _evolveState', pass: hookDataSignals.length === 0 },

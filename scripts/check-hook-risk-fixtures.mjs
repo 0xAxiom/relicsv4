@@ -197,6 +197,45 @@ const fixtures = [
     mustInclude: 'payable function detected in hook source',
   },
   {
+    name: 'missing-basehook-inheritance-rejected',
+    path: writeFixture(
+      'missing-basehook-inheritance-rejected',
+      mutateOnce(
+        'BaseHook inheritance guard',
+        'contract ExampleV4Hook is BaseHook, Ownable, IExampleHook {',
+        'contract ExampleV4Hook is Ownable, IExampleHook {',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'ExampleV4Hook must inherit BaseHook so external callbacks remain PoolManager-gated',
+  },
+  {
+    name: 'constructor-basehook-poolmanager-wiring-rejected',
+    path: writeFixture(
+      'constructor-basehook-poolmanager-wiring-rejected',
+      mutateOnce(
+        'BaseHook constructor wiring guard',
+        '        BaseHook(poolManager_)\n        Ownable(initialOwner)',
+        '        BaseHook(IPoolManager(address(0xBEEF)))\n        Ownable(initialOwner)',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'constructor must pass poolManager_ into BaseHook(poolManager_) for PoolManager caller verification',
+  },
+  {
+    name: 'constructor-zero-poolmanager-guard-rejected',
+    path: writeFixture(
+      'constructor-zero-poolmanager-guard-rejected',
+      mutateOnce(
+        'zero PoolManager constructor guard',
+        '        if (address(poolManager_) == address(0) || artToken_ == address(0)) revert ZeroAddress();',
+        '        if (artToken_ == address(0)) revert ZeroAddress();',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'constructor must reject a zero PoolManager address before hook use',
+  },
+  {
     name: 'public-callback-entrypoint-rejected',
     path: writeFixture(
       'public-callback-entrypoint-rejected',
