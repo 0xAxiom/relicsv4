@@ -682,7 +682,7 @@ contract ExampleV4HookTest is HookTestBase {
         assertEq(s.lastTick, launchTick, "direct callback reads PoolManager tick");
     }
 
-    function test_directSwapVolumeSaturatesInsteadOfOverflowing() public {
+    function test_directSwapBuyVolumeSaturatesInsteadOfOverflowing() public {
         (Currency c0,) = _sorted(address(tokenA), address(tokenB));
         address art = Currency.unwrap(c0);
         (ExampleV4Hook hook, PoolKey memory key,) = _boundPool(art, 0);
@@ -707,6 +707,56 @@ contract ExampleV4HookTest is HookTestBase {
         assertEq(s.cumulativeBuyVolume, type(uint128).max, "buy volume should saturate");
         assertEq(s.cumulativeSellVolume, 0, "sell volume unchanged");
         assertEq(s.swapCount, 3, "all observations counted");
+    }
+
+    function test_directSwapSellVolumeSaturatesInsteadOfOverflowing() public {
+        (Currency c0,) = _sorted(address(tokenA), address(tokenB));
+        address art = Currency.unwrap(c0);
+        (ExampleV4Hook hook, PoolKey memory key,) = _boundPool(art, 0);
+        assertTrue(hook.artTokenIsCurrency0());
+
+        for (uint256 i = 0; i < 3; ++i) {
+            vm.prank(address(manager));
+            hook.afterSwap(
+                address(swapRouter),
+                key,
+                SwapParams({
+                    zeroForOne: true,
+                    amountSpecified: -1e15,
+                    sqrtPriceLimitX96: TickMath.MIN_SQRT_PRICE + 1
+                }),
+                toBalanceDelta(type(int128).min, 0),
+                ""
+            );
+        }
+
+        IExampleHook.MarketState memory s = hook.getMarketState();
+        assertEq(s.cumulativeBuyVolume, 0, "buy volume unchanged");
+        assertEq(s.cumulativeSellVolume, type(uint128).max, "sell volume should saturate");
+        assertEq(s.swapCount, 3, "all observations counted");
+    }
+
+    function test_liquidityEventsAdvanceEpochByConfiguredWeight() public {
+        (ExampleV4Hook hook, PoolKey memory key,) = _boundPool(address(tokenA), 0);
+
+        for (uint256 i = 0; i < 10; ++i) {
+            vm.prank(address(manager));
+            hook.afterAddLiquidity(
+                address(modifyRouter),
+                key,
+                ModifyLiquidityParams({
+                    tickLower: -600, tickUpper: 600, liquidityDelta: 1e21, salt: bytes32(i)
+                }),
+                BalanceDeltaLibrary.ZERO_DELTA,
+                BalanceDeltaLibrary.ZERO_DELTA,
+                ""
+            );
+        }
+
+        IExampleHook.MarketState memory s = hook.getMarketState();
+        assertEq(s.swapCount, 0, "liquidity-only path must not count swaps");
+        assertEq(s.liquidityEventCount, 10, "all liquidity observations counted");
+        assertEq(s.epoch, 1, "10 liquidity events at weight 2 should age one epoch");
     }
 
     function test_afterAddLiquidityRejectsInt128OverflowBeforeStateWrite() public {
