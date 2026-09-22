@@ -42,6 +42,8 @@ function basePacket() {
       ['hook-permission-docs-fixtures', 'npm run hook:permission-docs:fixtures'],
       ['hook-marketstate-abi', 'npm run hook:marketstate-abi'],
       ['hook-marketstate-abi-fixtures', 'npm run hook:marketstate-abi:fixtures'],
+      ['competition-rules', 'npm run competition:rules'],
+      ['competition-rules-fixtures', 'npm run competition:rules:fixtures'],
       ['hook-readiness-fixtures', 'npm run hook:readiness:fixtures'],
       ['hook-readiness-workflow', 'npm run hook:readiness:workflow'],
       ['hook-readiness-workflow-fixtures', 'npm run hook:readiness:workflow:fixtures'],

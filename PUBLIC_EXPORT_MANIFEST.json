@@ -3,7 +3,7 @@
   "description": "Clean-room educational starter for fully on-chain generative art powered by Uniswap v4 hooks. Not audited; not affiliated with any production project.",
   "generatedBy": "scripts/gen-manifest.mjs",
   "policy": "Built from an explicit allowlist (PUBLIC_EXPORT_ALLOWLIST.md). Contains no production addresses, keys, proofs, or private material. Third-party source is referenced via submodules, not vendored.",
-  "fileCount": 133,
+  "fileCount": 135,
   "files": [
     {
       "path": ".env.example",
@@ -476,7 +476,7 @@
     },
     {
       "path": "docs/19-competition-readiness.md",
-      "sha256": "49315e0b59ac51152ffbe1d92dfce5acbf5a8b17dade985f30779c2744bbaeeb",
+      "sha256": "e1903ec6a1b44874fac9d636c01c677227561292c6fb7da21b13e745b9fa8682",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
@@ -532,7 +532,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "3194a0f906c1da2fe39c0dc5f40c7339e1d5ecfff1206e923bd56eb6f4a86a47",
+      "sha256": "ce6db17885c3c738c0e8978e2b793a54536cf7688bcc6d4acb2d57012546b39f",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
@@ -608,6 +608,20 @@
       "publicSafe": true
     },
     {
+      "path": "scripts/check-competition-rules-intake-fixtures.mjs",
+      "sha256": "e57fc5e5b1e57fe3b9b4a6fc7d19d404430aa36d1afc319a64c91a6365c617f3",
+      "provenance": "original-clean-room",
+      "license": "MIT",
+      "publicSafe": true
+    },
+    {
+      "path": "scripts/check-competition-rules-intake.mjs",
+      "sha256": "85033ad12ab810a8eeb394589b1ddf0014bd10f8971b24345c79051380308930",
+      "provenance": "original-clean-room",
+      "license": "MIT",
+      "publicSafe": true
+    },
+    {
       "path": "scripts/check-hook-gas-ceilings-fixtures.mjs",
       "sha256": "6ed9989a774dec118f73bd218e34052ae673307138ae613ec0aa5bfa7cb93472",
       "provenance": "original-clean-room",
@@ -637,14 +651,14 @@
     },
     {
       "path": "scripts/check-hook-readiness-packet-fixtures.mjs",
-      "sha256": "a8382e59c891af74914bd06dd45372083884cb89f6a0bd4e029763274c84d743",
+      "sha256": "7604ffbcfc9b8d8fd9d89d37224492f7abecb35427a6ca0fdbefe8afbb1f7520",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
     },
     {
       "path": "scripts/check-hook-readiness-packet.mjs",
-      "sha256": "e9a8800340fb3ee6b9ab0a80913f71eb970c693ee7c22e3732829ce72dc7c03b",
+      "sha256": "c43fcb1eb8954fd27cc5b4b4da8941d8b4c3d111dcb4ef545dc81ab414318e1b",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
@@ -728,7 +742,7 @@
     },
     {
       "path": "scripts/prepare-hook-readiness-packet.mjs",
-      "sha256": "1c6d6b04a9b3603f7f7122b82d1ff363c534e4079b1414c272c1ecae27079f3d",
+      "sha256": "6aa7ae1204a1cef96dc0169dba9a5e880baf92b9b13f2cb8c151221e6a4d66f6",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true

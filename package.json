@@ -25,6 +25,8 @@
     "hook:permission-docs:fixtures": "node scripts/check-hook-permission-docs-fixtures.mjs",
     "hook:marketstate-abi": "node scripts/check-marketstate-abi.mjs",
     "hook:marketstate-abi:fixtures": "node scripts/check-marketstate-abi-fixtures.mjs",
+    "competition:rules": "node scripts/check-competition-rules-intake.mjs",
+    "competition:rules:fixtures": "node scripts/check-competition-rules-intake-fixtures.mjs",
     "public-claims": "node scripts/check-public-claims.mjs",
     "public-claims:fixtures": "node scripts/check-public-claims-fixtures.mjs",
     "hook:readiness": "node scripts/prepare-hook-readiness-packet.mjs",

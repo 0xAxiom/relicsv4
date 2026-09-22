@@ -120,6 +120,18 @@ const commands = [
     why: 'fixture-backed proof that missing, reordered, mistyped, or unmirrored MarketState fields are rejected before web/readiness evidence can drift',
   },
   {
+    id: 'competition-rules',
+    command: 'npm',
+    args: ['run', 'competition:rules'],
+    why: 'local guard that no competition prize/deadline/eligibility fact is claimed without a human-recorded live rules source',
+  },
+  {
+    id: 'competition-rules-fixtures',
+    command: 'npm',
+    args: ['run', 'competition:rules:fixtures'],
+    why: 'fixture-backed proof that unsourced competition facts and approval wording are rejected',
+  },
+  {
     id: 'hook-readiness-fixtures',
     command: 'npm',
     args: ['run', 'hook:readiness:fixtures'],

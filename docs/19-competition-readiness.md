@@ -45,6 +45,8 @@ npm run hook:permission-docs
 npm run hook:permission-docs:fixtures
 npm run hook:marketstate-abi
 npm run hook:marketstate-abi:fixtures
+npm run competition:rules
+npm run competition:rules:fixtures
 npm run hook:readiness:workflow
 npm run hook:readiness:workflow:fixtures
 npm run public-claims
@@ -137,6 +139,20 @@ Solidity fields that were not mirrored into the web ABI are rejected. This matte
 signal added for a renderer or competition demo should not leave the Explore/readiness surface
 quietly decoding stale tuple positions.
 
+`npm run competition:rules` validates an optional local `docs/competition-rules-intake.json` review
+note. If the file is absent, it passes with an explicit "no live competition rules claimed" status.
+If a human later records live rules, the checker requires `sourceStatus: "live-verified"`, an
+HTTPS rules URL, access date, human-access marker, allowed chains, deadline, judging criteria,
+submission destination, required artifacts, licensing terms, eligibility/deployment booleans, and
+separate external-action notes before any local packet can carry contest facts such as a prize or
+deadline. It rejects pre-filled human authorization and unsafe approval/audit/endorsement wording so
+Melted's prize note cannot silently become a public eligibility claim.
+
+`npm run competition:rules:fixtures` proves the rules-intake guard accepts an empty not-verified
+intake and a complete sourced intake while rejecting unsourced prize/deadline values, eligibility
+claims without live rules, missing human access, missing required artifacts, deployment/signing
+requirements without explicit external-action notes, and approval wording.
+
 `npm run hook:readiness:workflow` guards the GitHub Actions boundary for this packet. It parses
 `.github/workflows/hook-readiness.yml` and fails closed unless the workflow remains read-only,
 keeps the local-only evidence caveat, pins explicit bounded job timeouts for the static and Foundry
@@ -210,6 +226,8 @@ A review packet should include real outputs, not prose alone:
 - `npm run hook:permission-docs:fixtures`
 - `npm run hook:marketstate-abi`
 - `npm run hook:marketstate-abi:fixtures`
+- `npm run competition:rules`
+- `npm run competition:rules:fixtures`
 - `npm run hook:readiness:fixtures`
 - `npm run hook:readiness:workflow`
 - `npm run hook:readiness:workflow:fixtures`
