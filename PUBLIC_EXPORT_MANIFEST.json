@@ -371,7 +371,7 @@
     },
     {
       "path": "docs/04-the-hook.md",
-      "sha256": "c2cea7ba0f7b7256fac3d37a07bbe8a4fa0acacc0b86e8a7287ff3ad90c066c4",
+      "sha256": "c0dc89654c926b609fbc679e8430fecd78258a1da5bbad4fa28e2ec54301098c",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
@@ -476,7 +476,7 @@
     },
     {
       "path": "docs/19-competition-readiness.md",
-      "sha256": "54b97dd77ed89c72e78054e9c611fa60dfb294dc572a59d57dd3f6c28d46275a",
+      "sha256": "49315e0b59ac51152ffbe1d92dfce5acbf5a8b17dade985f30779c2744bbaeeb",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
@@ -609,14 +609,14 @@
     },
     {
       "path": "scripts/check-hook-gas-ceilings-fixtures.mjs",
-      "sha256": "f34b9273cd52be3499ed529d5c8b5e90e917cc63569d3feff5d416bf736efa54",
+      "sha256": "6ed9989a774dec118f73bd218e34052ae673307138ae613ec0aa5bfa7cb93472",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
     },
     {
       "path": "scripts/check-hook-gas-ceilings.mjs",
-      "sha256": "1d113e3280e1d2b2d4f19bb96a59132b7cd860ee67547908f3044b60cd187bcd",
+      "sha256": "4396befc31c01ad72fed1a5df3248fdb108473cc49fea89cefdc1addb27de5d8",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
@@ -910,7 +910,7 @@
     },
     {
       "path": "test/unit/ExampleV4Hook.t.sol",
-      "sha256": "67b59df4f4d168dcfecc7110e8f224039c78cce139ec8cc334b156758af66cc2",
+      "sha256": "539e8cd0c2c9c8e89724c849ae4f1eb1c9a53e3e5e4802298255b0773b2d6d41",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true

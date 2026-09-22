@@ -20,6 +20,12 @@ const source = readFileSync(testPath, 'utf8');
 
 const requiredCeilings = [
   {
+    id: 'afterInitialize',
+    constantName: 'AFTER_INITIALIZE_CALLBACK_GAS_CEILING',
+    hardCeiling: 100_000,
+    requiredTest: 'test_afterInitializeDirectCallbackStaysBelowHardGasCeiling',
+  },
+  {
     id: 'afterSwap',
     constantName: 'AFTER_SWAP_CALLBACK_GAS_CEILING',
     hardCeiling: 100_000,

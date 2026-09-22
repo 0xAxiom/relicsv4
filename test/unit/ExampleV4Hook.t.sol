@@ -20,6 +20,7 @@ import { SwapParams, ModifyLiquidityParams } from "@uniswap/v4-core/src/types/Po
 import { BaseHook } from "@openzeppelin/uniswap-hooks/src/base/BaseHook.sol";
 
 contract ExampleV4HookTest is HookTestBase {
+    uint256 internal constant AFTER_INITIALIZE_CALLBACK_GAS_CEILING = 100_000;
     uint256 internal constant AFTER_SWAP_CALLBACK_GAS_CEILING = 100_000;
     uint256 internal constant AFTER_ADD_LIQUIDITY_CALLBACK_GAS_CEILING = 100_000;
 
@@ -785,6 +786,22 @@ contract ExampleV4HookTest is HookTestBase {
     }
 
     // ---- focused callback gas ceilings ----
+
+    function test_afterInitializeDirectCallbackStaysBelowHardGasCeiling() public {
+        (ExampleV4Hook hook, PoolKey memory key, uint160 sqrtPriceX96) =
+            _boundPool(address(tokenA), 0);
+
+        uint256 beforeGas = gasleft();
+        vm.prank(address(manager));
+        hook.afterInitialize(address(swapRouter), key, sqrtPriceX96, 0);
+        uint256 gasUsed = beforeGas - gasleft();
+
+        assertLt(
+            gasUsed,
+            AFTER_INITIALIZE_CALLBACK_GAS_CEILING,
+            "afterInitialize callback over gas ceiling"
+        );
+    }
 
     function test_afterSwapDirectCallbackStaysBelowHardGasCeiling() public {
         (ExampleV4Hook hook, PoolKey memory key,) = _boundPool(address(tokenA), 0);

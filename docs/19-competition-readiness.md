@@ -115,9 +115,9 @@ tests, gas profiling, fork rehearsal, source verification, independent review, a
 checks.
 
 `npm run hook:gas-ceilings` separately guards the gas-budget tests themselves. It parses
-`test/unit/ExampleV4Hook.t.sol` and fails closed unless the focused `afterSwap` and
-`afterAddLiquidity` callback gas tests exist, assert against named ceiling constants, and keep those
-constants at or below the 100,000 gas hard ceiling from the v4 security checklist. The fixture
+`test/unit/ExampleV4Hook.t.sol` and fails closed unless the focused `afterInitialize`, `afterSwap`,
+and `afterAddLiquidity` callback gas tests exist, assert against named ceiling constants, and keep
+those constants at or below the 100,000 gas hard ceiling from the v4 security checklist. The fixture
 variant proves raised ceilings, renamed tests, and missing assertions are rejected before a readiness
 packet can treat gas evidence as meaningful.
 

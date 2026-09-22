@@ -46,6 +46,19 @@ const fixtures = [
     mustInclude: '"summary":',
   },
   {
+    name: 'after-initialize-ceiling-too-high-rejected',
+    path: writeFixture(
+      'after-initialize-ceiling-too-high-rejected',
+      mutateOnce(
+        'afterInitialize gas ceiling',
+        'uint256 internal constant AFTER_INITIALIZE_CALLBACK_GAS_CEILING = 100_000;',
+        'uint256 internal constant AFTER_INITIALIZE_CALLBACK_GAS_CEILING = 100_001;',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'AFTER_INITIALIZE_CALLBACK_GAS_CEILING=100001 exceeds',
+  },
+  {
     name: 'after-swap-ceiling-too-high-rejected',
     path: writeFixture(
       'after-swap-ceiling-too-high-rejected',
@@ -70,6 +83,19 @@ const fixtures = [
     ),
     shouldPass: false,
     mustInclude: 'AFTER_ADD_LIQUIDITY_CALLBACK_GAS_CEILING=100001 exceeds',
+  },
+  {
+    name: 'missing-after-initialize-gas-test-rejected',
+    path: writeFixture(
+      'missing-after-initialize-gas-test-rejected',
+      mutateOnce(
+        'afterInitialize gas test name',
+        'function test_afterInitializeDirectCallbackStaysBelowHardGasCeiling() public {',
+        'function test_afterInitializeDirectCallbackGasMeasurementWasRenamed() public {',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'missing focused gas test test_afterInitializeDirectCallbackStaysBelowHardGasCeiling',
   },
   {
     name: 'missing-after-swap-gas-test-rejected',
