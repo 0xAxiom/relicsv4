@@ -30,6 +30,8 @@ const requiredSnippets = [
   'npm run hook:permission-docs:fixtures',
   'npm run hook:marketstate-abi',
   'npm run hook:marketstate-abi:fixtures',
+  'npm run competition:rules',
+  'npm run competition:rules:fixtures',
   'npm run hook:readiness:fixtures',
   'npm run hook:readiness:workflow',
   'npm run hook:readiness:workflow:fixtures',
@@ -79,6 +81,15 @@ const runLines = workflow
   .filter(({ line }) => line.startsWith('run:'));
 
 expect(runLines.length > 0, 'workflow must contain run steps');
+
+const exactRunCommands = new Set(runLines.map(({ line }) => line.replace(/^run:\s*/, '')));
+const requiredExactRunCommands = [
+  'npm run competition:rules',
+  'npm run competition:rules:fixtures',
+];
+for (const command of requiredExactRunCommands) {
+  expect(exactRunCommands.has(command), `workflow must include exact run command ${JSON.stringify(command)}`);
+}
 
 const checkoutBlocks = [...workflow.matchAll(/^\s*-\s+uses:\s+actions\/checkout@v4\s*\n([\s\S]*?)(?=^\s*-\s+(?:uses|name):|^\s{2}[A-Za-z0-9_-]+:|(?![\s\S]))/gm)];
 expect(checkoutBlocks.length >= 2, 'workflow must contain explicit checkout steps for both evidence jobs');

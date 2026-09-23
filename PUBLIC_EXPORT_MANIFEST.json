@@ -56,7 +56,7 @@
     },
     {
       "path": ".github/workflows/hook-readiness.yml",
-      "sha256": "6dff26f891f0adabd50cd719130b2be8180c8819c363cd052a8aae76c6b3aea9",
+      "sha256": "2164812dda428add89bce45a85258e8e0418edad8d437643f24e04d394180af5",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
@@ -476,7 +476,7 @@
     },
     {
       "path": "docs/19-competition-readiness.md",
-      "sha256": "e1903ec6a1b44874fac9d636c01c677227561292c6fb7da21b13e745b9fa8682",
+      "sha256": "a478c8400d9984fa1d9490baed4032b3f67dbd79a3e84cc780d5026844cb758d",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
@@ -665,14 +665,14 @@
     },
     {
       "path": "scripts/check-hook-readiness-workflow-fixtures.mjs",
-      "sha256": "2ebec7c90a34a1fd1e1ade6cc2a34d8f7dc65b77459aad4a0cf52070ce1cd511",
+      "sha256": "31069d35d489844bba6ab9bfdeef9ba466bd2a32cf832c546914b69d7aefe60b",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
     },
     {
       "path": "scripts/check-hook-readiness-workflow.mjs",
-      "sha256": "5c4ac2ceec503b7858905e83197f82536a50c0ad3644ac2800ff009d0d8efb8c",
+      "sha256": "ad6bc241131038b0f5ce1473f62986f8b1b1bc38f2ea35aaa42d099b2ea00f5a",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true

@@ -52,6 +52,10 @@ jobs:
         run: npm run hook:marketstate-abi
       - name: market state web ABI fixture proofs
         run: npm run hook:marketstate-abi:fixtures
+      - name: competition rules intake guard
+        run: npm run competition:rules
+      - name: competition rules fixture proofs
+        run: npm run competition:rules:fixtures
       - name: readiness packet checker fixture proofs
         run: npm run hook:readiness:fixtures
       - name: readiness workflow boundary guard
@@ -141,6 +145,18 @@ const fixtures = [
     body: validWorkflow.replace('      - name: public export manifest freshness\n        run: npm run manifest:check\n', ''),
     shouldPass: false,
     mustInclude: 'workflow must include "npm run manifest:check"',
+  },
+  {
+    name: 'missing-competition-rules-guard-rejected',
+    body: validWorkflow.replace('      - name: competition rules intake guard\n        run: npm run competition:rules\n', ''),
+    shouldPass: false,
+    mustInclude: 'workflow must include exact run command "npm run competition:rules"',
+  },
+  {
+    name: 'missing-competition-rules-fixtures-rejected',
+    body: validWorkflow.replace('      - name: competition rules fixture proofs\n        run: npm run competition:rules:fixtures\n', ''),
+    shouldPass: false,
+    mustInclude: 'workflow must include exact run command "npm run competition:rules:fixtures"',
   },
   {
     name: 'secret-context-rejected',

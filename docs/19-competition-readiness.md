@@ -8,8 +8,9 @@ and schema from public upstream sources at the time of submission.
 The safe default is: **prepare facts locally; submit nothing automatically.**
 
 CI mirrors that boundary in `.github/workflows/hook-readiness.yml`: it runs the local hook-risk,
-gas-ceiling, hook-permission-docs drift, MarketState/web-ABI drift, readiness-fixture, workflow-fixture, public-claims,
-docs-link, public-export-manifest, focused hook-test, and gas-report gates with no secrets and no submission/deployment step. A green workflow is evidence
+gas-ceiling, hook-permission-docs drift, MarketState/web-ABI drift, competition-rules intake,
+readiness-fixture, workflow-fixture, public-claims, docs-link, public-export-manifest, focused
+hook-test, and gas-report gates with no secrets and no submission/deployment step. A green workflow is evidence
 that the local gates still hold; it is not a listing, routing approval, audit, competition
 submission, or competition acceptance.
 
