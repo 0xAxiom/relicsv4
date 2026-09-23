@@ -496,6 +496,97 @@ const fixtures = [
     mustInclude: 'callback(s) validate PoolKey after observation read/state write',
   },
   {
+    name: 'poolkey-validator-missing-hook-address-rejected',
+    path: writeFixture(
+      'poolkey-validator-missing-hook-address-rejected',
+      mutateOnce(
+        'PoolKey hook-address guard',
+        '        if (address(key.hooks) != address(this)) revert HookAddressMismatch();\n        bytes32 poolId = PoolId.unwrap(key.toId());',
+        '        bytes32 poolId = PoolId.unwrap(key.toId());',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: '_validatePoolKey canonical identity check(s) missing',
+  },
+  {
+    name: 'poolkey-validator-late-hook-address-rejected',
+    path: writeFixture(
+      'poolkey-validator-late-hook-address-rejected',
+      mutateOnce(
+        'PoolKey hook-address ordering guard',
+        '        if (address(key.hooks) != address(this)) revert HookAddressMismatch();\n        bytes32 poolId = PoolId.unwrap(key.toId());',
+        '        bytes32 poolId = PoolId.unwrap(key.toId());\n        if (address(key.hooks) != address(this)) revert HookAddressMismatch();',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: '_validatePoolKey must reject a wrong key.hooks address before deriving or accepting the PoolId',
+  },
+  {
+    name: 'poolkey-validator-missing-bound-flag-rejected',
+    path: writeFixture(
+      'poolkey-validator-missing-bound-flag-rejected',
+      mutateOnce(
+        'PoolKey bound-flag guard',
+        '            !isPoolBound || poolId != canonicalPoolId',
+        '            poolId != canonicalPoolId',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: '_validatePoolKey canonical identity check(s) missing',
+  },
+  {
+    name: 'poolkey-validator-missing-currency0-rejected',
+    path: writeFixture(
+      'poolkey-validator-missing-currency0-rejected',
+      mutateOnce(
+        'PoolKey currency0 guard',
+        ' || Currency.unwrap(key.currency0) != currency0\n                || Currency.unwrap(key.currency1) != currency1',
+        ' || Currency.unwrap(key.currency1) != currency1',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: '_validatePoolKey canonical identity check(s) missing',
+  },
+  {
+    name: 'poolkey-validator-missing-currency1-rejected',
+    path: writeFixture(
+      'poolkey-validator-missing-currency1-rejected',
+      mutateOnce(
+        'PoolKey currency1 guard',
+        '                || Currency.unwrap(key.currency1) != currency1 || key.fee != poolFee',
+        '                || key.fee != poolFee',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: '_validatePoolKey canonical identity check(s) missing',
+  },
+  {
+    name: 'poolkey-validator-missing-fee-rejected',
+    path: writeFixture(
+      'poolkey-validator-missing-fee-rejected',
+      mutateOnce(
+        'PoolKey fee guard',
+        ' || key.fee != poolFee\n                || key.tickSpacing != poolTickSpacing',
+        ' || key.tickSpacing != poolTickSpacing',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: '_validatePoolKey canonical identity check(s) missing',
+  },
+  {
+    name: 'poolkey-validator-missing-tick-spacing-rejected',
+    path: writeFixture(
+      'poolkey-validator-missing-tick-spacing-rejected',
+      mutateOnce(
+        'PoolKey tick spacing guard',
+        '                || key.tickSpacing != poolTickSpacing\n        ) {',
+        '\n        ) {',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: '_validatePoolKey canonical identity check(s) missing',
+  },
+  {
     name: 'missing-initial-price-guard-rejected',
     path: writeFixture(
       'missing-initial-price-guard-rejected',

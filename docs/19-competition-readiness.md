@@ -97,13 +97,17 @@ The script parses `src/ExampleV4Hook.sol`, extracts `getHookPermissions()`, and 
 25. swap and liquidity observation callbacks still read the current tick from
     `poolManager.getSlot0(key.toId())`, and only after the full PoolKey has been validated, so a
     fork cannot quietly replace live pool price with a stale fixture or constant,
-26. `afterInitialize` still rejects an unexpected opening `sqrtPriceX96` / tick before writing market state,
-27. `afterInitialize` still returns `BaseHook.afterInitialize.selector`, so selector drift cannot
+26. `_validatePoolKey` itself still pins the full canonical identity: `key.hooks == address(this)`,
+    the bound-state flag, `key.toId() == canonicalPoolId`, both currencies, fee, and tick spacing,
+27. `_validatePoolKey` rejects the wrong `hooks` field before deriving or accepting a PoolId, so a
+    stale hand-copied PoolId cannot bypass the hook-address identity check,
+28. `afterInitialize` still rejects an unexpected opening `sqrtPriceX96` / tick before writing market state,
+29. `afterInitialize` still returns `BaseHook.afterInitialize.selector`, so selector drift cannot
     silently break the initialization callback while the permission bit remains enabled,
-28. `afterSwap` and `afterAddLiquidity` still return zero deltas,
-29. the hook source does not declare public/external callback implementations that could bypass
+30. `afterSwap` and `afterAddLiquidity` still return zero deltas,
+31. the hook source does not declare public/external callback implementations that could bypass
     `BaseHook`'s PoolManager-gated wrappers, and
-30. the permission risk score remains in the low self-review band.
+32. the permission risk score remains in the low self-review band.
 
 It also emits a composite source-risk score using the v4 security-foundations categories:
 permissions, callback external-call surface, mutable-state complexity, upgradeability/admin-control
@@ -179,7 +183,7 @@ synthetic PoolManager accounting calls,
 synthetic hot-path contract creation, synthetic hot-path inline assembly,
 synthetic hookData dependence, synthetic named hook-data callback parameters, synthetic named callback sender/router parameters, synthetic sender-identity dependence, synthetic callback loops,
 synthetic `_evolveState` loops, synthetic `_evolveState` non-pure signatures, synthetic `_evolveState` external-call dependencies, synthetic low-level call-with-value / `staticcall` / `callcode` dependencies, missing PoolKey
-validation, late PoolKey validation after an observation read, missing or pre-validation current-tick reads, missing or late initial-price validation, wrong `afterInitialize` selector returns, and non-zero observation callback deltas must fail with the expected reason. This keeps
+validation, late PoolKey validation after an observation read, missing or pre-validation current-tick reads, missing `_validatePoolKey` canonical identity checks, late hook-address checks inside `_validatePoolKey`, missing or late initial-price validation, wrong `afterInitialize` selector returns, and non-zero observation callback deltas must fail with the expected reason. This keeps
 the local competition/readiness gate honest: it is not enough for the happy-path source to pass; the
 guard itself has to prove it catches permission, authorization, entropy, runtime-control,
 token-accounting, routing-data, sender-identity, boundedness, customizable mapping drift,

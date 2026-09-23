@@ -218,6 +218,53 @@ if (callbacksWithTickReadBeforePoolKeyValidation.length > 0) {
     `callback(s) read current tick before PoolKey validation: ${callbacksWithTickReadBeforePoolKeyValidation.join(', ')}`,
   );
 }
+const validatePoolKeyBody = source.match(/function\s+_validatePoolKey\s*\([\s\S]*?\n    }\n\n    function\s+_emitStateUpdated/)?.[0] ?? '';
+if (!validatePoolKeyBody) {
+  errors.push('could not locate _validatePoolKey body for canonical pool identity checks');
+}
+const poolKeyValidatorChecks = [
+  {
+    pattern: /address\s*\(\s*key\.hooks\s*\)\s*!=\s*address\s*\(\s*this\s*\)/,
+    message: '_validatePoolKey must reject PoolKey values whose hooks field is not this hook',
+  },
+  {
+    pattern: /!\s*isPoolBound/,
+    message: '_validatePoolKey must reject callbacks before the canonical pool is bound',
+  },
+  {
+    pattern: /poolId\s*!=\s*canonicalPoolId/,
+    message: '_validatePoolKey must compare key.toId() against canonicalPoolId',
+  },
+  {
+    pattern: /Currency\.unwrap\s*\(\s*key\.currency0\s*\)\s*!=\s*currency0/,
+    message: '_validatePoolKey must compare key.currency0 against the bound currency0',
+  },
+  {
+    pattern: /Currency\.unwrap\s*\(\s*key\.currency1\s*\)\s*!=\s*currency1/,
+    message: '_validatePoolKey must compare key.currency1 against the bound currency1',
+  },
+  {
+    pattern: /key\.fee\s*!=\s*poolFee/,
+    message: '_validatePoolKey must compare key.fee against the bound poolFee',
+  },
+  {
+    pattern: /key\.tickSpacing\s*!=\s*poolTickSpacing/,
+    message: '_validatePoolKey must compare key.tickSpacing against the bound poolTickSpacing',
+  },
+];
+const missingPoolKeyValidatorChecks = poolKeyValidatorChecks
+  .filter((check) => !check.pattern.test(validatePoolKeyBody))
+  .map((check) => check.message);
+if (missingPoolKeyValidatorChecks.length > 0) {
+  errors.push(`_validatePoolKey canonical identity check(s) missing: ${missingPoolKeyValidatorChecks.join('; ')}`);
+}
+const hookAddressCheckPosition = validatePoolKeyBody.search(/address\s*\(\s*key\.hooks\s*\)\s*!=\s*address\s*\(\s*this\s*\)/);
+const poolIdComputationPosition = validatePoolKeyBody.search(/PoolId\.unwrap\s*\(\s*key\.toId\s*\(\s*\)\s*\)/);
+const validatePoolKeyChecksHookAddressFirst = hookAddressCheckPosition !== -1
+  && (poolIdComputationPosition === -1 || hookAddressCheckPosition < poolIdComputationPosition);
+if (!validatePoolKeyChecksHookAddressFirst) {
+  errors.push('_validatePoolKey must reject a wrong key.hooks address before deriving or accepting the PoolId');
+}
 const afterInitializeBody = callbackBodies._afterInitialize;
 const afterInitializePriceGuard = /if\s*\(\s*sqrtPriceX96\s*!=\s*expectedSqrtPriceX96\s*\|\|\s*tick\s*!=\s*expectedInitialTick\s*\)\s*{[\s\S]*?revert\s+UnexpectedInitialPrice\s*\(/.test(afterInitializeBody);
 const firstAfterInitializeStateWrite = afterInitializeBody.search(/\b_state\s*\./);
@@ -441,6 +488,12 @@ const checks = {
     callbacksWithTickReadBeforePoolKeyValidation.length > 0
       ? `callback(s) read current tick before PoolKey validation: ${callbacksWithTickReadBeforePoolKeyValidation.join(', ')}`
       : 'swap and liquidity callbacks read the current tick only after PoolKey validation',
+    missingPoolKeyValidatorChecks.length > 0
+      ? `_validatePoolKey canonical identity check(s) missing: ${missingPoolKeyValidatorChecks.join('; ')}`
+      : '_validatePoolKey checks hook address, bound flag, PoolId, both currencies, fee, and tick spacing',
+    validatePoolKeyChecksHookAddressFirst
+      ? '_validatePoolKey rejects wrong key.hooks before deriving the PoolId'
+      : '_validatePoolKey does not reject wrong key.hooks before PoolId derivation',
     afterInitializeGuardsPriceBeforeStateWrite
       ? 'afterInitialize rejects an unexpected opening sqrtPriceX96/tick before state writes'
       : 'afterInitialize missing expected opening-price guard before state writes',
@@ -487,6 +540,8 @@ const checks = {
     { item: 'All enabled observation callbacks validate the full PoolKey before writing state', pass: callbacksMissingPoolKeyValidation.length === 0 },
     { item: 'All enabled observation callbacks validate the full PoolKey before observation reads or state writes', pass: callbacksWithLatePoolKeyValidation.length === 0 },
     { item: 'Swap and liquidity callbacks read the current tick from PoolManager after validation', pass: callbacksMissingCurrentTickRead.length === 0 && callbacksWithTickReadBeforePoolKeyValidation.length === 0 },
+    { item: '_validatePoolKey pins hook address, bound PoolId, both currencies, fee, and tick spacing', pass: missingPoolKeyValidatorChecks.length === 0 },
+    { item: '_validatePoolKey rejects a wrong hooks field before deriving PoolId', pass: validatePoolKeyChecksHookAddressFirst },
     { item: 'afterInitialize rejects unexpected opening price before writing market state', pass: afterInitializeGuardsPriceBeforeStateWrite },
     { item: 'afterInitialize returns the expected selector', pass: afterInitializeReturnsSelector },
     { item: 'Observation callbacks return zero deltas only', pass: afterSwapReturnsZeroDelta && afterAddLiquidityReturnsZeroDelta },
