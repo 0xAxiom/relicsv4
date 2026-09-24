@@ -62,12 +62,18 @@ function stringArray(value) {
   return Array.isArray(value) && value.length > 0 && value.every(isNonEmptyString);
 }
 
+function isSha256Hex(value) {
+  return typeof value === 'string' && /^[a-f0-9]{64}$/i.test(value);
+}
+
 const allowedStatuses = new Set(['not-verified', 'live-verified']);
 const sourceStatus = intake.sourceStatus ?? intake.ruleSourceStatus;
 const liveVerified = sourceStatus === 'live-verified';
 const notVerified = sourceStatus === 'not-verified';
 const fieldsThatRequireLiveVerification = [
   'rulesUrl',
+  'rulesPageSha256',
+  'reviewedRuleSections',
   'accessDate',
   'allowedChains',
   'deadline',
@@ -102,6 +108,14 @@ if (notVerified) {
 
 if (liveVerified) {
   expect(isHttpUrl(intake.rulesUrl), 'live-verified intake requires an https rulesUrl');
+  expect(
+    isSha256Hex(intake.rulesPageSha256),
+    'live-verified intake requires rulesPageSha256 as a 64-character SHA-256 hex digest of the reviewed rules page/content',
+  );
+  expect(
+    stringArray(intake.reviewedRuleSections),
+    'live-verified intake requires non-empty reviewedRuleSections naming the rule sections checked by a human',
+  );
   expect(isIsoDate(intake.accessDate), 'live-verified intake requires accessDate as YYYY-MM-DD');
   if (isIsoDate(intake.accessDate) && isIsoDate(today)) {
     const accessAgeDays = daysBetweenIsoDates(intake.accessDate, today);
