@@ -62,7 +62,7 @@ function writeIntake(name, intake) {
 }
 
 function runChecker(inputPath) {
-  return spawnSync(process.execPath, [checker, '--input', inputPath], {
+  return spawnSync(process.execPath, [checker, '--input', inputPath, '--today', '2026-09-24'], {
     cwd: repoRoot,
     encoding: 'utf8',
   });
@@ -118,6 +118,18 @@ const fixtures = [
     intake: () => ({ ...liveVerifiedIntake(), accessedByHuman: false }),
     shouldPass: false,
     mustInclude: 'live-verified intake requires accessedByHuman=true',
+  },
+  {
+    name: 'live-verified-future-access-date-rejected',
+    intake: () => ({ ...liveVerifiedIntake(), accessDate: '2026-09-25' }),
+    shouldPass: false,
+    mustInclude: 'live-verified accessDate must not be in the future',
+  },
+  {
+    name: 'live-verified-stale-access-date-rejected',
+    intake: () => ({ ...liveVerifiedIntake(), accessDate: '2026-09-01' }),
+    shouldPass: false,
+    mustInclude: 're-check live competition rules before carrying contest facts',
   },
   {
     name: 'live-verified-missing-artifacts-rejected',

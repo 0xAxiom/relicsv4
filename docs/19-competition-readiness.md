@@ -150,13 +150,17 @@ If a human later records live rules, the checker requires `sourceStatus: "live-v
 HTTPS rules URL, access date, human-access marker, allowed chains, deadline, judging criteria,
 submission destination, required artifacts, licensing terms, eligibility/deployment booleans, and
 separate external-action notes before any local packet can carry contest facts such as a prize or
-deadline. It rejects pre-filled human authorization and unsafe approval/audit/endorsement wording so
-Melted's prize note cannot silently become a public eligibility claim.
+deadline. Live-verified access dates must not be in the future and must stay within the checker’s
+freshness window (14 days by default), so an old rules note cannot keep carrying contest facts after
+the public source may have changed. It rejects pre-filled human authorization and unsafe
+approval/audit/endorsement wording so Melted's prize note cannot silently become a public eligibility
+claim.
 
 `npm run competition:rules:fixtures` proves the rules-intake guard accepts an empty not-verified
 intake and a complete sourced intake while rejecting unsourced prize/deadline values, eligibility
-claims without live rules, missing human access, missing required artifacts, deployment/signing
-requirements without explicit external-action notes, and approval wording.
+claims without live rules, missing human access, future or stale access dates, missing required
+artifacts, deployment/signing requirements without explicit external-action notes, and approval
+wording.
 
 `npm run hook:readiness:workflow` guards the GitHub Actions boundary for this packet. It parses
 `.github/workflows/hook-readiness.yml` and fails closed unless the workflow remains read-only,

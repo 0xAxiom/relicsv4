@@ -15,6 +15,8 @@ function readArg(name, fallback) {
 }
 
 const inputPath = resolve(repoRoot, readArg('--input', 'docs/competition-rules-intake.json'));
+const today = readArg('--today', new Date().toISOString().slice(0, 10));
+const maxAccessAgeDays = Number.parseInt(readArg('--max-access-age-days', '14'), 10);
 
 function fail(message) {
   console.error(`Competition rules intake check failed: ${message}`);
@@ -51,6 +53,11 @@ function isIsoDate(value) {
   return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`));
 }
 
+function daysBetweenIsoDates(earlier, later) {
+  const msPerDay = 24 * 60 * 60 * 1000;
+  return Math.floor((Date.parse(`${later}T00:00:00Z`) - Date.parse(`${earlier}T00:00:00Z`)) / msPerDay);
+}
+
 function stringArray(value) {
   return Array.isArray(value) && value.length > 0 && value.every(isNonEmptyString);
 }
@@ -80,6 +87,8 @@ expect(intake.submissionStatus === 'not-submitted', 'submissionStatus must remai
 expect(allowedStatuses.has(sourceStatus), 'sourceStatus must be not-verified or live-verified');
 expect(intake.eligibilityClaimed !== true || liveVerified, 'eligibilityClaimed=true requires live-verified source status');
 expect(intake.humanAuthorizationForExternalAction !== true, 'humanAuthorizationForExternalAction must not be pre-set by a local intake file');
+expect(isIsoDate(today), '--today must be a YYYY-MM-DD date when provided');
+expect(Number.isInteger(maxAccessAgeDays) && maxAccessAgeDays > 0, '--max-access-age-days must be a positive integer');
 
 if (notVerified) {
   for (const field of fieldsThatRequireLiveVerification) {
@@ -94,6 +103,14 @@ if (notVerified) {
 if (liveVerified) {
   expect(isHttpUrl(intake.rulesUrl), 'live-verified intake requires an https rulesUrl');
   expect(isIsoDate(intake.accessDate), 'live-verified intake requires accessDate as YYYY-MM-DD');
+  if (isIsoDate(intake.accessDate) && isIsoDate(today)) {
+    const accessAgeDays = daysBetweenIsoDates(intake.accessDate, today);
+    expect(accessAgeDays >= 0, 'live-verified accessDate must not be in the future');
+    expect(
+      accessAgeDays <= maxAccessAgeDays,
+      `live-verified accessDate must be no more than ${maxAccessAgeDays} day(s) old; re-check live competition rules before carrying contest facts`,
+    );
+  }
   expect(intake.accessedByHuman === true, 'live-verified intake requires accessedByHuman=true');
   expect(stringArray(intake.allowedChains), 'live-verified intake requires non-empty allowedChains');
   expect(isNonEmptyString(intake.deadline), 'live-verified intake requires a deadline string');
@@ -140,6 +157,7 @@ console.log(`Competition rules intake check passed for ${inputPath}`);
 console.log(`Source status: ${sourceStatus}; submissionStatus: ${intake.submissionStatus}`);
 if (liveVerified) {
   console.log(`Rules URL: ${intake.rulesUrl}; accessDate: ${intake.accessDate}`);
+  console.log(`Freshness window: accessDate must be within ${maxAccessAgeDays} day(s) of ${today}`);
   console.log(`Allowed chains: ${intake.allowedChains.join(', ')}`);
 } else {
   console.log('No live competition rules claimed; fields that require public-source verification remain empty.');
