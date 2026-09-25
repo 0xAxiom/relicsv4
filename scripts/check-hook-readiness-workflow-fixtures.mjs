@@ -52,6 +52,10 @@ jobs:
         run: npm run hook:marketstate-abi
       - name: market state web ABI fixture proofs
         run: npm run hook:marketstate-abi:fixtures
+      - name: hook signal manifest drift guard
+        run: npm run hook:signal-manifest
+      - name: hook signal manifest fixture proofs
+        run: npm run hook:signal-manifest:fixtures
       - name: competition rules intake guard
         run: npm run competition:rules
       - name: competition rules fixture proofs

@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "status": "local-evidence-only",
+  "caveat": "These fields are art inputs only, not an oracle, and must not gate financial outcomes such as payouts, mint access, rewards, lotteries, or trading decisions.",
+  "sourceFiles": {
+    "marketState": "src/interfaces/IExampleHook.sol",
+    "webConfig": "config/collection.config.ts",
+    "hookImplementation": "src/ExampleV4Hook.sol"
+  },
+  "marketStateFields": [
+    {
+      "name": "swapCount",
+      "type": "uint64",
+      "source": "hook-observed",
+      "financialUse": "art-only-not-oracle",
+      "description": "Total observed swaps in the canonical pool, used as coarse activity texture."
+    },
+    {
+      "name": "liquidityEventCount",
+      "type": "uint64",
+      "source": "hook-observed",
+      "financialUse": "art-only-not-oracle",
+      "description": "Total observed add-liquidity callbacks, used as structural age in renderers."
+    },
+    {
+      "name": "epoch",
+      "type": "uint64",
+      "source": "hook-observed",
+      "financialUse": "art-only-not-oracle",
+      "description": "Coarse activity bucket derived from swaps and liquidity events for visual aging."
+    },
+    {
+      "name": "lastActivityBlock",
+      "type": "uint64",
+      "source": "hook-observed",
+      "financialUse": "art-only-not-oracle",
+      "description": "Block number captured at the latest observation, used as transparent state provenance."
+    },
+    {
+      "name": "cumulativeBuyVolume",
+      "type": "uint128",
+      "source": "hook-observed",
+      "financialUse": "art-only-not-oracle",
+      "description": "Saturating cumulative art-token buy flow, used for palette and balance effects."
+    },
+    {
+      "name": "cumulativeSellVolume",
+      "type": "uint128",
+      "source": "hook-observed",
+      "financialUse": "art-only-not-oracle",
+      "description": "Saturating cumulative art-token sell flow, used for palette and balance effects."
+    },
+    {
+      "name": "lastTick",
+      "type": "int24",
+      "source": "hook-observed",
+      "financialUse": "art-only-not-oracle",
+      "description": "Most recently observed pool tick, used as a visual market-history coordinate."
+    },
+    {
+      "name": "highTick",
+      "type": "int24",
+      "source": "hook-observed",
+      "financialUse": "art-only-not-oracle",
+      "description": "Highest tick observed by the canonical pool hook, used to compute drawdown texture."
+    },
+    {
+      "name": "lowTick",
+      "type": "int24",
+      "source": "hook-observed",
+      "financialUse": "art-only-not-oracle",
+      "description": "Lowest tick since the latest high tick, used to compute recovery texture."
+    },
+    {
+      "name": "drawdownBand",
+      "type": "uint32",
+      "source": "hook-observed",
+      "financialUse": "art-only-not-oracle",
+      "description": "Bounded 0..10000 distance below highTick, used for darkening and pressure motifs."
+    },
+    {
+      "name": "recoveryBand",
+      "type": "uint32",
+      "source": "hook-observed",
+      "financialUse": "art-only-not-oracle",
+      "description": "Bounded 0..10000 climb from lowTick, used for brightening and lift motifs."
+    },
+    {
+      "name": "volatility",
+      "type": "uint32",
+      "source": "hook-observed",
+      "financialUse": "art-only-not-oracle",
+      "description": "EMA of tick movement magnitude, used for visual turbulence and geometry spread."
+    },
+    {
+      "name": "holderCount",
+      "type": "uint64",
+      "source": "nft-render-injected",
+      "financialUse": "art-only-not-oracle",
+      "description": "Active token holder count injected by the NFT at render time for holder-growth motifs."
+    },
+    {
+      "name": "entropy",
+      "type": "bytes32",
+      "source": "hook-rolling-hash",
+      "financialUse": "art-only-not-oracle",
+      "description": "Rolling hash mixed from observed events, used as deterministic visual variation."
+    }
+  ],
+  "configSignalKeys": [
+    "swaps",
+    "buySellBalance",
+    "volatility",
+    "drawdown",
+    "recovery",
+    "liquidityEvents",
+    "holderGrowth"
+  ],
+  "signalCoverage": {
+    "swaps": ["swapCount", "epoch", "lastActivityBlock", "entropy"],
+    "buySellBalance": ["cumulativeBuyVolume", "cumulativeSellVolume"],
+    "volatility": ["lastTick", "volatility"],
+    "drawdown": ["highTick", "drawdownBand"],
+    "recovery": ["lowTick", "recoveryBand"],
+    "liquidityEvents": ["liquidityEventCount", "epoch"],
+    "holderGrowth": ["holderCount"]
+  }
+}

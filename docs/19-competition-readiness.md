@@ -46,6 +46,8 @@ npm run hook:permission-docs
 npm run hook:permission-docs:fixtures
 npm run hook:marketstate-abi
 npm run hook:marketstate-abi:fixtures
+npm run hook:signal-manifest
+npm run hook:signal-manifest:fixtures
 npm run competition:rules
 npm run competition:rules:fixtures
 npm run hook:readiness:workflow
@@ -144,6 +146,15 @@ Solidity fields that were not mirrored into the web ABI are rejected. This matte
 signal added for a renderer or competition demo should not leave the Explore/readiness surface
 quietly decoding stale tuple positions.
 
+`npm run hook:signal-manifest` guards [`hook-signal-manifest.json`](hook-signal-manifest.json), a
+machine-readable map from `MarketState` fields to public signal labels. It parses
+`IExampleHook.MarketState` and `config.collectionConfig.signals`, then fails closed unless the
+manifest keeps every field in exact order with the right ABI type, identifies holder count as
+NFT-injected, labels every field `art-only-not-oracle`, and keeps the public `SignalMap` keys in
+sync. The fixture variant proves missing fields, unsafe financial-use labels, oracle/gating wording,
+stale signal keys, and config-signal drift are rejected before a readiness packet treats the signal
+surface as public evidence.
+
 `npm run competition:rules` validates an optional local `docs/competition-rules-intake.json` review
 note. If the file is absent, it passes with an explicit "no live competition rules claimed" status.
 If a human later records live rules, the checker requires `sourceStatus: "live-verified"`, an
@@ -235,6 +246,8 @@ A review packet should include real outputs, not prose alone:
 - `npm run hook:permission-docs:fixtures`
 - `npm run hook:marketstate-abi`
 - `npm run hook:marketstate-abi:fixtures`
+- `npm run hook:signal-manifest`
+- `npm run hook:signal-manifest:fixtures`
 - `npm run competition:rules`
 - `npm run competition:rules:fixtures`
 - `npm run hook:readiness:fixtures`

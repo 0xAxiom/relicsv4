@@ -1,0 +1,114 @@
+#!/usr/bin/env node
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const scriptPath = resolve(repoRoot, 'scripts', 'check-hook-signal-manifest.mjs');
+const manifestPath = resolve(repoRoot, 'docs', 'hook-signal-manifest.json');
+const configPath = resolve(repoRoot, 'config', 'collection.config.ts');
+const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+const config = readFileSync(configPath, 'utf8');
+const tempDir = mkdtempSync(join(tmpdir(), 'relics-hook-signal-manifest-'));
+
+function writeFixture(name, content) {
+  const path = join(tempDir, name);
+  writeFileSync(path, content);
+  return path;
+}
+
+function run(args = []) {
+  return spawnSync(process.execPath, [scriptPath, ...args], {
+    cwd: repoRoot,
+    encoding: 'utf8',
+  });
+}
+
+function expect(condition, message, details = '') {
+  if (!condition) {
+    console.error(`Hook signal manifest fixture check failed: ${message}`);
+    if (details) console.error(details);
+    rmSync(tempDir, { recursive: true, force: true });
+    process.exit(1);
+  }
+}
+
+function manifestFixture(name, mutator) {
+  const next = structuredClone(manifest);
+  mutator(next);
+  return writeFixture(`${name}.json`, `${JSON.stringify(next, null, 2)}\n`);
+}
+
+try {
+  const current = run();
+  expect(current.status === 0, 'current signal manifest should pass', `${current.stdout}\n${current.stderr}`);
+  expect(current.stdout.includes('"status": "pass"'), 'current check should report pass', current.stdout);
+
+  const missingFieldPath = manifestFixture('missing-field', (next) => {
+    next.marketStateFields = next.marketStateFields.filter((field) => field.name !== 'volatility');
+  });
+  const missingField = run(['--manifest', missingFieldPath]);
+  expect(missingField.status !== 0, 'missing MarketState field should fail', `${missingField.stdout}\n${missingField.stderr}`);
+  expect(
+    `${missingField.stdout}\n${missingField.stderr}`.includes('manifest field count'),
+    'missing field failure should mention field count',
+    `${missingField.stdout}\n${missingField.stderr}`,
+  );
+
+  const unsafeFinancialUsePath = manifestFixture('unsafe-financial-use', (next) => {
+    next.marketStateFields[0].financialUse = 'mint-access';
+  });
+  const unsafeFinancialUse = run(['--manifest', unsafeFinancialUsePath]);
+  expect(unsafeFinancialUse.status !== 0, 'unsafe financialUse should fail', `${unsafeFinancialUse.stdout}\n${unsafeFinancialUse.stderr}`);
+  expect(
+    `${unsafeFinancialUse.stdout}\n${unsafeFinancialUse.stderr}`.includes('financialUse must be art-only-not-oracle'),
+    'unsafe financialUse failure should mention art-only-not-oracle',
+    `${unsafeFinancialUse.stdout}\n${unsafeFinancialUse.stderr}`,
+  );
+
+  const unsafeDescriptionPath = manifestFixture('unsafe-description', (next) => {
+    next.marketStateFields[0].description = 'Trading signal for payout decisions.';
+  });
+  const unsafeDescription = run(['--manifest', unsafeDescriptionPath]);
+  expect(unsafeDescription.status !== 0, 'unsafe field description should fail', `${unsafeDescription.stdout}\n${unsafeDescription.stderr}`);
+  expect(
+    `${unsafeDescription.stdout}\n${unsafeDescription.stderr}`.includes('must not imply financial gating/oracle use'),
+    'unsafe description failure should mention financial gating/oracle use',
+    `${unsafeDescription.stdout}\n${unsafeDescription.stderr}`,
+  );
+
+  const staleSignalKeysPath = manifestFixture('stale-signal-keys', (next) => {
+    next.configSignalKeys = next.configSignalKeys.filter((key) => key !== 'recovery');
+  });
+  const staleSignalKeys = run(['--manifest', staleSignalKeysPath]);
+  expect(staleSignalKeys.status !== 0, 'stale config signal key list should fail', `${staleSignalKeys.stdout}\n${staleSignalKeys.stderr}`);
+  expect(
+    `${staleSignalKeys.stdout}\n${staleSignalKeys.stderr}`.includes('must match config SignalMap keys'),
+    'stale signal key failure should mention SignalMap keys',
+    `${staleSignalKeys.stdout}\n${staleSignalKeys.stderr}`,
+  );
+
+  const configDriftPath = writeFixture(
+    'config-drift.ts',
+    config.replace('  holderGrowth: boolean; // active holders -> nucleus size (Orbital)', '  holderGrowth: boolean; // active holders -> nucleus size (Orbital)\n  whaleCount: boolean; // fixture-only drift'),
+  );
+  const configDrift = run(['--config-source', configDriftPath]);
+  expect(configDrift.status !== 0, 'new config SignalMap key without manifest update should fail', `${configDrift.stdout}\n${configDrift.stderr}`);
+  expect(
+    `${configDrift.stdout}\n${configDrift.stderr}`.includes('must match config SignalMap keys'),
+    'config drift failure should mention SignalMap keys',
+    `${configDrift.stdout}\n${configDrift.stderr}`,
+  );
+
+  console.log('Hook signal manifest fixture checks passed');
+  console.log('- current manifest: accepted');
+  console.log(`- missing MarketState field: rejected (exit ${missingField.status})`);
+  console.log(`- unsafe financialUse: rejected (exit ${unsafeFinancialUse.status})`);
+  console.log(`- unsafe description: rejected (exit ${unsafeDescription.status})`);
+  console.log(`- stale config signal keys: rejected (exit ${staleSignalKeys.status})`);
+  console.log(`- config SignalMap drift: rejected (exit ${configDrift.status})`);
+} finally {
+  rmSync(tempDir, { recursive: true, force: true });
+}

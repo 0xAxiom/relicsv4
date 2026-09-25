@@ -42,6 +42,8 @@ function basePacket() {
       ['hook-permission-docs-fixtures', 'npm run hook:permission-docs:fixtures'],
       ['hook-marketstate-abi', 'npm run hook:marketstate-abi'],
       ['hook-marketstate-abi-fixtures', 'npm run hook:marketstate-abi:fixtures'],
+      ['hook-signal-manifest', 'npm run hook:signal-manifest'],
+      ['hook-signal-manifest-fixtures', 'npm run hook:signal-manifest:fixtures'],
       ['competition-rules', 'npm run competition:rules'],
       ['competition-rules-fixtures', 'npm run competition:rules:fixtures'],
       ['hook-readiness-fixtures', 'npm run hook:readiness:fixtures'],
@@ -113,7 +115,7 @@ function basePacket() {
         'Populate competitionRules only from an official public rules page; Melted flagged a prize, but this packet does not verify contest terms.',
       ],
     },
-    summary: { pass: true, passed: 19, failed: 0, fullSuiteIncluded: false },
+    summary: { pass: true, passed: 24, failed: 0, fullSuiteIncluded: false },
   };
 
   const hooklistDraft = {

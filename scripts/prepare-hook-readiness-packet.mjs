@@ -120,6 +120,18 @@ const commands = [
     why: 'fixture-backed proof that missing, reordered, mistyped, or unmirrored MarketState fields are rejected before web/readiness evidence can drift',
   },
   {
+    id: 'hook-signal-manifest',
+    command: 'npm',
+    args: ['run', 'hook:signal-manifest'],
+    why: 'static guard that the public hook signal manifest matches MarketState and config SignalMap without oracle/financial-use drift',
+  },
+  {
+    id: 'hook-signal-manifest-fixtures',
+    command: 'npm',
+    args: ['run', 'hook:signal-manifest:fixtures'],
+    why: 'fixture-backed proof that stale signal manifests, unsafe financial-use labels, and SignalMap drift are rejected',
+  },
+  {
     id: 'competition-rules',
     command: 'npm',
     args: ['run', 'competition:rules'],

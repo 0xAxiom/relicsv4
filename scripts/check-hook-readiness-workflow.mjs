@@ -30,6 +30,8 @@ const requiredSnippets = [
   'npm run hook:permission-docs:fixtures',
   'npm run hook:marketstate-abi',
   'npm run hook:marketstate-abi:fixtures',
+  'npm run hook:signal-manifest',
+  'npm run hook:signal-manifest:fixtures',
   'npm run competition:rules',
   'npm run competition:rules:fixtures',
   'npm run hook:readiness:fixtures',
