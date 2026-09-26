@@ -58,7 +58,14 @@ function basePacket() {
       ['docs-links-fixtures', 'npm run docs:links:fixtures'],
       ['public-export-manifest', 'npm run manifest:check'],
       ['diff-check', 'git diff --check'],
-    ].map(([id, command]) => ({ id, command, status: 0, pass: true })),
+    ].map(([id, command], index) => ({
+      id,
+      command,
+      startedAt: new Date(Date.parse(generatedAt) + index * 1000).toISOString(),
+      finishedAt: new Date(Date.parse(generatedAt) + index * 1000 + 500).toISOString(),
+      status: 0,
+      pass: true,
+    })),
     hookRisk: {
       actualMask: '0x1440',
       expectedMask: '0x1440',
@@ -285,6 +292,24 @@ const fixtures = [
     },
     shouldPass: false,
     mustInclude: 'release evidence command ids must be unique',
+  },
+  {
+    name: 'missing-command-timestamps-rejected',
+    mutate: (packet) => {
+      delete packet.evidence.commands[0].startedAt;
+      delete packet.evidence.commands[0].finishedAt;
+    },
+    shouldPass: false,
+    mustInclude: 'every command must record ISO-8601 UTC startedAt and finishedAt timestamps',
+  },
+  {
+    name: 'inverted-command-timestamps-rejected',
+    mutate: (packet) => {
+      packet.evidence.commands[0].startedAt = '2026-01-01T00:00:10.000Z';
+      packet.evidence.commands[0].finishedAt = '2026-01-01T00:00:09.000Z';
+    },
+    shouldPass: false,
+    mustInclude: 'every command finishedAt timestamp must be greater than or equal to startedAt',
   },
   {
     name: 'full-suite-flag-without-forge-test-rejected',

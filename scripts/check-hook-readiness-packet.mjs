@@ -65,6 +65,10 @@ function expect(condition, message) {
   if (!condition) errors.push(message);
 }
 
+function isIsoDate(value) {
+  return typeof value === 'string' && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString() === value;
+}
+
 const unsafeClaimRules = [
   {
     id: 'lp-burned',
@@ -279,6 +283,12 @@ expect(Array.isArray(evidence.commands) && evidence.commands.length >= requiredC
 expect(evidence.commands.every((command) => typeof command.id === 'string' && typeof command.command === 'string' && typeof command.status === 'number'), 'every command must record id, command text, and exit status');
 expect(duplicateCommandIds.length === 0, `release evidence command ids must be unique; duplicates: ${[...new Set(duplicateCommandIds)].join(', ')}`);
 expect(evidence.commands.every((command) => command.pass === (command.status === 0)), 'command pass flags must match zero exit status');
+expect(isIsoDate(evidence.generatedAt), 'release evidence generatedAt must be an ISO-8601 UTC timestamp');
+expect(evidence.commands.every((command) => isIsoDate(command.startedAt) && isIsoDate(command.finishedAt)), 'every command must record ISO-8601 UTC startedAt and finishedAt timestamps');
+expect(
+  evidence.commands.every((command) => Date.parse(command.finishedAt) >= Date.parse(command.startedAt)),
+  'every command finishedAt timestamp must be greater than or equal to startedAt',
+);
 for (const tool of ['node', 'npm', 'forge', 'git']) {
   expect(typeof evidence.toolVersions?.[tool]?.command === 'string', `release evidence must record ${tool} version command`);
   expect(evidence.toolVersions?.[tool]?.status === 0, `release evidence ${tool} version command must pass`);
