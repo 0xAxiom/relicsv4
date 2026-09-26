@@ -58,6 +58,7 @@ const forbiddenPatterns = [
   { id: 'workflow-write-permission', pattern: /\bcontents:\s*write\b/i },
   { id: 'id-token-permission', pattern: /\bid-token:\s*write\b/i },
   { id: 'package-publish', pattern: /\bnpm\s+publish\b/i },
+  { id: 'artifact-upload', pattern: /\bactions\/upload-artifact\b/i },
 ];
 
 const errors = [];

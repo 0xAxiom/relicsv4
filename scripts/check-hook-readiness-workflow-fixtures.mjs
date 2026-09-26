@@ -204,6 +204,15 @@ const fixtures = [
     shouldPass: false,
     mustInclude: 'must not perform network/file submission',
   },
+  {
+    name: 'artifact-upload-rejected',
+    body: validWorkflow.replace(
+      '      - name: public export manifest freshness\n        run: npm run manifest:check\n',
+      '      - name: public export manifest freshness\n        run: npm run manifest:check\n      - uses: actions/upload-artifact@v4\n        with:\n          name: hook-readiness-packet\n          path: output/hook-readiness/latest\n',
+    ),
+    shouldPass: false,
+    mustInclude: 'workflow must not include artifact-upload signal',
+  },
 ];
 
 try {

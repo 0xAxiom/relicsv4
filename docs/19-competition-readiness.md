@@ -178,7 +178,7 @@ requirements without explicit external-action notes, and approval wording.
 keeps the local-only evidence caveat, pins explicit bounded job timeouts for the static and Foundry
 evidence jobs, disables persisted checkout credentials in every checkout step, runs the required
 static/docs/Foundry gates, and contains no secret context, broadcast deploy, private-key,
-package-publish, GitHub-write, privileged `pull_request_target`, or submission signals.
+package-publish, GitHub-write, artifact-upload, privileged `pull_request_target`, or submission signals.
 This keeps the CI witness from drifting into deployment or external-submission behavior.
 
 `npm run hook:readiness:workflow:fixtures` fixture-tests that workflow boundary guard against
@@ -186,6 +186,8 @@ temporary mutated workflows. The valid workflow must pass, while missing self-fi
 missing or excessive job timeouts, secret context, broadcast deploy scripts, GitHub write commands,
 write permissions, persisted checkout credentials, privileged `pull_request_target` triggers, and network/file submission commands must fail with the expected reason. This
 makes the CI guard corrigible instead of just another unchecked witness.
+It also rejects `actions/upload-artifact`, so local review packets cannot quietly become durable CI
+attachments that look like an externally published evidence bundle.
 
 `npm run hook:risk:fixtures` exercises the static gate against temporary mutated copies of the
 hook source. The current source must pass, while every synthetic one-bit permission drift across all
