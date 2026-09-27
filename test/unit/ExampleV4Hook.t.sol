@@ -634,6 +634,100 @@ contract ExampleV4HookTest is HookTestBase {
         assertEq(s.cumulativeBuyVolume, 0);
     }
 
+    function test_directSwapVolumeClassificationUsesArtTokenDeltaSign_artCurrency0() public {
+        (Currency c0,) = _sorted(address(tokenA), address(tokenB));
+        address art = Currency.unwrap(c0);
+        (ExampleV4Hook hook, PoolKey memory key,) = _boundPool(art, 0);
+        assertTrue(hook.artTokenIsCurrency0());
+
+        vm.prank(address(manager));
+        hook.afterSwap(
+            address(swapRouter),
+            key,
+            SwapParams({
+                zeroForOne: false,
+                amountSpecified: -1e15,
+                sqrtPriceLimitX96: TickMath.MAX_SQRT_PRICE - 1
+            }),
+            toBalanceDelta(5 ether, -1 ether),
+            ""
+        );
+
+        IExampleHook.MarketState memory afterBuy = hook.getMarketState();
+        assertEq(
+            afterBuy.cumulativeBuyVolume, 5 ether, "positive currency0 art delta is buy volume"
+        );
+        assertEq(
+            afterBuy.cumulativeSellVolume, 0, "positive currency0 art delta is not sell volume"
+        );
+
+        vm.prank(address(manager));
+        hook.afterSwap(
+            address(swapRouter),
+            key,
+            SwapParams({
+                zeroForOne: true,
+                amountSpecified: 1e15,
+                sqrtPriceLimitX96: TickMath.MIN_SQRT_PRICE + 1
+            }),
+            toBalanceDelta(-3 ether, 1 ether),
+            ""
+        );
+
+        IExampleHook.MarketState memory afterSell = hook.getMarketState();
+        assertEq(afterSell.cumulativeBuyVolume, 5 ether, "sell must not change buy volume");
+        assertEq(
+            afterSell.cumulativeSellVolume, 3 ether, "negative currency0 art delta is sell volume"
+        );
+    }
+
+    function test_directSwapVolumeClassificationUsesArtTokenDeltaSign_artCurrency1() public {
+        (, Currency c1) = _sorted(address(tokenA), address(tokenB));
+        address art = Currency.unwrap(c1);
+        (ExampleV4Hook hook, PoolKey memory key,) = _boundPool(art, 0);
+        assertFalse(hook.artTokenIsCurrency0());
+
+        vm.prank(address(manager));
+        hook.afterSwap(
+            address(swapRouter),
+            key,
+            SwapParams({
+                zeroForOne: true,
+                amountSpecified: -1e15,
+                sqrtPriceLimitX96: TickMath.MIN_SQRT_PRICE + 1
+            }),
+            toBalanceDelta(-1 ether, 7 ether),
+            ""
+        );
+
+        IExampleHook.MarketState memory afterBuy = hook.getMarketState();
+        assertEq(
+            afterBuy.cumulativeBuyVolume, 7 ether, "positive currency1 art delta is buy volume"
+        );
+        assertEq(
+            afterBuy.cumulativeSellVolume, 0, "positive currency1 art delta is not sell volume"
+        );
+
+        vm.prank(address(manager));
+        hook.afterSwap(
+            address(swapRouter),
+            key,
+            SwapParams({
+                zeroForOne: false,
+                amountSpecified: 1e15,
+                sqrtPriceLimitX96: TickMath.MAX_SQRT_PRICE - 1
+            }),
+            toBalanceDelta(1 ether, -4 ether),
+            ""
+        );
+
+        IExampleHook.MarketState memory afterSell = hook.getMarketState();
+        assertEq(afterSell.cumulativeBuyVolume, 7 ether, "sell must not change buy volume");
+        assertEq(
+            afterSell.cumulativeSellVolume, 4 ether, "negative currency1 art delta is sell volume"
+        );
+    }
+
     function test_liquidityObservationIncrementsCounter() public {
         (ExampleV4Hook hook, PoolKey memory key,) = _boundPool(address(tokenA), 0);
         _addLiquidity(key, -600, 600, 1e21);
