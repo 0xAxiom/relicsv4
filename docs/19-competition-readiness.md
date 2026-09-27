@@ -290,6 +290,9 @@ This writes:
   `status: reference-only-not-live-verified`, `competitionRules: null`, and `liveCheckedAt: null`
   until a human verifies current public sources.
 - `output/hook-readiness/latest/hook-readiness.md` — a human-readable copy of the same evidence.
+  It includes a `Local evidence files` section naming every generated JSON/Markdown file in the
+  packet, and the checker rejects markdown that omits one, so a reviewer can see when a draft has
+  been detached from the rest of the local bundle.
 - `output/hook-readiness/latest/hooklist-local-draft.json` — a local Hooklist intake draft with
   deployment fields deliberately left null and `liveUpstreamSchemaChecked: false` until a human
   verifies the current public Hooklist schema and issue template.

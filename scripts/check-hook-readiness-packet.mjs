@@ -408,6 +408,10 @@ expectRequiredBeforeExternalUse(
 
 expect(markdown.includes('Status: **not-submitted**'), 'markdown must show not-submitted status');
 expect(markdown.includes('This packet is not an audit'), 'markdown must include caveat');
+expect(markdown.includes('## Local evidence files'), 'markdown must include local evidence files section');
+for (const file of requiredFiles) {
+  expect(markdown.includes(`\`${file}\``), `markdown local evidence files must include ${file}`);
+}
 expect(markdown.includes('## External review checklist'), 'markdown must include external review checklist section');
 expect(markdown.includes('## Upstream review references'), 'markdown must include upstream review references section');
 expect(markdown.includes(expectedUpstreamReviewReferences.hooklistRepository), 'markdown must include Hooklist repository reference');

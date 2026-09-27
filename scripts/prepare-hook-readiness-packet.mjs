@@ -263,6 +263,13 @@ const changedFiles = [
   ...gitDiffCachedNameOnly.stdout.trim().split('\n'),
   ...gitLsUntracked.stdout.trim().split('\n'),
 ].filter(Boolean);
+const localEvidenceFiles = [
+  'release-evidence.json',
+  'hook-readiness.md',
+  'hooklist-local-draft.json',
+  'competition-local-draft.json',
+  'routing-local-draft.json',
+];
 
 const externalReviewChecklist = [
   {
@@ -415,13 +422,7 @@ const competitionDraft = {
   signingOrPaymentRequired: null,
   note:
     'Melted flagged a $10,000 Uniswap v4 hook competition, but this local packet does not verify live competition rules or claim eligibility. Populate these fields only from current official public sources during human review.',
-  localEvidenceFiles: [
-    'release-evidence.json',
-    'hook-readiness.md',
-    'hooklist-local-draft.json',
-    'competition-local-draft.json',
-    'routing-local-draft.json',
-  ],
+  localEvidenceFiles,
   requiredBeforeExternalUse: [
     'Verify live competition rules from official public sources: URL, access date, allowed chains, deadline, judging criteria, submission destination, required artifacts, licensing, and unaudited-example eligibility.',
     'Record whether deployment, signing, payment, or account submission is required; those actions need explicit human authorization and stay outside this autonomous packet generator.',
@@ -452,13 +453,7 @@ const routingDraft = {
     expectedMask: hookRisk?.expectedMask ?? null,
     actualMask: hookRisk?.actualMask ?? null,
   },
-  localEvidenceFiles: [
-    'release-evidence.json',
-    'hook-readiness.md',
-    'hooklist-local-draft.json',
-    'competition-local-draft.json',
-    'routing-local-draft.json',
-  ],
+  localEvidenceFiles,
   requiredBeforeExternalUse: [
     'Re-check the current routing intake destination and questions from public sources.',
     'Attach deployment manifest, source verification, runtime code hash, and proxy/upgrade checks for the actual hook.',
@@ -496,8 +491,9 @@ const upstreamReviewReferenceLines = [
   `- Competition rules: ${upstreamReviewReferences.competitionRules ?? 'not verified'}`,
   `- Live checked at: ${upstreamReviewReferences.liveCheckedAt ?? 'not checked'}`,
 ].join('\n');
+const localEvidenceFileLines = localEvidenceFiles.map((file) => `- \`${file}\``).join('\n');
 
-const markdown = `# Hook readiness packet\n\nGenerated: ${packet.generatedAt}\n\nStatus: **${packet.submissionStatus}**\n\nScope: ${packet.scope}\n\n> ${packet.caveat}\n\n## Repository snapshot\n\n- Git HEAD: \`${packet.git.head}\`\n- Origin: \`${packet.git.origin}\`\n- Hook source: \`${relative(repoRoot, hookSourcePath)}\`\n- Hook source SHA-256: \`${packet.hookSourceSha256}\`\n\n### Worktree status\n\n\`\`\`text\n${packet.git.status || '(clean)'}\n\`\`\`\n\n### Changed/untracked files at packet time\n\n${changedFileLines}\n\n## Hook risk summary\n\n${hookRiskLines}\n\n## Summary\n\n- Overall pass: ${packet.summary.pass ? 'yes' : 'no'}\n- Commands passed: ${packet.summary.passed}\n- Commands failed: ${packet.summary.failed}\n- Full suite included: ${packet.summary.fullSuiteIncluded ? 'yes' : 'no'}\n\n## Upstream review references\n\n${upstreamReviewReferenceLines}\n\n> ${upstreamReviewReferences.note}\n\n## External review checklist\n\n${externalReviewChecklistLines}\n\n## Command evidence\n\n${results
+const markdown = `# Hook readiness packet\n\nGenerated: ${packet.generatedAt}\n\nStatus: **${packet.submissionStatus}**\n\nScope: ${packet.scope}\n\n> ${packet.caveat}\n\n## Repository snapshot\n\n- Git HEAD: \`${packet.git.head}\`\n- Origin: \`${packet.git.origin}\`\n- Hook source: \`${relative(repoRoot, hookSourcePath)}\`\n- Hook source SHA-256: \`${packet.hookSourceSha256}\`\n\n### Worktree status\n\n\`\`\`text\n${packet.git.status || '(clean)'}\n\`\`\`\n\n### Changed/untracked files at packet time\n\n${changedFileLines}\n\n## Hook risk summary\n\n${hookRiskLines}\n\n## Summary\n\n- Overall pass: ${packet.summary.pass ? 'yes' : 'no'}\n- Commands passed: ${packet.summary.passed}\n- Commands failed: ${packet.summary.failed}\n- Full suite included: ${packet.summary.fullSuiteIncluded ? 'yes' : 'no'}\n\n## Local evidence files\n\n${localEvidenceFileLines}\n\n## Upstream review references\n\n${upstreamReviewReferenceLines}\n\n> ${upstreamReviewReferences.note}\n\n## External review checklist\n\n${externalReviewChecklistLines}\n\n## Command evidence\n\n${results
   .map(
     (result) =>
       `### ${result.id}\n\n- Command: \`${result.command}\`\n- Why: ${result.why}\n- Exit: ${result.status}${result.signal ? ` (${result.signal})` : ''}\n- Pass: ${result.pass ? 'yes' : 'no'}\n\n#### stdout${fence(result.stdout)}\n#### stderr${fence(result.stderr)}`,
