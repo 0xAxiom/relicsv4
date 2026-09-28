@@ -14,6 +14,16 @@ const hookSourceSha256 = createHash('sha256').update(hookSource).digest('hex');
 const gitHead = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: repoRoot, encoding: 'utf8' }).stdout.trim();
 const tempRoot = mkdtempSync(join(tmpdir(), 'relics-hook-readiness-packet-'));
 
+function gitLines(commandArgs) {
+  return spawnSync('git', commandArgs, { cwd: repoRoot, encoding: 'utf8' }).stdout.trim().split('\n').filter(Boolean);
+}
+
+const currentChangedFiles = [
+  ...gitLines(['diff', '--name-only']),
+  ...gitLines(['diff', '--cached', '--name-only']),
+  ...gitLines(['ls-files', '--others', '--exclude-standard']),
+];
+
 function basePacket() {
   const generatedAt = new Date('2026-01-01T00:00:00.000Z').toISOString();
   const evidence = {
@@ -22,7 +32,7 @@ function basePacket() {
     repository: 'relics-v4-starter',
     hook: 'src/ExampleV4Hook.sol',
     hookSourceSha256,
-    git: { head: gitHead, origin: 'https://github.com/0xAxiom/relicsv4.git', status: '## main...origin/main', changedFiles: [] },
+    git: { head: gitHead, origin: 'https://github.com/0xAxiom/relicsv4.git', status: '## main...origin/main', changedFiles: currentChangedFiles },
     toolVersions: {
       node: { command: `${process.execPath} --version`, status: 0, version: process.version },
       npm: { command: 'npm --version', status: 0, version: '10.0.0' },
@@ -257,6 +267,14 @@ const fixtures = [
     },
     shouldPass: false,
     mustInclude: 'Git HEAD must match the current checkout',
+  },
+  {
+    name: 'stale-changed-files-rejected',
+    mutate: (packet) => {
+      packet.evidence.git.changedFiles = ['docs/stale-local-change.md'];
+    },
+    shouldPass: false,
+    mustInclude: 'release evidence changedFiles must match the current checkout',
   },
   {
     name: 'stale-hook-source-hash-rejected',

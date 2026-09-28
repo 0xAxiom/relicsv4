@@ -314,8 +314,8 @@ This writes:
 that the packet still says `submissionStatus: not-submitted`, keeps deployment identifiers null,
 preserves the Hooklist/routing separation, carries the full required command evidence set with
 stable command ids, records ISO `startedAt` / `finishedAt` timestamps for every command with no
-inverted intervals, pins the local hook mask to `0x1440`, matches the current checkout's Git HEAD
-and `src/ExampleV4Hook.sol` SHA-256, requires the recorded origin remote to be the
+inverted intervals, pins the local hook mask to `0x1440`, matches the current checkout's Git HEAD,
+current changed-file set, and `src/ExampleV4Hook.sol` SHA-256, requires the recorded origin remote to be the
 `0xAxiom/relicsv4` mirror rather than an upstream/reference checkout, records non-empty local
 Node/npm/Forge/git versions, keeps competition-rule fields and routing-intake fields
 `not-verified` / null until backed by current public sources and deployed-hook evidence, and scans the
@@ -324,10 +324,12 @@ audit, deployment, routing approval, competition eligibility, competition accept
 unsupported status claims from local-only evidence.
 The generated-packet scan is specifically there to avoid endorsement claims, avoid guarantees, avoid
 production-readiness claims, avoid allowlisting claims, and avoid LP burning wording. If the hook
-source or commit moves, regenerate the packet instead of reusing stale command output.
+source, commit, or local changed-file set moves, regenerate the packet instead of reusing stale
+command output.
 
 `npm run hook:readiness:fixtures` fixture-tests the packet checker itself against temporary local
-packets. The valid local packet must pass, while stale Git/source hashes, wrong origin remotes,
+packets. The valid local packet must pass, while stale Git/source hashes, stale changed-file lists,
+wrong origin remotes,
 missing required command evidence, duplicate command identifiers, full-suite flags without matching
 `forge test` evidence, missing or inverted command timestamps, missing tool-version evidence, return-delta drift, deployment claims,
 Hooklist/routing conflation, unsourced

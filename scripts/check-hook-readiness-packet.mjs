@@ -60,6 +60,29 @@ const currentGitHead = spawnSync('git', ['rev-parse', 'HEAD'], {
   encoding: 'utf8',
 }).stdout?.trim();
 
+function gitLines(commandArgs) {
+  return spawnSync('git', commandArgs, {
+    cwd: repoRoot,
+    encoding: 'utf8',
+  }).stdout.trim().split('\n').filter(Boolean);
+}
+
+const currentChangedFiles = [
+  ...gitLines(['diff', '--name-only']),
+  ...gitLines(['diff', '--cached', '--name-only']),
+  ...gitLines(['ls-files', '--others', '--exclude-standard']),
+];
+
+function sortedUnique(values) {
+  return [...new Set(values)].sort();
+}
+
+function sameStringSet(a, b) {
+  const left = sortedUnique(a ?? []);
+  const right = sortedUnique(b ?? []);
+  return left.length === right.length && left.every((value, index) => value === right[index]);
+}
+
 const errors = [];
 function expect(condition, message) {
   if (!condition) errors.push(message);
@@ -271,6 +294,10 @@ expect(evidence.submissionStatus === 'not-submitted', 'release evidence must rem
 expect(evidence.scope === 'local-readiness-evidence-only', 'release evidence scope must stay local-only');
 expect(evidence.summary?.pass === true, 'release evidence summary must pass before packet is reusable');
 expect(evidence.git?.head === currentGitHead, 'release evidence Git HEAD must match the current checkout; regenerate the packet');
+expect(
+  sameStringSet(evidence.git?.changedFiles, currentChangedFiles),
+  `release evidence changedFiles must match the current checkout; regenerate the packet (expected ${JSON.stringify(sortedUnique(currentChangedFiles))}, got ${JSON.stringify(sortedUnique(evidence.git?.changedFiles ?? []))})`,
+);
 expect(
   expectedOriginUrls.has(evidence.git?.origin),
   'release evidence origin must match the 0xAxiom/relicsv4 mirror; regenerate the packet in the mirror checkout',
