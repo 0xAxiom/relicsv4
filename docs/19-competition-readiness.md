@@ -86,30 +86,32 @@ The script parses `src/ExampleV4Hook.sol`, extracts `getHookPermissions()`, and 
     hide behind a renamed bytes parameter,
 17. callback sender/router address parameters stay unnamed, so a future router/user identity
     dependency cannot hide behind a renamed first address parameter,
-18. no observation hot path reads `msg.sender` or a router `sender` value for identity/routing,
-19. no `for` / `while` / `do` loop signal appears inside observation callbacks or `_evolveState`,
-20. `_evolveState` remains `internal pure`, so the customizable market-mapping seam cannot read live chain state directly,
-21. `_evolveState` is located and included in the hot-path scan, so the customizable mapping seam cannot quietly add loops, token settlement, sender identity, block randomness, contract creation, inline assembly, or unreviewed external-call dependencies,
-22. one-shot canonical pool binding rejects zero pool ids, duplicate or inverted currency order,
+18. the `afterSwap` `SwapParams` parameter stays unnamed, so buy/sell classification cannot drift
+    from final `BalanceDelta` into router intent fields such as `zeroForOne` or `amountSpecified`,
+19. no observation hot path reads `msg.sender` or a router `sender` value for identity/routing,
+20. no `for` / `while` / `do` loop signal appears inside observation callbacks or `_evolveState`,
+21. `_evolveState` remains `internal pure`, so the customizable market-mapping seam cannot read live chain state directly,
+22. `_evolveState` is located and included in the hot-path scan, so the customizable mapping seam cannot quietly add loops, token settlement, sender identity, block randomness, contract creation, inline assembly, or unreviewed external-call dependencies,
+23. one-shot canonical pool binding rejects zero pool ids, duplicate or inverted currency order,
     missing art-token pairs, mismatched PoolId values, and zero expected opening price before any
     binding state is written,
-23. every enabled observation callback still calls `_validatePoolKey(key)`,
-24. every enabled observation callback still performs that PoolKey validation before any observation
+24. every enabled observation callback still calls `_validatePoolKey(key)`,
+25. every enabled observation callback still performs that PoolKey validation before any observation
     read, event emission, or market-state write,
-25. swap and liquidity observation callbacks still read the current tick from
+26. swap and liquidity observation callbacks still read the current tick from
     `poolManager.getSlot0(key.toId())`, and only after the full PoolKey has been validated, so a
     fork cannot quietly replace live pool price with a stale fixture or constant,
-26. `_validatePoolKey` itself still pins the full canonical identity: `key.hooks == address(this)`,
+27. `_validatePoolKey` itself still pins the full canonical identity: `key.hooks == address(this)`,
     the bound-state flag, `key.toId() == canonicalPoolId`, both currencies, fee, and tick spacing,
-27. `_validatePoolKey` rejects the wrong `hooks` field before deriving or accepting a PoolId, so a
+28. `_validatePoolKey` rejects the wrong `hooks` field before deriving or accepting a PoolId, so a
     stale hand-copied PoolId cannot bypass the hook-address identity check,
-28. `afterInitialize` still rejects an unexpected opening `sqrtPriceX96` / tick before writing market state,
-29. `afterInitialize` still returns `BaseHook.afterInitialize.selector`, so selector drift cannot
+29. `afterInitialize` still rejects an unexpected opening `sqrtPriceX96` / tick before writing market state,
+30. `afterInitialize` still returns `BaseHook.afterInitialize.selector`, so selector drift cannot
     silently break the initialization callback while the permission bit remains enabled,
-30. `afterSwap` and `afterAddLiquidity` still return zero deltas,
-31. the hook source does not declare public/external callback implementations that could bypass
+31. `afterSwap` and `afterAddLiquidity` still return zero deltas,
+32. the hook source does not declare public/external callback implementations that could bypass
     `BaseHook`'s PoolManager-gated wrappers, and
-32. the permission risk score remains in the low self-review band.
+33. the permission risk score remains in the low self-review band.
 
 It also emits a composite source-risk score using the v4 security-foundations categories:
 permissions, callback external-call surface, mutable-state complexity, upgradeability/admin-control
@@ -198,12 +200,12 @@ synthetic missing BaseHook inheritance, synthetic constructor PoolManager wiring
 synthetic public/external hook callback entrypoints that would bypass `BaseHook`'s PoolManager-gated wrappers,
 synthetic PoolManager accounting calls,
 synthetic hot-path contract creation, synthetic hot-path inline assembly,
-synthetic hookData dependence, synthetic named hook-data callback parameters, synthetic named callback sender/router parameters, synthetic sender-identity dependence, synthetic callback loops,
+synthetic hookData dependence, synthetic named hook-data callback parameters, synthetic named callback sender/router parameters, synthetic named afterSwap params parameters, synthetic sender-identity dependence, synthetic callback loops,
 synthetic `_evolveState` loops, synthetic `_evolveState` non-pure signatures, synthetic `_evolveState` external-call dependencies, synthetic low-level call-with-value / `staticcall` / `callcode` dependencies, missing PoolKey
 validation, late PoolKey validation after an observation read, missing or pre-validation current-tick reads, missing `_validatePoolKey` canonical identity checks, late hook-address checks inside `_validatePoolKey`, missing or late initial-price validation, wrong `afterInitialize` selector returns, and non-zero observation callback deltas must fail with the expected reason. This keeps
 the local competition/readiness gate honest: it is not enough for the happy-path source to pass; the
 guard itself has to prove it catches permission, authorization, entropy, runtime-control,
-token-accounting, routing-data, sender-identity, boundedness, customizable mapping drift,
+token-accounting, routing-data, swap-intent, sender-identity, boundedness, customizable mapping drift,
 pool-validation, current-tick observation drift, opening-price guard drift, selector drift, assembly-obfuscation drift, and zero-delta drift across the whole v4 flag matrix called out by the v4 security
 checklist.
 

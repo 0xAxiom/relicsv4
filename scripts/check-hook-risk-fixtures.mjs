@@ -314,6 +314,19 @@ const fixtures = [
     mustInclude: 'named callback sender/router parameter detected',
   },
   {
+    name: 'named-after-swap-params-rejected',
+    path: writeFixture(
+      'named-after-swap-params-rejected',
+      mutateOnce(
+        'named afterSwap params guard',
+        '        SwapParams calldata,\n        BalanceDelta delta,',
+        '        SwapParams calldata params,\n        BalanceDelta delta,',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'named afterSwap params parameter detected',
+  },
+  {
     name: 'callback-sender-identity-rejected',
     path: writeFixture(
       'callback-sender-identity-rejected',
