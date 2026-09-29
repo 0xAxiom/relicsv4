@@ -175,6 +175,12 @@ claims without live rules, missing rules-page digests, missing reviewed-section 
 human access, future or stale access dates, missing required artifacts, deployment/signing
 requirements without explicit external-action notes, and approval wording.
 
+`npm run hook:readiness:check` validates the generated local packet before anyone reuses it. It
+fails closed unless the packet matches the current Git HEAD, changed-file set, mirror origin, hook
+source hash, command evidence, caveats, upstream-review boundaries, and synchronized `generatedAt`
+stamps across the Hooklist, competition, and routing drafts. This prevents a fresh-looking bundle
+from mixing drafts generated from different runs.
+
 `npm run hook:readiness:workflow` guards the GitHub Actions boundary for this packet. It parses
 `.github/workflows/hook-readiness.yml` and fails closed unless the workflow remains read-only,
 keeps the local-only evidence caveat, pins explicit bounded job timeouts for the static and Foundry

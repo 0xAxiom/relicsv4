@@ -294,6 +294,30 @@ const fixtures = [
     mustInclude: 'release evidence origin must match the 0xAxiom/relicsv4 mirror',
   },
   {
+    name: 'stale-hooklist-generated-at-rejected',
+    mutate: (packet) => {
+      packet.hooklistDraft.generatedAt = '2025-01-01T00:00:00.000Z';
+    },
+    shouldPass: false,
+    mustInclude: 'hooklist draft generatedAt must match release evidence generatedAt',
+  },
+  {
+    name: 'stale-competition-generated-at-rejected',
+    mutate: (packet) => {
+      packet.competitionDraft.generatedAt = '2025-01-01T00:00:00.000Z';
+    },
+    shouldPass: false,
+    mustInclude: 'competition draft generatedAt must match release evidence generatedAt',
+  },
+  {
+    name: 'stale-routing-generated-at-rejected',
+    mutate: (packet) => {
+      packet.routingDraft.generatedAt = '2025-01-01T00:00:00.000Z';
+    },
+    shouldPass: false,
+    mustInclude: 'routing draft generatedAt must match release evidence generatedAt',
+  },
+  {
     name: 'missing-required-command-rejected',
     mutate: (packet) => {
       packet.evidence.commands = packet.evidence.commands.filter((command) => command.id !== 'public-export-manifest');

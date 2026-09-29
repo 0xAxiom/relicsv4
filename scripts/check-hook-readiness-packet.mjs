@@ -364,6 +364,7 @@ expect(
 );
 
 expect(hooklistDraft.submissionStatus === 'not-submitted', 'hooklist draft must remain not-submitted');
+expect(hooklistDraft.generatedAt === evidence.generatedAt, 'hooklist draft generatedAt must match release evidence generatedAt');
 expect(hooklistDraft.destination === 'human-reviewed-hooklist-intake-only', 'hooklist draft must stay separate from competition and routing intake');
 expect(hooklistDraft.liveUpstreamSchemaChecked === false, 'hooklist draft must require live upstream schema re-check');
 expectUpstreamReviewReferences(hooklistDraft.upstreamReviewReferences, 'hooklist draft');
@@ -376,6 +377,7 @@ expect(hooklistDraft.propertiesForHumanReview?.upgradeable !== false, 'hooklist 
 expect(hooklistDraft.competitionRulesIntake === undefined, 'hooklist draft must not carry competition rules intake fields');
 
 expect(competitionDraft.submissionStatus === 'not-submitted', 'competition draft must remain not-submitted');
+expect(competitionDraft.generatedAt === evidence.generatedAt, 'competition draft generatedAt must match release evidence generatedAt');
 expect(competitionDraft.destination === 'human-reviewed-competition-intake-only', 'competition draft must stay separate from Hooklist and routing intake');
 expectUpstreamReviewReferences(competitionDraft.upstreamReviewReferences, 'competition draft');
 expect(competitionDraft.hookSourceSha256 === evidence.hookSourceSha256, 'competition draft hook source hash must match release evidence');
@@ -410,6 +412,7 @@ expectRequiredBeforeExternalUse(
 );
 
 expect(routingDraft.submissionStatus === 'not-submitted', 'routing draft must remain not-submitted');
+expect(routingDraft.generatedAt === evidence.generatedAt, 'routing draft generatedAt must match release evidence generatedAt');
 expect(routingDraft.destination === 'human-reviewed-routing-intake-only', 'routing draft must stay separate from Hooklist/competition intake');
 expect(routingDraft.liveRoutingIntakeChecked === false, 'routing draft must require live routing intake re-check');
 expectUpstreamReviewReferences(routingDraft.upstreamReviewReferences, 'routing draft');
