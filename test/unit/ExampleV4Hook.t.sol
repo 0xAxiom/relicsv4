@@ -18,6 +18,7 @@ import {
 } from "@uniswap/v4-core/src/types/BalanceDelta.sol";
 import { SwapParams, ModifyLiquidityParams } from "@uniswap/v4-core/src/types/PoolOperation.sol";
 import { BaseHook } from "@openzeppelin/uniswap-hooks/src/base/BaseHook.sol";
+import { IPoolManager } from "@uniswap/v4-core/src/interfaces/IPoolManager.sol";
 
 contract ExampleV4HookTest is HookTestBase {
     uint256 internal constant AFTER_INITIALIZE_CALLBACK_GAS_CEILING = 100_000;
@@ -33,6 +34,18 @@ contract ExampleV4HookTest is HookTestBase {
         tokenB = new MintableERC20("Quote", "QUOTE");
     }
 
+    function deployHookWithSalt(
+        bytes32 salt,
+        IPoolManager poolManager,
+        address artToken,
+        address initialOwner
+    )
+        external
+        returns (ExampleV4Hook)
+    {
+        return new ExampleV4Hook{ salt: salt }(poolManager, artToken, initialOwner);
+    }
+
     // ---- address flags ----
 
     function test_plainDeployWithWrongFlagsReverts() public {
@@ -40,6 +53,24 @@ contract ExampleV4HookTest is HookTestBase {
         // constructor validation must reject it. This is the "hook address encodes flags" lesson.
         vm.expectRevert();
         new ExampleV4Hook(manager, address(tokenA), address(this));
+    }
+
+    function test_minedDeployRejectsZeroPoolManager() public {
+        // Mine the exact constructor args so this proves the explicit zero-address guard, not just
+        // BaseHook's address-bit validation. A zero PoolManager would make caller verification
+        // meaningless because every hook wrapper compares msg.sender to the stored PoolManager.
+        (, bytes32 salt) =
+            _mineHookAddress(IPoolManager(address(0)), address(tokenA), address(this));
+        vm.expectRevert(ExampleV4Hook.ZeroAddress.selector);
+        this.deployHookWithSalt(salt, IPoolManager(address(0)), address(tokenA), address(this));
+    }
+
+    function test_minedDeployRejectsZeroArtToken() public {
+        // Same exact-init-code mining rule: constructor safety checks should fail even when the
+        // CREATE2 address has valid hook bits.
+        (, bytes32 salt) = _mineHookAddress(manager, address(0), address(this));
+        vm.expectRevert(ExampleV4Hook.ZeroAddress.selector);
+        this.deployHookWithSalt(salt, manager, address(0), address(this));
     }
 
     function test_minedHookHasExactFlagBits() public {

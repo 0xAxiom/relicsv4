@@ -39,11 +39,36 @@ abstract contract HookTestBase is Test {
     /// @dev Mine a CREATE2 salt whose address carries exactly the 0x1440 permission bits, then
     /// deploy the hook to it. `artToken` must be one of the two pool currencies.
     function _mineAndDeployHook(address artToken) internal returns (ExampleV4Hook hook) {
-        bytes memory args = abi.encode(manager, artToken, address(this));
-        (address predicted, bytes32 salt) =
-            HookMiner.find(address(this), HOOK_FLAGS, type(ExampleV4Hook).creationCode, args);
-        hook = new ExampleV4Hook{ salt: salt }(manager, artToken, address(this));
+        hook = _mineAndDeployHook(manager, artToken, address(this));
+    }
+
+    /// @dev Variant used by constructor-guard tests. The permission bits depend on constructor
+    /// args too, so every argument set must be mined against the exact init code it deploys.
+    function _mineAndDeployHook(
+        IPoolManager poolManager,
+        address artToken,
+        address initialOwner
+    )
+        internal
+        returns (ExampleV4Hook hook)
+    {
+        (address predicted, bytes32 salt) = _mineHookAddress(poolManager, artToken, initialOwner);
+        hook = new ExampleV4Hook{ salt: salt }(poolManager, artToken, initialOwner);
         require(address(hook) == predicted, "hook address mismatch");
+    }
+
+    function _mineHookAddress(
+        IPoolManager poolManager,
+        address artToken,
+        address initialOwner
+    )
+        internal
+        view
+        returns (address predicted, bytes32 salt)
+    {
+        bytes memory args = abi.encode(poolManager, artToken, initialOwner);
+        (predicted, salt) =
+            HookMiner.find(address(this), HOOK_FLAGS, type(ExampleV4Hook).creationCode, args);
     }
 
     /// @dev Sort two token addresses into (currency0, currency1) as v4 requires (ascending).
