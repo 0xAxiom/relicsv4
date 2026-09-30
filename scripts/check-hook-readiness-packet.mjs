@@ -256,6 +256,8 @@ const expectedCommandsById = new Map([
 const commandsById = new Map((evidence.commands ?? []).map((command) => [command.id, command]));
 const commandIds = (evidence.commands ?? []).map((command) => command.id);
 const duplicateCommandIds = commandIds.filter((id, index) => commandIds.indexOf(id) !== index);
+const actualPassedCommandCount = (evidence.commands ?? []).filter((command) => command.pass === true).length;
+const actualFailedCommandCount = (evidence.commands ?? []).filter((command) => command.pass !== true).length;
 const externalReviewChecklist = evidence.externalReviewChecklist ?? [];
 const externalReviewChecklistById = new Map(externalReviewChecklist.map((entry) => [entry.id, entry]));
 const externalReviewChecklistIds = externalReviewChecklist.map((entry) => entry.id);
@@ -293,6 +295,18 @@ function expectRequiredBeforeExternalUse(entries, label, expectedFragments) {
 expect(evidence.submissionStatus === 'not-submitted', 'release evidence must remain not-submitted');
 expect(evidence.scope === 'local-readiness-evidence-only', 'release evidence scope must stay local-only');
 expect(evidence.summary?.pass === true, 'release evidence summary must pass before packet is reusable');
+expect(
+  evidence.summary?.passed === actualPassedCommandCount,
+  `release evidence summary.passed must equal actual passing command count (expected ${actualPassedCommandCount}, got ${evidence.summary?.passed})`,
+);
+expect(
+  evidence.summary?.failed === actualFailedCommandCount,
+  `release evidence summary.failed must equal actual failing command count (expected ${actualFailedCommandCount}, got ${evidence.summary?.failed})`,
+);
+expect(
+  evidence.summary?.passed + evidence.summary?.failed === (evidence.commands ?? []).length,
+  'release evidence summary passed+failed counts must equal command evidence length',
+);
 expect(evidence.git?.head === currentGitHead, 'release evidence Git HEAD must match the current checkout; regenerate the packet');
 expect(
   sameStringSet(evidence.git?.changedFiles, currentChangedFiles),

@@ -327,6 +327,22 @@ const fixtures = [
     mustInclude: 'release evidence must include required command id public-export-manifest',
   },
   {
+    name: 'summary-command-count-drift-rejected',
+    mutate: (packet) => {
+      packet.evidence.summary.passed += 1;
+    },
+    shouldPass: false,
+    mustInclude: 'release evidence summary.passed must equal actual passing command count',
+  },
+  {
+    name: 'summary-failed-count-drift-rejected',
+    mutate: (packet) => {
+      packet.evidence.summary.failed = 1;
+    },
+    shouldPass: false,
+    mustInclude: 'release evidence summary.failed must equal actual failing command count',
+  },
+  {
     name: 'duplicate-command-id-rejected',
     mutate: (packet) => {
       packet.evidence.commands.push({ ...packet.evidence.commands[0], command: 'npm run public-claims' });
