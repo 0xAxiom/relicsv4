@@ -9,8 +9,8 @@ The safe default is: **prepare facts locally; submit nothing automatically.**
 
 CI mirrors that boundary in `.github/workflows/hook-readiness.yml`: it runs the local hook-risk,
 gas-ceiling, hook-permission-docs drift, MarketState/web-ABI drift, competition-rules intake,
-readiness-fixture, workflow-fixture, public-claims, docs-link, public-export-manifest, focused
-hook-test, and gas-report gates with no secrets and no submission/deployment step. A green workflow is evidence
+readiness-fixture, workflow-fixture, public-claims, docs-link, public-export-manifest, secret-scan,
+focused hook-test, and gas-report gates with no secrets and no submission/deployment step. A green workflow is evidence
 that the local gates still hold; it is not a listing, routing approval, audit, competition
 submission, or competition acceptance.
 
@@ -57,6 +57,7 @@ npm run public-claims:fixtures
 npm run docs:links
 npm run docs:links:fixtures
 npm run manifest:check
+npm run secrets:scan
 ```
 
 The script parses `src/ExampleV4Hook.sol`, extracts `getHookPermissions()`, and fails closed unless:
@@ -185,7 +186,7 @@ from mixing drafts generated from different runs.
 `.github/workflows/hook-readiness.yml` and fails closed unless the workflow remains read-only,
 keeps the local-only evidence caveat, pins explicit bounded job timeouts for the static and Foundry
 evidence jobs, disables persisted checkout credentials in every checkout step, runs the required
-static/docs/Foundry gates, and contains no secret context, broadcast deploy, private-key,
+static/docs/secret-scan/Foundry gates, and contains no secret context, broadcast deploy, private-key,
 package-publish, GitHub-write, artifact-upload, privileged `pull_request_target`, or submission signals.
 This keeps the CI witness from drifting into deployment or external-submission behavior.
 

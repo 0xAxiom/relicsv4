@@ -64,6 +64,8 @@ jobs:
         run: npm run docs:links:fixtures
       - name: public export manifest freshness
         run: npm run manifest:check
+      - name: secret scan
+        run: npm run secrets:scan
 
   foundry-hook-evidence:
     runs-on: ubuntu-latest

@@ -42,6 +42,7 @@ const requiredSnippets = [
   'npm run docs:links',
   'npm run docs:links:fixtures',
   'npm run manifest:check',
+  'npm run secrets:scan',
   'forge build',
   'forge test --match-contract ExampleV4HookTest',
   'forge test --match-contract ExampleV4HookTest --gas-report',
@@ -89,6 +90,7 @@ const exactRunCommands = new Set(runLines.map(({ line }) => line.replace(/^run:\
 const requiredExactRunCommands = [
   'npm run competition:rules',
   'npm run competition:rules:fixtures',
+  'npm run secrets:scan',
 ];
 for (const command of requiredExactRunCommands) {
   expect(exactRunCommands.has(command), `workflow must include exact run command ${JSON.stringify(command)}`);

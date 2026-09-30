@@ -76,6 +76,8 @@ jobs:
         run: npm run docs:links:fixtures
       - name: public export manifest freshness
         run: npm run manifest:check
+      - name: secret scan
+        run: npm run secrets:scan
 
   foundry-hook-evidence:
     runs-on: ubuntu-latest
@@ -149,6 +151,12 @@ const fixtures = [
     body: validWorkflow.replace('      - name: public export manifest freshness\n        run: npm run manifest:check\n', ''),
     shouldPass: false,
     mustInclude: 'workflow must include "npm run manifest:check"',
+  },
+  {
+    name: 'missing-secret-scan-rejected',
+    body: validWorkflow.replace('      - name: secret scan\n        run: npm run secrets:scan\n', ''),
+    shouldPass: false,
+    mustInclude: 'workflow must include exact run command "npm run secrets:scan"',
   },
   {
     name: 'missing-competition-rules-guard-rejected',
