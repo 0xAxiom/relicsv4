@@ -476,7 +476,7 @@
     },
     {
       "path": "docs/19-competition-readiness.md",
-      "sha256": "1181ec7d9f8f677ccd0b9a51da7f8faf2834140c7a4885b34b8f9c06931755e0",
+      "sha256": "3b9755c0fa291f04803af4a4fb912fa8030393b46cf44234f90ef31201576526",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
@@ -686,14 +686,14 @@
     },
     {
       "path": "scripts/check-hook-risk-fixtures.mjs",
-      "sha256": "a7f8e190f9ff4a186b82e59f5fc4fad6039646f797ae491a2cef912f5e4b260c",
+      "sha256": "1d14fd5b8f0dd0a0e18104995d2b911f521b75481f069c3718377e0d97aef503",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
     },
     {
       "path": "scripts/check-hook-risk.mjs",
-      "sha256": "ec03e2aba7b694434a0f05826f68aa94ed41bb894e4bced61e1d2dc3eaae7154",
+      "sha256": "73def0b6e376b60c5192a93beab1bbfe04dbf7a7f164975455ef7bd1abf13a5b",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true

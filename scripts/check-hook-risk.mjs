@@ -123,6 +123,15 @@ if (payableFunctionSignals.length > 0) {
 const ownerAdminControlSignals = [
   ...source.matchAll(/\b(Ownable|onlyOwner|owner\s*\(|transferOwnership|renounceOwnership)\b/g),
 ].map((match) => match[1]);
+const onlyOwnerFunctionNames = [
+  ...source.matchAll(/\bfunction\s+([A-Za-z_][A-Za-z0-9_]*)\s*\([^)]*\)[^{;]*\bonlyOwner\b/g),
+].map((match) => match[1]);
+const unexpectedOnlyOwnerFunctions = onlyOwnerFunctionNames.filter((name) => name !== 'bindCanonicalPool');
+if (unexpectedOnlyOwnerFunctions.length > 0) {
+  errors.push(
+    `unexpected onlyOwner function(s) detected in hook source: ${unexpectedOnlyOwnerFunctions.join(', ')}; bindCanonicalPool must remain the only owner-gated hook configuration surface`,
+  );
+}
 const contractHeaderMatch = source.match(/contract\s+ExampleV4Hook\s+is\s+([^\{]+)\{/m);
 const inheritedContracts = contractHeaderMatch?.[1]
   ?.split(',')
@@ -455,6 +464,9 @@ const checks = {
     ownerAdminControlSignals.length > 0
       ? `owner/admin-control signal(s) detected in hook source: ${[...new Set(ownerAdminControlSignals)].join(', ')}; review what powers remain before external launch claims`
       : 'no owner/admin-control signal detected in hook source',
+    unexpectedOnlyOwnerFunctions.length > 0
+      ? `unexpected onlyOwner function(s) detected in hook source: ${unexpectedOnlyOwnerFunctions.join(', ')}`
+      : 'bindCanonicalPool is the only owner-gated hook configuration function in the source',
     inheritsBaseHook
       ? 'ExampleV4Hook inherits BaseHook for PoolManager-gated external callback wrappers'
       : 'ExampleV4Hook no longer inherits BaseHook; callback caller verification requires manual review',
@@ -541,6 +553,7 @@ const checks = {
     { item: 'No payable receive/fallback entrypoint detected in hook source', pass: payableEntryPointSignals.length === 0 },
     { item: 'No payable function detected in hook source', pass: payableFunctionSignals.length === 0 },
     { item: 'Owner/admin-control powers are visible in the source-risk score for human review', pass: true },
+    { item: 'bindCanonicalPool is the only owner-gated hook configuration function declared by the hook', pass: unexpectedOnlyOwnerFunctions.length === 0 },
     { item: 'Hook inherits BaseHook for PoolManager caller verification', pass: inheritsBaseHook },
     { item: 'Constructor wires poolManager_ into BaseHook(poolManager_)', pass: constructorUsesBaseHookPoolManager },
     { item: 'Constructor rejects a zero PoolManager address', pass: constructorRejectsZeroPoolManager },

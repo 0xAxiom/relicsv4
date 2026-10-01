@@ -197,6 +197,19 @@ const fixtures = [
     mustInclude: 'payable function detected in hook source',
   },
   {
+    name: 'unexpected-only-owner-function-rejected',
+    path: writeFixture(
+      'unexpected-only-owner-function-rejected',
+      mutateOnce(
+        'unexpected onlyOwner function guard',
+        'function getMarketState() external view returns (MarketState memory) {',
+        'function unsafeOwnerTuning() external onlyOwner { _state.epoch = 99; }\n\n    function getMarketState() external view returns (MarketState memory) {',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'unexpected onlyOwner function(s) detected in hook source',
+  },
+  {
     name: 'missing-basehook-inheritance-rejected',
     path: writeFixture(
       'missing-basehook-inheritance-rejected',

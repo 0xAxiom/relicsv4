@@ -72,47 +72,50 @@ The script parses `src/ExampleV4Hook.sol`, extracts `getHookPermissions()`, and 
 8. no `delegatecall` or `selfdestruct` signal is present in the hook source,
 9. no payable `receive()` / `fallback()` entrypoint or payable function is present in the hook
    source, so the observation hook cannot quietly become an ETH custodian or accidental payment surface,
-10. `ExampleV4Hook` still inherits `BaseHook`, wires the constructor's `poolManager_` into
+10. `bindCanonicalPool` remains the only `onlyOwner` hook configuration function declared by the
+    hook source, so future forks cannot add an owner-controlled hot-path or signal-tuning surface
+    without failing the local readiness gate,
+11. `ExampleV4Hook` still inherits `BaseHook`, wires the constructor's `poolManager_` into
     `BaseHook(poolManager_)`, and visibly rejects a zero PoolManager address, so the static gate
     treats inherited PoolManager caller verification as an explicit dependency rather than an
     assumption,
-11. no untrusted external-call signal appears inside the observation hot path (callbacks plus `_evolveState`), including low-level `.call{...}`, `.call(...)`, `.staticcall(...)`, or `.callcode(...)` patterns that bypass ordinary method-call scanning,
-12. no contract-creation signal (`new`, `create`, or `create2`) appears inside the observation hot path,
-13. no inline assembly appears inside the observation hot path, because assembly can hide calls,
+12. no untrusted external-call signal appears inside the observation hot path (callbacks plus `_evolveState`), including low-level `.call{...}`, `.call(...)`, `.staticcall(...)`, or `.callcode(...)` patterns that bypass ordinary method-call scanning,
+13. no contract-creation signal (`new`, `create`, or `create2`) appears inside the observation hot path,
+14. no inline assembly appears inside the observation hot path, because assembly can hide calls,
    storage writes, contract creation, and gas hazards from the static gate,
-14. no token-transfer or PoolManager accounting signal (`sync`, `settle`, `settleFor`, `take`,
+15. no token-transfer or PoolManager accounting signal (`sync`, `settle`, `settleFor`, `take`,
    `clear`, `mint`, or `burn`) appears inside the observation hot path,
-15. no observation hot path reads `hookData` or creates a custom swap-data dependency,
-16. hook-data callback parameters stay unnamed, so a future custom routing-data dependency cannot
+16. no observation hot path reads `hookData` or creates a custom swap-data dependency,
+17. hook-data callback parameters stay unnamed, so a future custom routing-data dependency cannot
     hide behind a renamed bytes parameter,
-17. callback sender/router address parameters stay unnamed, so a future router/user identity
+18. callback sender/router address parameters stay unnamed, so a future router/user identity
     dependency cannot hide behind a renamed first address parameter,
-18. the `afterSwap` `SwapParams` parameter stays unnamed, so buy/sell classification cannot drift
+19. the `afterSwap` `SwapParams` parameter stays unnamed, so buy/sell classification cannot drift
     from final `BalanceDelta` into router intent fields such as `zeroForOne` or `amountSpecified`,
-19. no observation hot path reads `msg.sender` or a router `sender` value for identity/routing,
-20. no `for` / `while` / `do` loop signal appears inside observation callbacks or `_evolveState`,
-21. `_evolveState` remains `internal pure`, so the customizable market-mapping seam cannot read live chain state directly,
-22. `_evolveState` is located and included in the hot-path scan, so the customizable mapping seam cannot quietly add loops, token settlement, sender identity, block randomness, contract creation, inline assembly, or unreviewed external-call dependencies,
-23. one-shot canonical pool binding rejects zero pool ids, duplicate or inverted currency order,
+20. no observation hot path reads `msg.sender` or a router `sender` value for identity/routing,
+21. no `for` / `while` / `do` loop signal appears inside observation callbacks or `_evolveState`,
+22. `_evolveState` remains `internal pure`, so the customizable market-mapping seam cannot read live chain state directly,
+23. `_evolveState` is located and included in the hot-path scan, so the customizable mapping seam cannot quietly add loops, token settlement, sender identity, block randomness, contract creation, inline assembly, or unreviewed external-call dependencies,
+24. one-shot canonical pool binding rejects zero pool ids, duplicate or inverted currency order,
     missing art-token pairs, mismatched PoolId values, and zero expected opening price before any
     binding state is written,
-24. every enabled observation callback still calls `_validatePoolKey(key)`,
-25. every enabled observation callback still performs that PoolKey validation before any observation
+25. every enabled observation callback still calls `_validatePoolKey(key)`,
+26. every enabled observation callback still performs that PoolKey validation before any observation
     read, event emission, or market-state write,
-26. swap and liquidity observation callbacks still read the current tick from
+27. swap and liquidity observation callbacks still read the current tick from
     `poolManager.getSlot0(key.toId())`, and only after the full PoolKey has been validated, so a
     fork cannot quietly replace live pool price with a stale fixture or constant,
-27. `_validatePoolKey` itself still pins the full canonical identity: `key.hooks == address(this)`,
+28. `_validatePoolKey` itself still pins the full canonical identity: `key.hooks == address(this)`,
     the bound-state flag, `key.toId() == canonicalPoolId`, both currencies, fee, and tick spacing,
-28. `_validatePoolKey` rejects the wrong `hooks` field before deriving or accepting a PoolId, so a
+29. `_validatePoolKey` rejects the wrong `hooks` field before deriving or accepting a PoolId, so a
     stale hand-copied PoolId cannot bypass the hook-address identity check,
-29. `afterInitialize` still rejects an unexpected opening `sqrtPriceX96` / tick before writing market state,
-30. `afterInitialize` still returns `BaseHook.afterInitialize.selector`, so selector drift cannot
+30. `afterInitialize` still rejects an unexpected opening `sqrtPriceX96` / tick before writing market state,
+31. `afterInitialize` still returns `BaseHook.afterInitialize.selector`, so selector drift cannot
     silently break the initialization callback while the permission bit remains enabled,
-31. `afterSwap` and `afterAddLiquidity` still return zero deltas,
-32. the hook source does not declare public/external callback implementations that could bypass
+32. `afterSwap` and `afterAddLiquidity` still return zero deltas,
+33. the hook source does not declare public/external callback implementations that could bypass
     `BaseHook`'s PoolManager-gated wrappers, and
-33. the permission risk score remains in the low self-review band.
+34. the permission risk score remains in the low self-review band.
 
 It also emits a composite source-risk score using the v4 security-foundations categories:
 permissions, callback external-call surface, mutable-state complexity, upgradeability/admin-control
@@ -205,6 +208,7 @@ synthetic `block.prevrandao` usage, synthetic `blockhash` usage, synthetic `dele
 synthetic payable `receive()` / `fallback()` ETH custody entrypoints, synthetic payable functions,
 synthetic missing BaseHook inheritance, synthetic constructor PoolManager wiring drift, synthetic missing zero-PoolManager constructor guards,
 synthetic public/external hook callback entrypoints that would bypass `BaseHook`'s PoolManager-gated wrappers,
+synthetic unexpected `onlyOwner` hook configuration functions,
 synthetic PoolManager accounting calls,
 synthetic hot-path contract creation, synthetic hot-path inline assembly,
 synthetic hookData dependence, synthetic named hook-data callback parameters, synthetic named callback sender/router parameters, synthetic named afterSwap params parameters, synthetic sender-identity dependence, synthetic callback loops,
