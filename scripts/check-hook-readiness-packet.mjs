@@ -189,6 +189,7 @@ const requiredCommandIds = [
   'docs-links',
   'docs-links-fixtures',
   'public-export-manifest',
+  'secret-scan',
   'diff-check',
 ];
 const requiredExternalReviewChecklistIds = [
@@ -251,6 +252,7 @@ const expectedCommandsById = new Map([
   ['docs-links', 'npm run docs:links'],
   ['docs-links-fixtures', 'npm run docs:links:fixtures'],
   ['public-export-manifest', 'npm run manifest:check'],
+  ['secret-scan', 'npm run secrets:scan'],
   ['diff-check', 'git diff --check'],
 ]);
 const commandsById = new Map((evidence.commands ?? []).map((command) => [command.id, command]));

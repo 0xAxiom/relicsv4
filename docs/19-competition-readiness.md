@@ -293,8 +293,8 @@ This writes:
   explicit external-review checklist that keeps live rules, eligibility, deployment/runtime,
   routing, claims, and human-authorization work marked `required-before-external-use`. The command
   evidence includes the MarketState/web-ABI drift guard, the hook-readiness workflow guard, their
-  self-fixtures, and the public-export manifest freshness check, so the packet does not treat an
-  untested CI witness, stale web tuple, or stale clean-room inventory as release evidence. It also carries reference-only upstream
+  self-fixtures, the public-export manifest freshness check, and the secret scan, so the packet does not treat an
+  untested CI witness, stale web tuple, stale clean-room inventory, or an unscanned worktree as release evidence. It also carries reference-only upstream
   starting points for Hooklist schema/issue review and routing intake review, with
   `status: reference-only-not-live-verified`, `competitionRules: null`, and `liveCheckedAt: null`
   until a human verifies current public sources.
@@ -322,7 +322,7 @@ This writes:
 `npm run hook:readiness:check` is a deterministic guard for the generated packet. It validates
 that the packet still says `submissionStatus: not-submitted`, keeps deployment identifiers null,
 preserves the Hooklist/routing separation, carries the full required command evidence set with
-stable command ids, records ISO `startedAt` / `finishedAt` timestamps for every command with no
+stable command ids including the secret scan, records ISO `startedAt` / `finishedAt` timestamps for every command with no
 inverted intervals, requires the packet summary pass/fail counts to match the recorded command
 evidence, pins the local hook mask to `0x1440`, matches the current checkout's Git HEAD,
 current changed-file set, and `src/ExampleV4Hook.sol` SHA-256, requires the recorded origin remote to be the

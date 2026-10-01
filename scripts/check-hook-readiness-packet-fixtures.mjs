@@ -67,6 +67,7 @@ function basePacket() {
       ['docs-links', 'npm run docs:links'],
       ['docs-links-fixtures', 'npm run docs:links:fixtures'],
       ['public-export-manifest', 'npm run manifest:check'],
+      ['secret-scan', 'npm run secrets:scan'],
       ['diff-check', 'git diff --check'],
     ].map(([id, command], index) => ({
       id,
@@ -132,7 +133,7 @@ function basePacket() {
         'Populate competitionRules only from an official public rules page; Melted flagged a prize, but this packet does not verify contest terms.',
       ],
     },
-    summary: { pass: true, passed: 24, failed: 0, fullSuiteIncluded: false },
+    summary: { pass: true, passed: 25, failed: 0, fullSuiteIncluded: false },
   };
 
   const hooklistDraft = {
@@ -325,6 +326,15 @@ const fixtures = [
     },
     shouldPass: false,
     mustInclude: 'release evidence must include required command id public-export-manifest',
+  },
+  {
+    name: 'missing-secret-scan-command-rejected',
+    mutate: (packet) => {
+      packet.evidence.commands = packet.evidence.commands.filter((command) => command.id !== 'secret-scan');
+      packet.evidence.summary.passed = packet.evidence.commands.length;
+    },
+    shouldPass: false,
+    mustInclude: 'release evidence must include required command id secret-scan',
   },
   {
     name: 'summary-command-count-drift-rejected',

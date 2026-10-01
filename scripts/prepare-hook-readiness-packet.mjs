@@ -220,6 +220,12 @@ const commands = [
     why: 'clean-room public-export inventory freshness check before packaging Hooklist/routing/competition evidence',
   },
   {
+    id: 'secret-scan',
+    command: 'npm',
+    args: ['run', 'secrets:scan'],
+    why: 'clean-room guard that the local review packet is not generated on top of obvious private keys, env values, or production artifacts',
+  },
+  {
     id: 'diff-check',
     command: 'git',
     args: ['diff', '--check'],
