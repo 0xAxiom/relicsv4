@@ -759,6 +759,60 @@ contract ExampleV4HookTest is HookTestBase {
         );
     }
 
+    function test_directSwapClassificationIgnoresRouterIntentParams() public {
+        (Currency c0,) = _sorted(address(tokenA), address(tokenB));
+        address art = Currency.unwrap(c0);
+        (ExampleV4Hook hook, PoolKey memory key,) = _boundPool(art, 0);
+        assertTrue(hook.artTokenIsCurrency0());
+
+        vm.prank(address(manager));
+        hook.afterSwap(
+            address(swapRouter),
+            key,
+            SwapParams({
+                zeroForOne: true,
+                amountSpecified: -1e15,
+                sqrtPriceLimitX96: TickMath.MIN_SQRT_PRICE + 1
+            }),
+            toBalanceDelta(2 ether, -1 ether),
+            ""
+        );
+
+        vm.prank(address(manager));
+        hook.afterSwap(
+            address(swapRouter),
+            key,
+            SwapParams({
+                zeroForOne: false,
+                amountSpecified: 1e15,
+                sqrtPriceLimitX96: TickMath.MAX_SQRT_PRICE - 1
+            }),
+            toBalanceDelta(3 ether, -1 ether),
+            ""
+        );
+
+        IExampleHook.MarketState memory afterBuys = hook.getMarketState();
+        assertEq(afterBuys.cumulativeBuyVolume, 5 ether, "positive art deltas count as buys");
+        assertEq(afterBuys.cumulativeSellVolume, 0, "router intent must not create sell volume");
+
+        vm.prank(address(manager));
+        hook.afterSwap(
+            address(swapRouter),
+            key,
+            SwapParams({
+                zeroForOne: false,
+                amountSpecified: -1e15,
+                sqrtPriceLimitX96: TickMath.MAX_SQRT_PRICE - 1
+            }),
+            toBalanceDelta(-4 ether, 1 ether),
+            ""
+        );
+
+        IExampleHook.MarketState memory afterSell = hook.getMarketState();
+        assertEq(afterSell.cumulativeBuyVolume, 5 ether, "negative art delta is not buy volume");
+        assertEq(afterSell.cumulativeSellVolume, 4 ether, "negative art delta is sell volume");
+    }
+
     function test_liquidityObservationIncrementsCounter() public {
         (ExampleV4Hook hook, PoolKey memory key,) = _boundPool(address(tokenA), 0);
         _addLiquidity(key, -600, 600, 1e21);
