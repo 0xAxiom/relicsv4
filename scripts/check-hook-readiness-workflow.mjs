@@ -22,6 +22,7 @@ const requiredSnippets = [
   'permissions:\n  contents: read',
   'static-readiness:\n    runs-on: ubuntu-latest\n    timeout-minutes: 20',
   'foundry-hook-evidence:\n    runs-on: ubuntu-latest\n    timeout-minutes: 30',
+  'npm ci',
   'npm run hook:risk',
   'npm run hook:risk:fixtures',
   'npm run hook:gas-ceilings',
@@ -88,6 +89,7 @@ expect(runLines.length > 0, 'workflow must contain run steps');
 
 const exactRunCommands = new Set(runLines.map(({ line }) => line.replace(/^run:\s*/, '')));
 const requiredExactRunCommands = [
+  'npm ci',
   'npm run competition:rules',
   'npm run competition:rules:fixtures',
   'npm run secrets:scan',
@@ -114,6 +116,7 @@ for (const timeout of timeoutMatches) {
 for (const { line, number } of runLines) {
   expect(!/\b(?:scp|ssh|rsync|ftp|nc)\b/i.test(line), `line ${number} must not perform network/file submission: ${line}`);
   expect(!/\bforge\s+script\b/i.test(line), `line ${number} must not run deploy scripts: ${line}`);
+  expect(!/\bnpm\s+install\b/i.test(line), `line ${number} must not use npm install fallback; use npm ci so readiness evidence is lockfile-reproducible: ${line}`);
 }
 
 if (errors.length > 0) {

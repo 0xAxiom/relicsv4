@@ -188,14 +188,15 @@ from mixing drafts generated from different runs.
 `npm run hook:readiness:workflow` guards the GitHub Actions boundary for this packet. It parses
 `.github/workflows/hook-readiness.yml` and fails closed unless the workflow remains read-only,
 keeps the local-only evidence caveat, pins explicit bounded job timeouts for the static and Foundry
-evidence jobs, disables persisted checkout credentials in every checkout step, runs the required
+evidence jobs, installs dependencies with lockfile-reproducible `npm ci` rather than an
+`npm install` fallback, disables persisted checkout credentials in every checkout step, runs the required
 static/docs/secret-scan/Foundry gates, and contains no secret context, broadcast deploy, private-key,
 package-publish, GitHub-write, artifact-upload, privileged `pull_request_target`, or submission signals.
 This keeps the CI witness from drifting into deployment or external-submission behavior.
 
 `npm run hook:readiness:workflow:fixtures` fixture-tests that workflow boundary guard against
 temporary mutated workflows. The valid workflow must pass, while missing self-fixture coverage,
-missing or excessive job timeouts, secret context, broadcast deploy scripts, GitHub write commands,
+missing or excessive job timeouts, `npm install` fallbacks, secret context, broadcast deploy scripts, GitHub write commands,
 write permissions, persisted checkout credentials, privileged `pull_request_target` triggers, and network/file submission commands must fail with the expected reason. This
 makes the CI guard corrigible instead of just another unchecked witness.
 It also rejects `actions/upload-artifact`, so local review packets cannot quietly become durable CI

@@ -35,7 +35,7 @@ jobs:
         with:
           node-version: 20
       - name: install public npm dependencies
-        run: npm ci || npm install
+        run: npm ci
       - name: hook permission and source-risk gate
         run: npm run hook:risk
       - name: hook risk fixture proofs
@@ -169,6 +169,12 @@ const fixtures = [
     body: validWorkflow.replace('      - name: competition rules fixture proofs\n        run: npm run competition:rules:fixtures\n', ''),
     shouldPass: false,
     mustInclude: 'workflow must include exact run command "npm run competition:rules:fixtures"',
+  },
+  {
+    name: 'npm-install-fallback-rejected',
+    body: validWorkflow.replace('run: npm ci', 'run: npm ci || npm install'),
+    shouldPass: false,
+    mustInclude: 'must not use npm install fallback',
   },
   {
     name: 'secret-context-rejected',

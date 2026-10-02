@@ -23,7 +23,7 @@ jobs:
         with:
           node-version: 20
       - name: install public npm dependencies
-        run: npm ci || npm install
+        run: npm ci
       - name: hook permission and source-risk gate
         run: npm run hook:risk
       - name: hook risk fixture proofs
