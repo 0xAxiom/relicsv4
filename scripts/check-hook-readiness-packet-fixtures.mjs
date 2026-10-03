@@ -55,6 +55,7 @@ function basePacket() {
       ['hook-signal-manifest', 'npm run hook:signal-manifest'],
       ['hook-signal-manifest-fixtures', 'npm run hook:signal-manifest:fixtures'],
       ['competition-rules', 'npm run competition:rules'],
+      ['competition-rules-example', 'npm run competition:rules:example'],
       ['competition-rules-fixtures', 'npm run competition:rules:fixtures'],
       ['hook-readiness-fixtures', 'npm run hook:readiness:fixtures'],
       ['hook-readiness-workflow', 'npm run hook:readiness:workflow'],
@@ -133,7 +134,7 @@ function basePacket() {
         'Populate competitionRules only from an official public rules page; Melted flagged a prize, but this packet does not verify contest terms.',
       ],
     },
-    summary: { pass: true, passed: 25, failed: 0, fullSuiteIncluded: false },
+    summary: { pass: true, passed: 26, failed: 0, fullSuiteIncluded: false },
   };
 
   const hooklistDraft = {

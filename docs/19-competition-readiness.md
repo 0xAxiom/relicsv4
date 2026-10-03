@@ -9,10 +9,10 @@ The safe default is: **prepare facts locally; submit nothing automatically.**
 
 CI mirrors that boundary in `.github/workflows/hook-readiness.yml`: it runs the local hook-risk,
 gas-ceiling, hook-permission-docs drift, MarketState/web-ABI drift, competition-rules intake,
-readiness-fixture, workflow-fixture, public-claims, docs-link, public-export-manifest, secret-scan,
-focused hook-test, and gas-report gates with no secrets and no submission/deployment step. A green workflow is evidence
-that the local gates still hold; it is not a listing, routing approval, audit, competition
-submission, or competition acceptance.
+competition-rules template, readiness-fixture, workflow-fixture, public-claims, docs-link,
+public-export-manifest, secret-scan, focused hook-test, and gas-report gates with no secrets and no
+submission/deployment step. A green workflow is evidence that the local gates still hold; it is not
+a listing, routing approval, audit, competition submission, or competition acceptance.
 
 ## What this packet checks today
 
@@ -49,6 +49,7 @@ npm run hook:marketstate-abi:fixtures
 npm run hook:signal-manifest
 npm run hook:signal-manifest:fixtures
 npm run competition:rules
+npm run competition:rules:example
 npm run competition:rules:fixtures
 npm run hook:readiness:workflow
 npm run hook:readiness:workflow:fixtures
@@ -163,15 +164,18 @@ surface as public evidence.
 
 `npm run competition:rules` validates an optional local `docs/competition-rules-intake.json` review
 note. If the file is absent, it passes with an explicit "no live competition rules claimed" status.
-If a human later records live rules, the checker requires `sourceStatus: "live-verified"`, an
-HTTPS rules URL, a SHA-256 digest of the reviewed rules page/content, named rule sections reviewed
-by a human, access date, human-access marker, allowed chains, deadline, judging criteria, submission
-destination, required artifacts, licensing terms, eligibility/deployment booleans, and separate
-external-action notes before any local packet can carry contest facts such as a prize or deadline.
-Live-verified access dates must not be in the future and must stay within the checker’s freshness
-window (14 days by default), so an old rules note cannot keep carrying contest facts after the public
-source may have changed. It rejects pre-filled human authorization and unsafe approval/audit/endorsement
-wording so Melted's prize note cannot silently become a public eligibility claim.
+`docs/competition-rules-intake.example.json` is the copy-ready blank intake template, and
+`npm run competition:rules:example` keeps that template machine-validated in its default
+not-verified state. If a human later records live rules, the checker requires
+`sourceStatus: "live-verified"`, an HTTPS rules URL, a SHA-256 digest of the reviewed rules
+page/content, named rule sections reviewed by a human, access date, human-access marker, allowed
+chains, deadline, judging criteria, submission destination, required artifacts, licensing terms,
+eligibility/deployment booleans, and separate external-action notes before any local packet can
+carry contest facts such as a prize or deadline. Live-verified access dates must not be in the
+future and must stay within the checker’s freshness window (14 days by default), so an old rules
+note cannot keep carrying contest facts after the public source may have changed. It rejects
+pre-filled human authorization and unsafe approval/audit/endorsement wording so Melted's prize note
+cannot silently become a public eligibility claim.
 
 `npm run competition:rules:fixtures` proves the rules-intake guard accepts an empty not-verified
 intake and a complete sourced intake while rejecting unsourced prize/deadline values, eligibility
@@ -265,6 +269,7 @@ A review packet should include real outputs, not prose alone:
 - `npm run hook:signal-manifest`
 - `npm run hook:signal-manifest:fixtures`
 - `npm run competition:rules`
+- `npm run competition:rules:example`
 - `npm run competition:rules:fixtures`
 - `npm run hook:readiness:fixtures`
 - `npm run hook:readiness:workflow`

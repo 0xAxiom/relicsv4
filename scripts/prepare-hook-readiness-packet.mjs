@@ -138,6 +138,12 @@ const commands = [
     why: 'local guard that no competition prize/deadline/eligibility fact is claimed without a human-recorded live rules source',
   },
   {
+    id: 'competition-rules-example',
+    command: 'npm',
+    args: ['run', 'competition:rules:example'],
+    why: 'machine-validated blank intake template for recording future human-reviewed competition rules without prefilled claims',
+  },
+  {
     id: 'competition-rules-fixtures',
     command: 'npm',
     args: ['run', 'competition:rules:fixtures'],

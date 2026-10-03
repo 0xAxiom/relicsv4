@@ -28,6 +28,7 @@
     "hook:signal-manifest": "node scripts/check-hook-signal-manifest.mjs",
     "hook:signal-manifest:fixtures": "node scripts/check-hook-signal-manifest-fixtures.mjs",
     "competition:rules": "node scripts/check-competition-rules-intake.mjs",
+    "competition:rules:example": "node scripts/check-competition-rules-intake.mjs --input docs/competition-rules-intake.example.json",
     "competition:rules:fixtures": "node scripts/check-competition-rules-intake-fixtures.mjs",
     "public-claims": "node scripts/check-public-claims.mjs",
     "public-claims:fixtures": "node scripts/check-public-claims-fixtures.mjs",

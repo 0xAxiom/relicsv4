@@ -34,6 +34,7 @@ const requiredSnippets = [
   'npm run hook:signal-manifest',
   'npm run hook:signal-manifest:fixtures',
   'npm run competition:rules',
+  'npm run competition:rules:example',
   'npm run competition:rules:fixtures',
   'npm run hook:readiness:fixtures',
   'npm run hook:readiness:workflow',
@@ -91,6 +92,7 @@ const exactRunCommands = new Set(runLines.map(({ line }) => line.replace(/^run:\
 const requiredExactRunCommands = [
   'npm ci',
   'npm run competition:rules',
+  'npm run competition:rules:example',
   'npm run competition:rules:fixtures',
   'npm run secrets:scan',
 ];

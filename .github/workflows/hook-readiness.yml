@@ -46,6 +46,8 @@ jobs:
         run: npm run hook:signal-manifest:fixtures
       - name: competition rules intake guard
         run: npm run competition:rules
+      - name: competition rules intake template guard
+        run: npm run competition:rules:example
       - name: competition rules fixture proofs
         run: npm run competition:rules:fixtures
       - name: readiness packet checker fixture proofs

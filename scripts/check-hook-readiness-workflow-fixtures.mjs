@@ -58,6 +58,8 @@ jobs:
         run: npm run hook:signal-manifest:fixtures
       - name: competition rules intake guard
         run: npm run competition:rules
+      - name: competition rules intake template guard
+        run: npm run competition:rules:example
       - name: competition rules fixture proofs
         run: npm run competition:rules:fixtures
       - name: readiness packet checker fixture proofs
@@ -163,6 +165,12 @@ const fixtures = [
     body: validWorkflow.replace('      - name: competition rules intake guard\n        run: npm run competition:rules\n', ''),
     shouldPass: false,
     mustInclude: 'workflow must include exact run command "npm run competition:rules"',
+  },
+  {
+    name: 'missing-competition-rules-example-rejected',
+    body: validWorkflow.replace('      - name: competition rules intake template guard\n        run: npm run competition:rules:example\n', ''),
+    shouldPass: false,
+    mustInclude: 'workflow must include exact run command "npm run competition:rules:example"',
   },
   {
     name: 'missing-competition-rules-fixtures-rejected',

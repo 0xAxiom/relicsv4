@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "submissionStatus": "not-submitted",
+  "sourceStatus": "not-verified",
+  "eligibilityClaimed": false,
+  "humanAuthorizationForExternalAction": false,
+  "rulesUrl": null,
+  "rulesPageSha256": null,
+  "reviewedRuleSections": null,
+  "accessedByHuman": false,
+  "accessDate": null,
+  "allowedChains": null,
+  "deadline": null,
+  "judgingCriteria": null,
+  "submissionDestination": null,
+  "requiredArtifacts": null,
+  "licensingTerms": null,
+  "unauditedEducationalExamplesEligible": null,
+  "deploymentRequired": null,
+  "signingOrPaymentRequired": null,
+  "externalActionsRequired": null,
+  "competitionPrizeUsd": null,
+  "prizeSourceUrl": null,
+  "notes": [
+    "Copy this file to docs/competition-rules-intake.json only after a human has reviewed the live official rules source.",
+    "Do not fill prize, deadline, eligibility, chain, artifact, deployment, signing, or submission facts until sourceStatus is live-verified and rulesPageSha256 records the reviewed content digest.",
+    "Keep submissionStatus not-submitted; this local file is evidence intake, not an external action."
+  ]
+}
