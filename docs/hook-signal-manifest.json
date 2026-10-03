@@ -104,7 +104,7 @@
       "type": "bytes32",
       "source": "hook-rolling-hash",
       "financialUse": "art-only-not-oracle",
-      "description": "Rolling hash mixed from observed events, used as deterministic visual variation."
+      "description": "Rolling hash mixed from observed events, including liquidity-event size, used as deterministic visual variation."
     }
   ],
   "configSignalKeys": [
@@ -122,7 +122,7 @@
     "volatility": ["lastTick", "volatility"],
     "drawdown": ["highTick", "drawdownBand"],
     "recovery": ["lowTick", "recoveryBand"],
-    "liquidityEvents": ["liquidityEventCount", "epoch"],
+    "liquidityEvents": ["liquidityEventCount", "epoch", "entropy"],
     "holderGrowth": ["holderCount"]
   }
 }

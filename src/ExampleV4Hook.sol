@@ -349,7 +349,9 @@ contract ExampleV4Hook is BaseHook, Ownable, IExampleHook {
         s.lastTick = e.tick;
         s.lastActivityBlock = e.observationBlock;
         s.entropy = keccak256(
-            abi.encode(s.entropy, e.isSwap, e.isBuy, e.volume, e.tick, e.observationBlock)
+            abi.encode(
+                s.entropy, e.isSwap, e.isBuy, e.volume, e.liquidityDelta, e.tick, e.observationBlock
+            )
         );
         return s;
     }

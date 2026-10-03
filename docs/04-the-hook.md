@@ -89,11 +89,13 @@ it — you never touch the PoolKey validation or the callback wiring. See
 [00 — Make it your own](00-make-it-your-own.md).
 
 `_evolveState` only updates a **fixed-size** struct (counts, saturating volumes, high/low tick, a
-drawdown band, a recovery band, an EMA volatility, and a rolling entropy hash). Callback plumbing
-captures the observation block and passes it in the `MarketEvent`; the customizable mapping seam is
-`pure` and does not read block randomness such as `block.prevrandao`. There are **no arrays**, **no
-loops over user input**, **no external calls into untrusted code**, **no NFT reads/writes**, and
-**no renderer calls**. Every swap's hook cost stays O(1) and predictable — see lessons in
+drawdown band, a recovery band, an EMA volatility, and a rolling entropy hash). Liquidity callbacks
+also mix the signed liquidity delta into that rolling hash, so two same-block liquidity observations
+with different sizes do not collapse into the same art-entropy input. Callback plumbing captures the
+observation block and passes it in the `MarketEvent`; the customizable mapping seam is `pure` and
+does not read block randomness such as `block.prevrandao`. There are **no arrays**, **no loops over
+user input**, **no external calls into untrusted code**, **no NFT reads/writes**, and **no renderer
+calls**. Every swap's hook cost stays O(1) and predictable — see lessons in
 [10](10-twenty-lessons.md). The unit suite includes direct PoolManager-pranked callback gas ceiling
 tests for `_afterInitialize`, `_afterSwap`, and `_afterAddLiquidity`, each pinned below the 100,000
 gas hard ceiling used by the readiness checklist.

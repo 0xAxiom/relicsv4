@@ -939,6 +939,41 @@ contract ExampleV4HookTest is HookTestBase {
         assertEq(s.epoch, 1, "10 liquidity events at weight 2 should age one epoch");
     }
 
+    function test_liquidityDeltaContributesToRollingEntropy() public {
+        (ExampleV4Hook hook, PoolKey memory key,) = _boundPool(address(tokenA), 0);
+        IExampleHook.MarketState memory beforeState = hook.getMarketState();
+        int128 liquidityDelta = 123_456;
+
+        bytes32 expectedEntropy = keccak256(
+            abi.encode(
+                beforeState.entropy,
+                false,
+                false,
+                uint256(0),
+                liquidityDelta,
+                int24(0),
+                uint64(block.number)
+            )
+        );
+
+        vm.prank(address(manager));
+        hook.afterAddLiquidity(
+            address(modifyRouter),
+            key,
+            ModifyLiquidityParams({
+                tickLower: -600, tickUpper: 600, liquidityDelta: liquidityDelta, salt: bytes32(0)
+            }),
+            BalanceDeltaLibrary.ZERO_DELTA,
+            BalanceDeltaLibrary.ZERO_DELTA,
+            ""
+        );
+
+        IExampleHook.MarketState memory afterState = hook.getMarketState();
+        assertEq(afterState.entropy, expectedEntropy, "liquidity delta must mix into entropy");
+        assertEq(afterState.liquidityEventCount, 1, "liquidity observation still counts once");
+        assertEq(afterState.swapCount, 0, "liquidity observation must not count as a swap");
+    }
+
     function test_afterAddLiquidityRejectsInt128OverflowBeforeStateWrite() public {
         (ExampleV4Hook hook, PoolKey memory key,) = _boundPool(address(tokenA), 0);
         bytes32 entropyBefore = hook.getMarketState().entropy;
