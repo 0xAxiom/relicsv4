@@ -49,6 +49,28 @@ function isHttpUrl(value) {
   return isNonEmptyString(value) && /^https:\/\/[\w.-]+(?:\/|$)/i.test(value);
 }
 
+function hostnameFor(value) {
+  try {
+    return new URL(value).hostname.toLowerCase();
+  } catch {
+    return '';
+  }
+}
+
+function isPlaceholderHost(value) {
+  const hostname = hostnameFor(value);
+  return hostname === 'localhost'
+    || hostname.endsWith('.localhost')
+    || hostname === 'example.com'
+    || hostname === 'example.org'
+    || hostname === 'example.net'
+    || hostname.endsWith('.example.com')
+    || hostname.endsWith('.example.org')
+    || hostname.endsWith('.example.net')
+    || hostname.endsWith('.test')
+    || hostname.endsWith('.invalid');
+}
+
 function isIsoDate(value) {
   return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`));
 }
@@ -108,6 +130,7 @@ if (notVerified) {
 
 if (liveVerified) {
   expect(isHttpUrl(intake.rulesUrl), 'live-verified intake requires an https rulesUrl');
+  expect(!isPlaceholderHost(intake.rulesUrl), 'live-verified rulesUrl must not use localhost, example.*, .test, or .invalid placeholder hosts');
   expect(
     isSha256Hex(intake.rulesPageSha256),
     'live-verified intake requires rulesPageSha256 as a 64-character SHA-256 hex digest of the reviewed rules page/content',
@@ -130,6 +153,10 @@ if (liveVerified) {
   expect(isNonEmptyString(intake.deadline), 'live-verified intake requires a deadline string');
   expect(stringArray(intake.judgingCriteria), 'live-verified intake requires non-empty judgingCriteria');
   expect(isHttpUrl(intake.submissionDestination), 'live-verified intake requires an https submissionDestination');
+  expect(
+    !isPlaceholderHost(intake.submissionDestination),
+    'live-verified submissionDestination must not use localhost, example.*, .test, or .invalid placeholder hosts',
+  );
   expect(stringArray(intake.requiredArtifacts), 'live-verified intake requires non-empty requiredArtifacts');
   expect(isNonEmptyString(intake.licensingTerms), 'live-verified intake requires licensingTerms');
   expect(
@@ -144,6 +171,10 @@ if (liveVerified) {
   if (intake.competitionPrizeUsd !== null && intake.competitionPrizeUsd !== undefined) {
     expect(Number.isInteger(intake.competitionPrizeUsd) && intake.competitionPrizeUsd > 0, 'competitionPrizeUsd must be a positive integer when present');
     expect(isHttpUrl(intake.prizeSourceUrl), 'competitionPrizeUsd requires an https prizeSourceUrl');
+    expect(
+      !isPlaceholderHost(intake.prizeSourceUrl),
+      'competitionPrizeUsd requires prizeSourceUrl to avoid localhost, example.*, .test, or .invalid placeholder hosts',
+    );
   }
   if (intake.deploymentRequired || intake.signingOrPaymentRequired) {
     expect(

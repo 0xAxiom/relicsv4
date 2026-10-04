@@ -181,7 +181,8 @@ cannot silently become a public eligibility claim.
 intake and a complete sourced intake while rejecting unsourced prize/deadline values, eligibility
 claims without live rules, missing rules-page digests, missing reviewed-section markers, missing
 human access, future or stale access dates, missing required artifacts, deployment/signing
-requirements without explicit external-action notes, and approval wording.
+requirements without explicit external-action notes, placeholder localhost/example/test rule,
+submission, or prize-source URLs in live-verified intakes, and approval wording.
 
 `npm run hook:readiness:check` validates the generated local packet before anyone reuses it. It
 fails closed unless the packet matches the current Git HEAD, changed-file set, mirror origin, hook
