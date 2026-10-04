@@ -169,18 +169,21 @@ note. If the file is absent, it passes with an explicit "no live competition rul
 not-verified state. If a human later records live rules, the checker requires
 `sourceStatus: "live-verified"`, an HTTPS rules URL, a SHA-256 digest of the reviewed rules
 page/content, named rule sections reviewed by a human, access date, human-access marker, allowed
-chains, deadline, judging criteria, submission destination, required artifacts, licensing terms,
-eligibility/deployment booleans, and separate external-action notes before any local packet can
+chains, deadline, a human-reviewed `deadlineStillOpen` boolean, judging criteria, submission
+destination, required artifacts, licensing terms, eligibility/deployment booleans, and separate external-action notes before any local packet can
 carry contest facts such as a prize or deadline. Live-verified access dates must not be in the
 future and must stay within the checker’s freshness window (14 days by default), so an old rules
-note cannot keep carrying contest facts after the public source may have changed. It rejects
+note cannot keep carrying contest facts after the public source may have changed. It also refuses
+`eligibilityClaimed: true` unless `deadlineStillOpen: true`, so a closed or unknown deadline cannot
+be converted into a current eligibility claim. It rejects
 pre-filled human authorization and unsafe approval/audit/endorsement wording so Melted's prize note
 cannot silently become a public eligibility claim.
 
 `npm run competition:rules:fixtures` proves the rules-intake guard accepts an empty not-verified
 intake and a complete sourced intake while rejecting unsourced prize/deadline values, eligibility
 claims without live rules, missing rules-page digests, missing reviewed-section markers, missing
-human access, future or stale access dates, missing required artifacts, deployment/signing
+human access, future or stale access dates, missing deadline-open status, eligibility claims after a
+closed deadline, missing required artifacts, deployment/signing
 requirements without explicit external-action notes, placeholder localhost/example/test rule,
 submission, or prize-source URLs in live-verified intakes, and approval wording.
 

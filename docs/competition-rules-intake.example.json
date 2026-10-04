@@ -11,6 +11,7 @@
   "accessDate": null,
   "allowedChains": null,
   "deadline": null,
+  "deadlineStillOpen": null,
   "judgingCriteria": null,
   "submissionDestination": null,
   "requiredArtifacts": null,

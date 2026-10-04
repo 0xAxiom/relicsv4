@@ -99,6 +99,7 @@ const fieldsThatRequireLiveVerification = [
   'accessDate',
   'allowedChains',
   'deadline',
+  'deadlineStillOpen',
   'judgingCriteria',
   'submissionDestination',
   'requiredArtifacts',
@@ -151,6 +152,14 @@ if (liveVerified) {
   expect(intake.accessedByHuman === true, 'live-verified intake requires accessedByHuman=true');
   expect(stringArray(intake.allowedChains), 'live-verified intake requires non-empty allowedChains');
   expect(isNonEmptyString(intake.deadline), 'live-verified intake requires a deadline string');
+  expect(
+    typeof intake.deadlineStillOpen === 'boolean',
+    'live-verified intake requires boolean deadlineStillOpen from the human-reviewed rules source',
+  );
+  expect(
+    intake.eligibilityClaimed !== true || intake.deadlineStillOpen === true,
+    'eligibilityClaimed=true requires deadlineStillOpen=true; do not carry eligibility claims for closed or unknown deadlines',
+  );
   expect(stringArray(intake.judgingCriteria), 'live-verified intake requires non-empty judgingCriteria');
   expect(isHttpUrl(intake.submissionDestination), 'live-verified intake requires an https submissionDestination');
   expect(
