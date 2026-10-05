@@ -392,6 +392,16 @@ expect(hooklistDraft.hookSourceSha256 === evidence.hookSourceSha256, 'hooklist d
 expect(hooklistDraft.hookAddress === null && hooklistDraft.chainId === null, 'hooklist draft must leave deployment identifiers null');
 expect(hooklistDraft.permissions?.actualMask === evidence.hookRisk?.actualMask, 'hooklist draft mask must match hook risk output');
 expect(hooklistDraft.propertiesForHumanReview?.returnsDelta === false, 'hooklist draft must mark returnsDelta false for the starter hook');
+expect(hooklistDraft.propertiesForHumanReview?.requiresCustomSwapData === false, 'hooklist draft must mark custom swap data not required by the starter hook source');
+expect(
+  hooklistDraft.propertiesForHumanReview?.vanillaSwapCompatibleFromLocalSource === true,
+  'hooklist draft must mark vanilla-swap compatibility as a local-source fact for human review',
+);
+expect(
+  typeof hooklistDraft.propertiesForHumanReview?.hookDataBehavior === 'string'
+    && hooklistDraft.propertiesForHumanReview.hookDataBehavior.includes('ignored'),
+  'hooklist draft must describe hookData behavior from local source before routing review',
+);
 expect(hooklistDraft.propertiesForHumanReview?.upgradeable !== false, 'hooklist draft must not assert non-upgradeability without deployed runtime checks');
 expect(hooklistDraft.competitionRulesIntake === undefined, 'hooklist draft must not carry competition rules intake fields');
 
@@ -442,6 +452,21 @@ expect(routingDraft.hookSourceSha256 === evidence.hookSourceSha256, 'routing dra
 expect(routingDraft.hookAddress === null && routingDraft.chainId === null, 'routing draft must leave deployment identifiers null');
 expect(routingDraft.sourcePath === evidence.hook, 'routing draft source path must match release evidence');
 expect(routingDraft.routingFactsFromLocalSource?.returnDeltaHook === false, 'routing draft must record no return-delta hook from local source');
+expect(routingDraft.routingFactsFromLocalSource?.customSwapDataRequired === false, 'routing draft must record no custom swap-data requirement from local source');
+expect(
+  routingDraft.routingFactsFromLocalSource?.vanillaSwapCompatibleFromLocalSource === true,
+  'routing draft must record vanilla-swap compatibility as a local-source fact before live routing review',
+);
+expect(
+  typeof routingDraft.routingFactsFromLocalSource?.hookDataBehavior === 'string'
+    && routingDraft.routingFactsFromLocalSource.hookDataBehavior.includes('ignored'),
+  'routing draft must describe hookData behavior from local source',
+);
+expect(
+  typeof routingDraft.routingFactsFromLocalSource?.swapAccess === 'string'
+    && routingDraft.routingFactsFromLocalSource.swapAccess.includes('none-in-hook-source'),
+  'routing draft must describe local swap-access facts separately from live router tests',
+);
 expect(routingDraft.routingFactsFromLocalSource?.beforeSwapEnabled === false, 'routing draft must record beforeSwap disabled');
 expect(routingDraft.routingFactsFromLocalSource?.afterSwapEnabled === true, 'routing draft must record afterSwap enabled');
 expect(Array.isArray(routingDraft.localEvidenceFiles), 'routing draft must list its local evidence files');

@@ -318,7 +318,9 @@ This writes:
   been detached from the rest of the local bundle.
 - `output/hook-readiness/latest/hooklist-local-draft.json` — a local Hooklist intake draft with
   deployment fields deliberately left null and `liveUpstreamSchemaChecked: false` until a human
-  verifies the current public Hooklist schema and issue template.
+  verifies the current public Hooklist schema and issue template. It records local-source-only
+  routing facts for human review: the starter hook requires no custom swap data, returns no deltas,
+  and ignores `hookData`; live router compatibility still requires quote and swap-path tests.
 - `output/hook-readiness/latest/competition-local-draft.json` — a separate competition intake
   draft with rule-source status `not-verified`, `eligibilityClaimed: false`, and live-rule fields
   left null until a human verifies current official public competition rules. It records whether
@@ -328,10 +330,12 @@ This writes:
 - `output/hook-readiness/latest/routing-local-draft.json` — a separate local routing-review draft
   that keeps routing facts and required live quote/swap checks separate from Hooklist or contest
   review. It also carries the current hook source SHA-256, keeps `liveRoutingIntakeChecked: false`,
-  leaves routing deployment identifiers null until a human re-checks the live intake surface and
-  populates real deployed-hook evidence, and lists all five local packet files so a reviewer does
-  not accidentally detach routing facts from the release evidence, human-readable packet, Hooklist
-  draft, competition draft, or the routing draft itself.
+  records local-source-only vanilla-swap compatibility facts (`beforeSwap` disabled, no return
+  delta, no custom `hookData` dependency, no router allowlist in hook source), leaves routing
+  deployment identifiers null until a human re-checks the live intake surface and populates real
+  deployed-hook evidence, and lists all five local packet files so a reviewer does not accidentally
+  detach routing facts from the release evidence, human-readable packet, Hooklist draft,
+  competition draft, or the routing draft itself.
 
 `npm run hook:readiness:check` is a deterministic guard for the generated packet. It validates
 that the packet still says `submissionStatus: not-submitted`, keeps deployment identifiers null,
@@ -362,7 +366,7 @@ Hooklist/routing conflation, unsourced
 competition eligibility/deadline claims, missing competition required-before-external-use review
 steps, routing live-intake/source-hash/deployment-identifier drift,
 missing routing local-evidence file listings, missing routing required-before-external-use review
-steps, missing or live-claimed upstream-review references,
+steps, missing local-source vanilla-swap / hookData behavior facts, missing or live-claimed upstream-review references,
 routing-intake URL drift, and generated packet audit/routing-approval claims must fail with the expected reason. This keeps
 the local readiness evidence from becoming another stale
 witness.

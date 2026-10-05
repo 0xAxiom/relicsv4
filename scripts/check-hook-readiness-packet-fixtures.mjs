@@ -152,7 +152,13 @@ function basePacket() {
     hookAddress: null,
     chainId: null,
     permissions: { actualMask: '0x1440' },
-    propertiesForHumanReview: { returnsDelta: false, upgradeable: 'requires deployed-bytecode/proxy-slot checks' },
+    propertiesForHumanReview: {
+      requiresCustomSwapData: false,
+      vanillaSwapCompatibleFromLocalSource: true,
+      returnsDelta: false,
+      hookDataBehavior: 'ignored by the starter hook source; verify live router behavior before routing claims',
+      upgradeable: 'requires deployed-bytecode/proxy-slot checks',
+    },
   };
 
   const competitionDraft = {
@@ -207,7 +213,15 @@ function basePacket() {
     deploymentStatus: 'not-deployed-by-this-packet',
     hookAddress: null,
     chainId: null,
-    routingFactsFromLocalSource: { returnDeltaHook: false, beforeSwapEnabled: false, afterSwapEnabled: true },
+    routingFactsFromLocalSource: {
+      customSwapDataRequired: false,
+      vanillaSwapCompatibleFromLocalSource: true,
+      hookDataBehavior: 'ignored by the starter hook source; no custom swap data dependency detected by hook:risk',
+      swapAccess: 'none-in-hook-source; no router allowlist or sender identity dependency detected by hook:risk',
+      returnDeltaHook: false,
+      beforeSwapEnabled: false,
+      afterSwapEnabled: true,
+    },
     localEvidenceFiles: [
       'release-evidence.json',
       'hook-readiness.md',
@@ -525,6 +539,30 @@ const fixtures = [
     },
     shouldPass: false,
     mustInclude: 'routing draft local evidence files must include routing-local-draft.json',
+  },
+  {
+    name: 'routing-custom-swap-data-drift-rejected',
+    mutate: (packet) => {
+      packet.routingDraft.routingFactsFromLocalSource.customSwapDataRequired = true;
+    },
+    shouldPass: false,
+    mustInclude: 'routing draft must record no custom swap-data requirement from local source',
+  },
+  {
+    name: 'routing-vanilla-swap-local-fact-omission-rejected',
+    mutate: (packet) => {
+      delete packet.routingDraft.routingFactsFromLocalSource.vanillaSwapCompatibleFromLocalSource;
+    },
+    shouldPass: false,
+    mustInclude: 'routing draft must record vanilla-swap compatibility as a local-source fact before live routing review',
+  },
+  {
+    name: 'hooklist-hookdata-behavior-omission-rejected',
+    mutate: (packet) => {
+      delete packet.hooklistDraft.propertiesForHumanReview.hookDataBehavior;
+    },
+    shouldPass: false,
+    mustInclude: 'hooklist draft must describe hookData behavior from local source before routing review',
   },
   {
     name: 'markdown-local-evidence-omission-rejected',

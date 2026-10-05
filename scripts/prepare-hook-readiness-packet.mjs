@@ -396,8 +396,10 @@ const hooklistDraft = {
   propertiesForHumanReview: {
     dynamicFee: false,
     requiresCustomSwapData: false,
+    vanillaSwapCompatibleFromLocalSource: true,
     returnsDelta: false,
     swapAccess: 'none-in-hook-source; routers still need route testing before public claims',
+    hookDataBehavior: 'ignored by the starter hook source; verify live router behavior before routing claims',
     upgradeable: 'not-assessed-from-runtime; requires deployed-bytecode/proxy-slot checks',
   },
   requiredBeforeExternalUse: [
@@ -459,6 +461,9 @@ const routingDraft = {
   chainId: null,
   routingFactsFromLocalSource: {
     customSwapDataRequired: false,
+    vanillaSwapCompatibleFromLocalSource: true,
+    hookDataBehavior: 'ignored by the starter hook source; no custom swap data dependency detected by hook:risk',
+    swapAccess: 'none-in-hook-source; no router allowlist or sender identity dependency detected by hook:risk',
     returnDeltaHook: !noReturnDeltaFlags,
     beforeSwapEnabled: hookRisk ? enabledPermissionNames.includes('beforeSwap') : null,
     afterSwapEnabled: hookRisk ? enabledPermissionNames.includes('afterSwap') : null,
