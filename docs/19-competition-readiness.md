@@ -340,8 +340,9 @@ stable command ids including the secret scan, records ISO `startedAt` / `finishe
 inverted intervals, requires the packet summary pass/fail counts to match the recorded command
 evidence, pins the local hook mask to `0x1440`, matches the current checkout's Git HEAD,
 current changed-file set, and `src/ExampleV4Hook.sol` SHA-256, requires the recorded origin remote to be the
-`0xAxiom/relicsv4` mirror rather than an upstream/reference checkout, records non-empty local
-Node/npm/Forge/git versions, keeps competition-rule fields and routing-intake fields
+`0xAxiom/relicsv4` mirror rather than an upstream/reference checkout, requires every local draft
+(Hooklist, competition, and routing) to carry the same repository identity as the release evidence,
+records non-empty local Node/npm/Forge/git versions, keeps competition-rule fields and routing-intake fields
 `not-verified` / null until backed by current public sources and deployed-hook evidence, and scans the
 generated JSON/Markdown packet files for unsafe public wording. It refuses any packet that implies
 audit, deployment, routing approval, competition eligibility, competition acceptance, or other

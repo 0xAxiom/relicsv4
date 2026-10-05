@@ -199,6 +199,7 @@ function basePacket() {
     submissionStatus: 'not-submitted',
     destination: 'human-reviewed-routing-intake-only',
     caveat: 'Local draft only: not a routing approval.',
+    repository: 'relics-v4-starter',
     sourcePath: 'src/ExampleV4Hook.sol',
     hookSourceSha256,
     liveRoutingIntakeChecked: false,
@@ -318,6 +319,30 @@ const fixtures = [
     },
     shouldPass: false,
     mustInclude: 'routing draft generatedAt must match release evidence generatedAt',
+  },
+  {
+    name: 'hooklist-repository-drift-rejected',
+    mutate: (packet) => {
+      packet.hooklistDraft.repository = 'programmable';
+    },
+    shouldPass: false,
+    mustInclude: 'hooklist draft repository must match release evidence repository',
+  },
+  {
+    name: 'competition-repository-drift-rejected',
+    mutate: (packet) => {
+      packet.competitionDraft.repository = 'programmable';
+    },
+    shouldPass: false,
+    mustInclude: 'competition draft repository must match release evidence repository',
+  },
+  {
+    name: 'routing-repository-drift-rejected',
+    mutate: (packet) => {
+      packet.routingDraft.repository = 'programmable';
+    },
+    shouldPass: false,
+    mustInclude: 'routing draft repository must match release evidence repository',
   },
   {
     name: 'missing-required-command-rejected',
