@@ -52,6 +52,10 @@ jobs:
         run: npm run competition:rules:fixtures
       - name: readiness packet checker fixture proofs
         run: npm run hook:readiness:fixtures
+      - name: readiness generator boundary guard
+        run: npm run hook:readiness:generator
+      - name: readiness generator fixture proofs
+        run: npm run hook:readiness:generator:fixtures
       - name: readiness workflow boundary guard
         run: npm run hook:readiness:workflow
       - name: readiness workflow fixture proofs

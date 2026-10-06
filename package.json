@@ -35,6 +35,8 @@
     "hook:readiness": "node scripts/prepare-hook-readiness-packet.mjs",
     "hook:readiness:check": "node scripts/check-hook-readiness-packet.mjs",
     "hook:readiness:fixtures": "node scripts/check-hook-readiness-packet-fixtures.mjs",
+    "hook:readiness:generator": "node scripts/check-hook-readiness-generator.mjs",
+    "hook:readiness:generator:fixtures": "node scripts/check-hook-readiness-generator-fixtures.mjs",
     "hook:readiness:workflow": "node scripts/check-hook-readiness-workflow.mjs",
     "hook:readiness:workflow:fixtures": "node scripts/check-hook-readiness-workflow-fixtures.mjs",
     "docs:links": "node scripts/check-links.mjs",

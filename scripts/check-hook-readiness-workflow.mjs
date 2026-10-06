@@ -37,6 +37,8 @@ const requiredSnippets = [
   'npm run competition:rules:example',
   'npm run competition:rules:fixtures',
   'npm run hook:readiness:fixtures',
+  'npm run hook:readiness:generator',
+  'npm run hook:readiness:generator:fixtures',
   'npm run hook:readiness:workflow',
   'npm run hook:readiness:workflow:fixtures',
   'npm run public-claims',
@@ -94,6 +96,8 @@ const requiredExactRunCommands = [
   'npm run competition:rules',
   'npm run competition:rules:example',
   'npm run competition:rules:fixtures',
+  'npm run hook:readiness:generator',
+  'npm run hook:readiness:generator:fixtures',
   'npm run secrets:scan',
 ];
 for (const command of requiredExactRunCommands) {

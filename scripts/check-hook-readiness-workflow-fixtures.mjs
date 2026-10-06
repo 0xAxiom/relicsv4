@@ -64,6 +64,10 @@ jobs:
         run: npm run competition:rules:fixtures
       - name: readiness packet checker fixture proofs
         run: npm run hook:readiness:fixtures
+      - name: readiness generator boundary guard
+        run: npm run hook:readiness:generator
+      - name: readiness generator fixture proofs
+        run: npm run hook:readiness:generator:fixtures
       - name: readiness workflow boundary guard
         run: npm run hook:readiness:workflow
       - name: readiness workflow fixture proofs
@@ -129,6 +133,18 @@ const fixtures = [
     body: validWorkflow,
     shouldPass: true,
     mustInclude: 'Hook readiness workflow check passed',
+  },
+  {
+    name: 'missing-generator-guard-rejected',
+    body: validWorkflow.replace('      - name: readiness generator boundary guard\n        run: npm run hook:readiness:generator\n', ''),
+    shouldPass: false,
+    mustInclude: 'workflow must include exact run command "npm run hook:readiness:generator"',
+  },
+  {
+    name: 'missing-generator-fixture-proof-rejected',
+    body: validWorkflow.replace('      - name: readiness generator fixture proofs\n        run: npm run hook:readiness:generator:fixtures\n', ''),
+    shouldPass: false,
+    mustInclude: 'workflow must include "npm run hook:readiness:generator:fixtures"',
   },
   {
     name: 'missing-self-fixture-proof-rejected',

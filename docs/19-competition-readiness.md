@@ -9,10 +9,11 @@ The safe default is: **prepare facts locally; submit nothing automatically.**
 
 CI mirrors that boundary in `.github/workflows/hook-readiness.yml`: it runs the local hook-risk,
 gas-ceiling, hook-permission-docs drift, MarketState/web-ABI drift, competition-rules intake,
-competition-rules template, readiness-fixture, workflow-fixture, public-claims, docs-link,
-public-export-manifest, secret-scan, focused hook-test, and gas-report gates with no secrets and no
-submission/deployment step. A green workflow is evidence that the local gates still hold; it is not
-a listing, routing approval, audit, competition submission, or competition acceptance.
+competition-rules template, readiness-fixture, readiness-generator boundary, workflow-fixture,
+public-claims, docs-link, public-export-manifest, secret-scan, focused hook-test, and gas-report
+gates with no secrets and no submission/deployment step. A green workflow is evidence that the local
+gates still hold; it is not a listing, routing approval, audit, competition submission, or
+competition acceptance.
 
 ## What this packet checks today
 
@@ -51,6 +52,9 @@ npm run hook:signal-manifest:fixtures
 npm run competition:rules
 npm run competition:rules:example
 npm run competition:rules:fixtures
+npm run hook:readiness:fixtures
+npm run hook:readiness:generator
+npm run hook:readiness:generator:fixtures
 npm run hook:readiness:workflow
 npm run hook:readiness:workflow:fixtures
 npm run public-claims
@@ -196,6 +200,20 @@ source hash, command evidence, caveats, upstream-review boundaries, and synchron
 stamps across the Hooklist, competition, and routing drafts. This prevents a fresh-looking bundle
 from mixing drafts generated from different runs.
 
+`npm run hook:readiness:generator` statically guards the packet generator itself. It fails closed
+unless `scripts/prepare-hook-readiness-packet.mjs` still records the full local command-evidence
+set, writes all five local evidence files through a temporary directory, keeps Hooklist,
+competition, and routing drafts at `not-submitted` with null deployment/rules identifiers, keeps
+the external-review checklist explicit, and contains no deploy, secret, GitHub-write,
+package-publish, network-fetch, or shell submission signals. This covers the witness-maker, not
+just the witness.
+
+`npm run hook:readiness:generator:fixtures` fixture-tests that generator guard against temporary
+mutated generators. The valid generator must pass, while missing secret-scan/competition/workflow
+evidence, missing local draft files, submitted statuses, prefilled competition rules, missing human
+authorization review, and deploy/network/private-key/GitHub-write signals must fail with the
+expected reason.
+
 `npm run hook:readiness:workflow` guards the GitHub Actions boundary for this packet. It parses
 `.github/workflows/hook-readiness.yml` and fails closed unless the workflow remains read-only,
 keeps the local-only evidence caveat, pins explicit bounded job timeouts for the static and Foundry
@@ -279,6 +297,8 @@ A review packet should include real outputs, not prose alone:
 - `npm run competition:rules:example`
 - `npm run competition:rules:fixtures`
 - `npm run hook:readiness:fixtures`
+- `npm run hook:readiness:generator`
+- `npm run hook:readiness:generator:fixtures`
 - `npm run hook:readiness:workflow`
 - `npm run hook:readiness:workflow:fixtures`
 - `npm run public-claims`
