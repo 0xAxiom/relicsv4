@@ -392,6 +392,19 @@ if (loopSignals.length > 0) {
     `loop signal detected inside observation hot path: ${loopSignals.join(', ')}; hook callbacks and _evolveState must stay O(1) and bounded`,
   );
 }
+const requiredEntropyEventFields = ['isSwap', 'isBuy', 'volume', 'liquidityDelta', 'tick', 'observationBlock'];
+const entropyAbiEncodeMatch = evolveStateBody.match(/s\.entropy\s*=\s*keccak256\s*\(\s*abi\.encode\s*\(([\s\S]*?)\)\s*\)\s*;/m);
+const entropyAbiEncodeArgs = entropyAbiEncodeMatch?.[1] ?? '';
+const missingEntropyEventFields = requiredEntropyEventFields.filter(
+  (field) => !new RegExp(`\\be\\s*\\.\\s*${field}\\b`).test(entropyAbiEncodeArgs),
+);
+if (!entropyAbiEncodeMatch) {
+  errors.push('_evolveState must update entropy with keccak256(abi.encode(...event fields...))');
+} else if (missingEntropyEventFields.length > 0) {
+  errors.push(
+    `_evolveState entropy hash missing MarketEvent field(s): ${missingEntropyEventFields.join(', ')}; art entropy must mix every event-discriminating field`,
+  );
+}
 const stateWrites = [...source.matchAll(/\b(canonicalPoolId|currency0|currency1|poolFee|poolTickSpacing|expectedSqrtPriceX96|expectedInitialTick|artTokenIsCurrency0|isPoolBound|_state)\s*=/g)].map(
   ([, name]) => name,
 );
@@ -500,6 +513,9 @@ const checks = {
     loopSignals.length > 0
       ? `loop signal(s) detected inside observation hot path: ${loopSignals.join(', ')}`
       : 'no loop signal detected inside observation hot path',
+    missingEntropyEventFields.length > 0
+      ? `_evolveState entropy hash missing MarketEvent field(s): ${missingEntropyEventFields.join(', ')}`
+      : '_evolveState entropy hash mixes every MarketEvent discriminator field',
     evolveStateIsPure
       ? '_evolveState remains internal pure; market mapping reads only the normalized event and prior state'
       : '_evolveState is not internal pure; customizable mapping could read live chain state',
@@ -565,6 +581,7 @@ const checks = {
     { item: 'afterSwap SwapParams parameter remains unnamed so classification uses final BalanceDelta, not swap intent fields', pass: namedAfterSwapParamsSignals.length === 0 },
     { item: 'No msg.sender/router sender identity dependency in observation callbacks or _evolveState', pass: senderIdentitySignals.length === 0 },
     { item: 'No loop signal in observation callbacks or _evolveState', pass: loopSignals.length === 0 },
+    { item: 'Entropy hash mixes every normalized MarketEvent discriminator field', pass: entropyAbiEncodeMatch && missingEntropyEventFields.length === 0 },
     { item: '_evolveState stays internal pure and cannot read live chain state directly', pass: evolveStateIsPure },
     { item: 'All enabled observation callbacks validate the full PoolKey before writing state', pass: callbacksMissingPoolKeyValidation.length === 0 },
     { item: 'All enabled observation callbacks validate the full PoolKey before observation reads or state writes', pass: callbacksWithLatePoolKeyValidation.length === 0 },

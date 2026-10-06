@@ -379,6 +379,19 @@ const fixtures = [
     mustInclude: 'loop signal detected inside observation hot path',
   },
   {
+    name: 'mapping-entropy-missing-liquidity-delta-rejected',
+    path: writeFixture(
+      'mapping-entropy-missing-liquidity-delta-rejected',
+      mutateOnce(
+        'mapping entropy liquidity delta guard',
+        '                s.entropy, e.isSwap, e.isBuy, e.volume, e.liquidityDelta, e.tick, e.observationBlock\n            )',
+        '                s.entropy, e.isSwap, e.isBuy, e.volume, e.tick, e.observationBlock\n            )',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: '_evolveState entropy hash missing MarketEvent field(s): liquidityDelta',
+  },
+  {
     name: 'mapping-non-pure-rejected',
     path: writeFixture(
       'mapping-non-pure-rejected',
