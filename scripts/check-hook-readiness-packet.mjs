@@ -326,6 +326,10 @@ expect(
 );
 expect(Array.isArray(evidence.commands) && evidence.commands.length >= requiredCommandIds.length, 'release evidence must include the full required command evidence set');
 expect(evidence.commands.every((command) => typeof command.id === 'string' && typeof command.command === 'string' && typeof command.status === 'number'), 'every command must record id, command text, and exit status');
+expect(
+  evidence.commands.every((command) => typeof command.stdout === 'string' && typeof command.stderr === 'string'),
+  'every command must record stdout and stderr strings, even when empty, so packet evidence is backed by real execution output',
+);
 expect(duplicateCommandIds.length === 0, `release evidence command ids must be unique; duplicates: ${[...new Set(duplicateCommandIds)].join(', ')}`);
 expect(evidence.commands.every((command) => command.pass === (command.status === 0)), 'command pass flags must match zero exit status');
 expect(isIsoDate(evidence.generatedAt), 'release evidence generatedAt must be an ISO-8601 UTC timestamp');

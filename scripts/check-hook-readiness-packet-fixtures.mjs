@@ -77,6 +77,8 @@ function basePacket() {
       finishedAt: new Date(Date.parse(generatedAt) + index * 1000 + 500).toISOString(),
       status: 0,
       pass: true,
+      stdout: `${id} passed\n`,
+      stderr: '',
     })),
     hookRisk: {
       actualMask: '0x1440',
@@ -409,6 +411,15 @@ const fixtures = [
     },
     shouldPass: false,
     mustInclude: 'every command must record ISO-8601 UTC startedAt and finishedAt timestamps',
+  },
+  {
+    name: 'missing-command-output-fields-rejected',
+    mutate: (packet) => {
+      delete packet.evidence.commands[0].stdout;
+      delete packet.evidence.commands[0].stderr;
+    },
+    shouldPass: false,
+    mustInclude: 'every command must record stdout and stderr strings',
   },
   {
     name: 'inverted-command-timestamps-rejected',

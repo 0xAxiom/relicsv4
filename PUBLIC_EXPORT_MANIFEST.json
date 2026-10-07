@@ -3,7 +3,7 @@
   "description": "Clean-room educational starter for fully on-chain generative art powered by Uniswap v4 hooks. Not audited; not affiliated with any production project.",
   "generatedBy": "scripts/gen-manifest.mjs",
   "policy": "Built from an explicit allowlist (PUBLIC_EXPORT_ALLOWLIST.md). Contains no production addresses, keys, proofs, or private material. Third-party source is referenced via submodules, not vendored.",
-  "fileCount": 139,
+  "fileCount": 141,
   "files": [
     {
       "path": ".env.example",
@@ -476,7 +476,7 @@
     },
     {
       "path": "docs/19-competition-readiness.md",
-      "sha256": "c6e15caeab56aed24c6b3aee1a9b930cd3a433870f2c2d3e577f0b9e45230067",
+      "sha256": "2e2205be1c88facf6647c536e8c01efd0053a6dddc365110976190e6d8fa689c",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
@@ -664,15 +664,29 @@
       "publicSafe": true
     },
     {
+      "path": "scripts/check-hook-readiness-generator-fixtures.mjs",
+      "sha256": "a4b30d97bab49d02008fdee129d0ee5ba99f9bfaea4933f7d03b89c144f80c6f",
+      "provenance": "original-clean-room",
+      "license": "MIT",
+      "publicSafe": true
+    },
+    {
+      "path": "scripts/check-hook-readiness-generator.mjs",
+      "sha256": "840f87d053f31457a4979c963184317da241156173e50003dafbc212b068e569",
+      "provenance": "original-clean-room",
+      "license": "MIT",
+      "publicSafe": true
+    },
+    {
       "path": "scripts/check-hook-readiness-packet-fixtures.mjs",
-      "sha256": "73f1db8ff299bf7ec039e26f9513b01b9a0d254bc917389f4b8c1fdf9cda6702",
+      "sha256": "650b6b7cddaf11d2e909d0aac6b0a6d839812bae5ad000612474250888abb690",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
     },
     {
       "path": "scripts/check-hook-readiness-packet.mjs",
-      "sha256": "182ab906f0d65c6500af8259ddd4918d835d55dfff9c24484e6c404542388af9",
+      "sha256": "f1a913ab8563f24eef1e85bc9a9f428962886084623225c458d8e2cd2af3201f",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
@@ -952,7 +966,7 @@
     },
     {
       "path": "test/unit/ExampleV4Hook.t.sol",
-      "sha256": "e1e2b16b89baa959e715f0aef28dcad7e871003ea794d23ad27832c669821011",
+      "sha256": "7df8ebbf9e59451e6f4b2fb7b74cb826aecba783d359dbf00ff30d88688fb532",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true

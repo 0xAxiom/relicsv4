@@ -363,7 +363,8 @@ This writes:
 `npm run hook:readiness:check` is a deterministic guard for the generated packet. It validates
 that the packet still says `submissionStatus: not-submitted`, keeps deployment identifiers null,
 preserves the Hooklist/routing separation, carries the full required command evidence set with
-stable command ids including the secret scan, records ISO `startedAt` / `finishedAt` timestamps for every command with no
+stable command ids including the secret scan, records stdout/stderr strings and ISO
+`startedAt` / `finishedAt` timestamps for every command with no
 inverted intervals, requires the packet summary pass/fail counts to match the recorded command
 evidence, pins the local hook mask to `0x1440`, matches the current checkout's Git HEAD,
 current changed-file set, and `src/ExampleV4Hook.sol` SHA-256, requires the recorded origin remote to be the
@@ -383,7 +384,8 @@ command output.
 packets. The valid local packet must pass, while stale Git/source hashes, stale changed-file lists,
 wrong origin remotes,
 missing required command evidence, duplicate command identifiers, full-suite flags without matching
-forge-test evidence, mismatched summary pass/fail counts, missing or inverted command timestamps,
+forge-test evidence, mismatched summary pass/fail counts, missing command stdout/stderr fields,
+missing or inverted command timestamps,
 missing tool-version evidence, return-delta drift, deployment claims,
 Hooklist/routing conflation, unsourced
 competition eligibility/deadline claims, missing competition required-before-external-use review
