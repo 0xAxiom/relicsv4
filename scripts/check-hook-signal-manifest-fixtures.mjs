@@ -90,6 +90,17 @@ try {
     `${staleSignalKeys.stdout}\n${staleSignalKeys.stderr}`,
   );
 
+  const staleSourceFilePath = manifestFixture('stale-source-files', (next) => {
+    next.sourceFiles.marketState = 'src/interfaces/StaleHook.sol';
+  });
+  const staleSourceFile = run(['--manifest', staleSourceFilePath]);
+  expect(staleSourceFile.status !== 0, 'stale sourceFiles path should fail', `${staleSourceFile.stdout}\n${staleSourceFile.stderr}`);
+  expect(
+    `${staleSourceFile.stdout}\n${staleSourceFile.stderr}`.includes('sourceFiles.marketState must stay pinned'),
+    'stale sourceFiles failure should mention pinned source file',
+    `${staleSourceFile.stdout}\n${staleSourceFile.stderr}`,
+  );
+
   const unknownCoverageKeyPath = manifestFixture('unknown-coverage-key', (next) => {
     next.signalCoverage.whaleCount = ['swapCount'];
   });
@@ -141,6 +152,7 @@ try {
   console.log(`- unsafe financialUse: rejected (exit ${unsafeFinancialUse.status})`);
   console.log(`- unsafe description: rejected (exit ${unsafeDescription.status})`);
   console.log(`- stale config signal keys: rejected (exit ${staleSignalKeys.status})`);
+  console.log(`- stale sourceFiles path: rejected (exit ${staleSourceFile.status})`);
   console.log(`- unknown signalCoverage key: rejected (exit ${unknownCoverageKey.status})`);
   console.log(`- unknown signalCoverage field: rejected (exit ${unknownCoverageField.status})`);
   console.log(`- duplicate signalCoverage field: rejected (exit ${duplicateCoverageField.status})`);

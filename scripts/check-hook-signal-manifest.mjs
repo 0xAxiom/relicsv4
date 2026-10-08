@@ -71,6 +71,19 @@ expect(
   typeof manifest.caveat === 'string' && manifest.caveat.includes('not an oracle') && manifest.caveat.includes('must not gate financial outcomes'),
   'manifest caveat must explicitly say the signals are not an oracle and must not gate financial outcomes',
 );
+expect(typeof manifest.sourceFiles === 'object' && manifest.sourceFiles !== null, 'manifest must include sourceFiles object');
+expect(
+  manifest.sourceFiles?.marketState === 'src/interfaces/IExampleHook.sol',
+  'manifest sourceFiles.marketState must stay pinned to src/interfaces/IExampleHook.sol',
+);
+expect(
+  manifest.sourceFiles?.webConfig === 'config/collection.config.ts',
+  'manifest sourceFiles.webConfig must stay pinned to config/collection.config.ts',
+);
+expect(
+  manifest.sourceFiles?.hookImplementation === 'src/ExampleV4Hook.sol',
+  'manifest sourceFiles.hookImplementation must stay pinned to src/ExampleV4Hook.sol',
+);
 expect(Array.isArray(manifest.marketStateFields), 'manifest must include marketStateFields array');
 expect(Array.isArray(manifest.configSignalKeys), 'manifest must include configSignalKeys array');
 
