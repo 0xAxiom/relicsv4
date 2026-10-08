@@ -90,6 +90,39 @@ try {
     `${staleSignalKeys.stdout}\n${staleSignalKeys.stderr}`,
   );
 
+  const unknownCoverageKeyPath = manifestFixture('unknown-coverage-key', (next) => {
+    next.signalCoverage.whaleCount = ['swapCount'];
+  });
+  const unknownCoverageKey = run(['--manifest', unknownCoverageKeyPath]);
+  expect(unknownCoverageKey.status !== 0, 'unknown signalCoverage key should fail', `${unknownCoverageKey.stdout}\n${unknownCoverageKey.stderr}`);
+  expect(
+    `${unknownCoverageKey.stdout}\n${unknownCoverageKey.stderr}`.includes('signalCoverage must not include unknown config signal keys'),
+    'unknown signalCoverage key failure should mention unknown config signal keys',
+    `${unknownCoverageKey.stdout}\n${unknownCoverageKey.stderr}`,
+  );
+
+  const unknownCoverageFieldPath = manifestFixture('unknown-coverage-field', (next) => {
+    next.signalCoverage.swaps.push('oracleScore');
+  });
+  const unknownCoverageField = run(['--manifest', unknownCoverageFieldPath]);
+  expect(unknownCoverageField.status !== 0, 'unknown signalCoverage field should fail', `${unknownCoverageField.stdout}\n${unknownCoverageField.stderr}`);
+  expect(
+    `${unknownCoverageField.stdout}\n${unknownCoverageField.stderr}`.includes('must only reference MarketState fields'),
+    'unknown signalCoverage field failure should mention MarketState fields',
+    `${unknownCoverageField.stdout}\n${unknownCoverageField.stderr}`,
+  );
+
+  const duplicateCoverageFieldPath = manifestFixture('duplicate-coverage-field', (next) => {
+    next.signalCoverage.swaps.push('swapCount');
+  });
+  const duplicateCoverageField = run(['--manifest', duplicateCoverageFieldPath]);
+  expect(duplicateCoverageField.status !== 0, 'duplicate signalCoverage field should fail', `${duplicateCoverageField.stdout}\n${duplicateCoverageField.stderr}`);
+  expect(
+    `${duplicateCoverageField.stdout}\n${duplicateCoverageField.stderr}`.includes('field list must be unique'),
+    'duplicate signalCoverage field failure should mention unique field lists',
+    `${duplicateCoverageField.stdout}\n${duplicateCoverageField.stderr}`,
+  );
+
   const configDriftPath = writeFixture(
     'config-drift.ts',
     config.replace('  holderGrowth: boolean; // active holders -> nucleus size (Orbital)', '  holderGrowth: boolean; // active holders -> nucleus size (Orbital)\n  whaleCount: boolean; // fixture-only drift'),
@@ -108,6 +141,9 @@ try {
   console.log(`- unsafe financialUse: rejected (exit ${unsafeFinancialUse.status})`);
   console.log(`- unsafe description: rejected (exit ${unsafeDescription.status})`);
   console.log(`- stale config signal keys: rejected (exit ${staleSignalKeys.status})`);
+  console.log(`- unknown signalCoverage key: rejected (exit ${unknownCoverageKey.status})`);
+  console.log(`- unknown signalCoverage field: rejected (exit ${unknownCoverageField.status})`);
+  console.log(`- duplicate signalCoverage field: rejected (exit ${duplicateCoverageField.status})`);
   console.log(`- config SignalMap drift: rejected (exit ${configDrift.status})`);
 } finally {
   rmSync(tempDir, { recursive: true, force: true });

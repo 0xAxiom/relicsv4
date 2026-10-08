@@ -101,6 +101,29 @@ const duplicateSignalKeys = manifestSignalKeys.filter((key, index, keys) => keys
 expect(duplicateSignalKeys.length === 0, `manifest config signal keys must be unique; duplicates: ${[...new Set(duplicateSignalKeys)].join(', ')}`);
 expect(JSON.stringify(manifestSignalKeys) === JSON.stringify(signalMapKeys), `manifest configSignalKeys ${JSON.stringify(manifestSignalKeys)} must match config SignalMap keys ${JSON.stringify(signalMapKeys)}`);
 
+const signalCoverage = manifest.signalCoverage ?? {};
+const signalCoverageKeys = Object.keys(signalCoverage);
+const unknownSignalCoverageKeys = signalCoverageKeys.filter((key) => !signalMapKeys.includes(key));
+const missingSignalCoverageKeys = signalMapKeys.filter((key) => !signalCoverageKeys.includes(key));
+expect(unknownSignalCoverageKeys.length === 0, `signalCoverage must not include unknown config signal keys: ${unknownSignalCoverageKeys.join(', ')}`);
+expect(missingSignalCoverageKeys.length === 0, `signalCoverage must include every config SignalMap key; missing: ${missingSignalCoverageKeys.join(', ')}`);
+
+const marketStateFieldNames = marketStateFields.map((field) => field.name);
+for (const [key, coveredFields] of Object.entries(signalCoverage)) {
+  expect(Array.isArray(coveredFields), `signalCoverage.${key} must be an array`);
+  if (!Array.isArray(coveredFields)) continue;
+  const duplicateCoveredFields = coveredFields.filter((field, index, fields) => fields.indexOf(field) !== index);
+  expect(
+    duplicateCoveredFields.length === 0,
+    `signalCoverage.${key} field list must be unique; duplicates: ${[...new Set(duplicateCoveredFields)].join(', ')}`,
+  );
+  const unknownCoveredFields = coveredFields.filter((field) => !marketStateFieldNames.includes(field));
+  expect(
+    unknownCoveredFields.length === 0,
+    `signalCoverage.${key} must only reference MarketState fields; unknown: ${unknownCoveredFields.join(', ')}`,
+  );
+}
+
 const expectedCoverage = {
   swaps: ['swapCount'],
   buySellBalance: ['cumulativeBuyVolume', 'cumulativeSellVolume'],
