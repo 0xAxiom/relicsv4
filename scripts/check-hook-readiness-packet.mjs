@@ -114,6 +114,11 @@ const unsafeClaimRules = [
     allowed: /\b(?:not|never|no|without|avoid|remove|unsupported|unsafe|overstate|claim|claims|wording)\b[^\n]{0,160}\bguarantee(?:d|s)?\b|\bguarantee(?:d|s)?\b[^\n]{0,160}\b(?:not|never|no|without|avoid|remove|unsupported|unsafe|overstate|claim|claims|wording)\b/i,
   },
   {
+    id: 'safe-to-deploy-claim',
+    pattern: /\b(?:(?:safe|secure)\s+(?:to\s+)?(?:deploy|trade|use|launch|route|swap|submit)|(?:deployment|trading|routing|swap|hook|contracts?)\s+(?:is|are)\s+(?:safe|secure))\b/i,
+    allowed: /\b(?:not|never|no|without|avoid|remove|unsupported|unsafe|overstate|claim|claims|wording|independent\s+review)\b[^\n]{0,160}\b(?:(?:safe|secure)\s+(?:to\s+)?(?:deploy|trade|use|launch|route|swap|submit)|(?:deployment|trading|routing|swap|hook|contracts?)\s+(?:is|are)\s+(?:safe|secure))|\b(?:(?:safe|secure)\s+(?:to\s+)?(?:deploy|trade|use|launch|route|swap|submit)|(?:deployment|trading|routing|swap|hook|contracts?)\s+(?:is|are)\s+(?:safe|secure))\b[^\n]{0,160}\b(?:not|never|no|without|avoid|remove|unsupported|unsafe|overstate|claim|claims|wording|independent\s+review)\b/i,
+  },
+  {
     id: 'endorsement-claim',
     pattern: /\b(?:endorsed\s+by|endorsed|endorsement)\b/i,
     allowed: /\b(?:not|never|no|without|unsupported|affiliated\s+with\s+or|avoid|remove|unsafe|overstate|claim|claims|wording)\b[^\n]{0,160}\b(?:endorsed|endorsement)|\b(?:endorsed|endorsement)\b[^\n]{0,160}\b(?:not|never|no|without|unsupported|avoid|remove|unsafe|overstate|claim|claims|wording)\b/i,

@@ -59,6 +59,12 @@ const rules = [
     allowed: /\b(?:not|never|no|without|avoid|remove|unsupported|unsafe|overstate|claim|claims|wording)\b[^\n]{0,120}\bguarantee(?:d|s)?\b|\bguarantee(?:d|s)?\b[^\n]{0,120}\b(?:not|never|no|without|avoid|remove|unsupported|unsafe|overstate|claim|claims|wording)\b/i,
   },
   {
+    id: 'safe-to-deploy-claim',
+    pattern: /\b(?:(?:safe|secure)\s+(?:to\s+)?(?:deploy|trade|use|launch|route|swap|submit)|(?:deployment|trading|routing|swap|hook|contracts?)\s+(?:is|are)\s+(?:safe|secure))\b/i,
+    why: 'Do not imply local evidence makes the hook or launch safe to deploy, trade, route, submit, or use.',
+    allowed: /\b(?:not|never|no|without|avoid|remove|unsupported|unsafe|overstate|claim|claims|wording|independent\s+review)\b[^\n]{0,120}\b(?:(?:safe|secure)\s+(?:to\s+)?(?:deploy|trade|use|launch|route|swap|submit)|(?:deployment|trading|routing|swap|hook|contracts?)\s+(?:is|are)\s+(?:safe|secure))|\b(?:(?:safe|secure)\s+(?:to\s+)?(?:deploy|trade|use|launch|route|swap|submit)|(?:deployment|trading|routing|swap|hook|contracts?)\s+(?:is|are)\s+(?:safe|secure))\b[^\n]{0,120}\b(?:not|never|no|without|avoid|remove|unsupported|unsafe|overstate|claim|claims|wording|independent\s+review)\b/i,
+  },
+  {
     id: 'endorsement-claim',
     pattern: /\b(?:endorsed\s+by|endorsed|endorsement)\b/i,
     why: 'Do not claim endorsement or affiliation.',

@@ -254,9 +254,10 @@ checklist.
 
 `npm run public-claims` scans README, SECURITY, CONTRIBUTING, and `docs/*.md` for public wording
 that would overstate this starter's status: audit claims, production-ready claims, guarantees,
-endorsement claims, routing/competition approval claims, and "LP burned" language. Explicit negative
-caveats such as "not audited" and "not production-ready" are allowed. The fixture variant proves the
-unsafe forms fail while the required caveat forms still pass.
+safe-to-deploy/trade/use claims, endorsement claims, routing/competition approval claims, and "LP
+burned" language. Explicit negative caveats such as "not audited", "not production-ready", and
+"do not claim the hook is safe to deploy" are allowed. The fixture variant proves the unsafe forms
+fail while the required caveat forms still pass.
 
 `npm run docs:links` scans README, CONTRIBUTING, SECURITY, and `docs/*.md` for relative Markdown
 links that point at missing files or missing Markdown anchors. It is offline-only and skips external

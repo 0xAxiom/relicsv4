@@ -197,6 +197,12 @@ const fixtures = [
     shouldPass: false,
     mustInclude: 'unsupported approval claim',
   },
+  {
+    name: 'safe-to-deploy-wording-rejected',
+    intake: () => ({ ...liveVerifiedIntake(), note: 'These contracts are safe to deploy for the competition.' }),
+    shouldPass: false,
+    mustInclude: 'unsupported safe-to-deploy claim',
+  },
 ];
 
 try {

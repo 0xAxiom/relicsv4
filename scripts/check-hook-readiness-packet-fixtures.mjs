@@ -637,6 +637,14 @@ const fixtures = [
     shouldPass: false,
     mustInclude: 'generated readiness packet must not include unsafe public claim wording',
   },
+  {
+    name: 'generated-safe-to-deploy-claim-rejected',
+    mutate: (packet) => {
+      packet.competitionDraft.caveat = 'These contracts are safe to deploy for the competition.';
+    },
+    shouldPass: false,
+    mustInclude: 'generated readiness packet must not include unsafe public claim wording',
+  },
 ];
 
 try {

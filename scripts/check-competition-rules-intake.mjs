@@ -199,6 +199,7 @@ const unsafeClaimRules = [
   ['approval claim', /\b(?:approved|accepted|allowlisted|listed)\b/i],
   ['production-ready claim', /\bproduction[-\s]?ready\b/i],
   ['guarantee claim', /\bguarantee(?:d|s)?\b/i],
+  ['safe-to-deploy claim', /\b(?:(?:safe|secure)\s+(?:to\s+)?(?:deploy|trade|use|launch|route|swap|submit)|(?:deployment|trading|routing|swap|hook|contracts?)\s+(?:is|are)\s+(?:safe|secure))\b/i],
   ['endorsement claim', /\bendorsed\b/i],
 ];
 for (const [label, pattern] of unsafeClaimRules) {

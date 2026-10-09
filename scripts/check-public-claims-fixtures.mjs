@@ -36,6 +36,7 @@ try {
       'This template is unaudited and not production-ready.',
       'It is not affiliated with or endorsed by Uniswap.',
       'Never call locked LP burned.',
+      'Do not claim the hook is safe to deploy without independent review.',
       'Local evidence is not approval, listing, routing allowlisting, or competition acceptance.',
       '',
     ].join('\n'),
@@ -50,6 +51,7 @@ try {
     ['audited-claim', 'This hook is audited.'],
     ['production-ready-claim', 'This hook is production ready.'],
     ['guarantee-claim', 'This route guarantees execution.'],
+    ['safe-to-deploy-claim', 'This hook is safe to deploy.'],
     ['endorsement-claim', 'This is endorsed by Uniswap.'],
     ['approval-claim', 'This hook is approved for routing.'],
   ];
