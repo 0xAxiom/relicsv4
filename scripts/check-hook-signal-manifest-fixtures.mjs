@@ -57,6 +57,34 @@ try {
     `${missingField.stdout}\n${missingField.stderr}`,
   );
 
+  const reorderedFieldPath = manifestFixture('reordered-field', (next) => {
+    const volatilityIndex = next.marketStateFields.findIndex((field) => field.name === 'volatility');
+    const lastTickIndex = next.marketStateFields.findIndex((field) => field.name === 'lastTick');
+    [next.marketStateFields[volatilityIndex], next.marketStateFields[lastTickIndex]] = [
+      next.marketStateFields[lastTickIndex],
+      next.marketStateFields[volatilityIndex],
+    ];
+  });
+  const reorderedField = run(['--manifest', reorderedFieldPath]);
+  expect(reorderedField.status !== 0, 'reordered MarketState fields should fail', `${reorderedField.stdout}\n${reorderedField.stderr}`);
+  expect(
+    `${reorderedField.stdout}\n${reorderedField.stderr}`.includes('manifest field')
+      && `${reorderedField.stdout}\n${reorderedField.stderr}`.includes('must be'),
+    'reordered field failure should mention the expected field order',
+    `${reorderedField.stdout}\n${reorderedField.stderr}`,
+  );
+
+  const mistypedFieldPath = manifestFixture('mistyped-field', (next) => {
+    next.marketStateFields.find((field) => field.name === 'cumulativeBuyVolume').type = 'uint256';
+  });
+  const mistypedField = run(['--manifest', mistypedFieldPath]);
+  expect(mistypedField.status !== 0, 'mistyped MarketState field should fail', `${mistypedField.stdout}\n${mistypedField.stderr}`);
+  expect(
+    `${mistypedField.stdout}\n${mistypedField.stderr}`.includes('type must be uint128'),
+    'mistyped field failure should mention expected ABI type',
+    `${mistypedField.stdout}\n${mistypedField.stderr}`,
+  );
+
   const unsafeFinancialUsePath = manifestFixture('unsafe-financial-use', (next) => {
     next.marketStateFields[0].financialUse = 'mint-access';
   });
@@ -149,6 +177,8 @@ try {
   console.log('Hook signal manifest fixture checks passed');
   console.log('- current manifest: accepted');
   console.log(`- missing MarketState field: rejected (exit ${missingField.status})`);
+  console.log(`- reordered MarketState field: rejected (exit ${reorderedField.status})`);
+  console.log(`- mistyped MarketState field: rejected (exit ${mistypedField.status})`);
   console.log(`- unsafe financialUse: rejected (exit ${unsafeFinancialUse.status})`);
   console.log(`- unsafe description: rejected (exit ${unsafeDescription.status})`);
   console.log(`- stale config signal keys: rejected (exit ${staleSignalKeys.status})`);

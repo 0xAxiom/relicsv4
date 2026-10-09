@@ -167,9 +167,9 @@ manifest pins the expected source-file paths, keeps every field in exact order w
 type, identifies holder count as NFT-injected, labels every field `art-only-not-oracle`, keeps the
 public `SignalMap` keys in sync, and keeps each `signalCoverage` entry tied to known config signal
 keys and known `MarketState` fields with no duplicate coverage fields. The fixture variant proves
-missing fields, unsafe financial-use labels, oracle/gating wording, stale signal keys, stale
-source-file pointers, unknown coverage keys or fields, duplicate coverage fields, and config-signal
-drift are rejected before a readiness packet treats the signal surface as public evidence.
+missing, reordered, or mistyped fields, unsafe financial-use labels, oracle/gating wording, stale signal
+keys, stale source-file pointers, unknown coverage keys or fields, duplicate coverage fields, and
+config-signal drift are rejected before a readiness packet treats the signal surface as public evidence.
 
 `npm run competition:rules` validates an optional local `docs/competition-rules-intake.json` review
 note. If the file is absent, it passes with an explicit "no live competition rules claimed" status.

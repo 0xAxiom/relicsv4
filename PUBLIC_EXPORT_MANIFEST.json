@@ -476,7 +476,7 @@
     },
     {
       "path": "docs/19-competition-readiness.md",
-      "sha256": "09bd94698b4d494272c2d16f75a4b53beb8b68fe40a1047048560126d8631046",
+      "sha256": "e1e9b4ee75e28e853e6a0b39d904af12ab60e085feeb609e88625c14e9f8b120",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
@@ -721,7 +721,7 @@
     },
     {
       "path": "scripts/check-hook-signal-manifest-fixtures.mjs",
-      "sha256": "0bfd9c3a5dc7725d1174888aaabaf2838f3ede8bf7c34d9ddec71dbe588d918e",
+      "sha256": "36fd90e35ff7c9e11ae9bebd21ca380945ac5a78c30a5adaa8e9041e73eb34bb",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
