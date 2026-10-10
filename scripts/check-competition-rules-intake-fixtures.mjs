@@ -114,6 +114,12 @@ const fixtures = [
     mustInclude: 'deadline must stay null/omitted while sourceStatus is not-verified',
   },
   {
+    name: 'unsourced-external-actions-rejected',
+    intake: () => ({ ...baseIntake(), externalActionsRequired: ['submit through the contest form'] }),
+    shouldPass: false,
+    mustInclude: 'externalActionsRequired must stay null/omitted while sourceStatus is not-verified',
+  },
+  {
     name: 'eligibility-claim-without-live-source-rejected',
     intake: () => ({ ...baseIntake(), eligibilityClaimed: true }),
     shouldPass: false,

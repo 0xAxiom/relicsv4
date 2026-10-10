@@ -190,7 +190,7 @@ cannot silently become a public eligibility claim.
 
 `npm run competition:rules:fixtures` proves the rules-intake guard accepts an empty not-verified
 intake and a complete sourced intake while rejecting unsourced prize/deadline values, eligibility
-claims without live rules, missing rules-page digests, missing reviewed-section markers, missing
+claims without live rules, unsourced external-action lists, missing rules-page digests, missing reviewed-section markers, missing
 human access, future or stale access dates, missing deadline-open status, eligibility claims after a
 closed deadline, missing required artifacts, deployment/signing
 requirements without explicit external-action notes, placeholder localhost/example/test rule,

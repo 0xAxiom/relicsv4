@@ -107,6 +107,7 @@ const fieldsThatRequireLiveVerification = [
   'unauditedEducationalExamplesEligible',
   'deploymentRequired',
   'signingOrPaymentRequired',
+  'externalActionsRequired',
   'competitionPrizeUsd',
   'prizeSourceUrl',
 ];
