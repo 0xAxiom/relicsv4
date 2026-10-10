@@ -312,13 +312,9 @@ contract ExampleV4Hook is BaseHook, Ownable, IExampleHook {
             );
             if (e.isBuy) s.cumulativeBuyVolume = _addU128(s.cumulativeBuyVolume, e.volume);
             else s.cumulativeSellVolume = _addU128(s.cumulativeSellVolume, e.volume);
-            unchecked {
-                ++s.swapCount;
-            }
+            s.swapCount = _addU64(s.swapCount, 1);
         } else {
-            unchecked {
-                ++s.liquidityEventCount;
-            }
+            s.liquidityEventCount = _addU64(s.liquidityEventCount, 1);
         }
 
         // --- price extremes: high ratchets up (and resets the low), low ratchets down ---
@@ -344,8 +340,11 @@ contract ExampleV4Hook is BaseHook, Ownable, IExampleHook {
         }
 
         // --- coarse age + bookkeeping ---
-        s.epoch = (s.swapCount * EPOCH_SWAP_WEIGHT + s.liquidityEventCount * EPOCH_LIQUIDITY_WEIGHT)
-            / EVENTS_PER_EPOCH;
+        uint256 weightedEvents = uint256(s.swapCount) * EPOCH_SWAP_WEIGHT
+            + uint256(s.liquidityEventCount) * EPOCH_LIQUIDITY_WEIGHT;
+        s.epoch = weightedEvents / EVENTS_PER_EPOCH > type(uint64).max
+            ? type(uint64).max
+            : uint64(weightedEvents / EVENTS_PER_EPOCH);
         s.lastTick = e.tick;
         s.lastActivityBlock = e.observationBlock;
         s.entropy = keccak256(
@@ -406,6 +405,11 @@ contract ExampleV4Hook is BaseHook, Ownable, IExampleHook {
     function _addU128(uint128 current, uint256 value) private pure returns (uint128) {
         uint256 sum = uint256(current) + value;
         return sum > type(uint128).max ? type(uint128).max : uint128(sum);
+    }
+
+    function _addU64(uint64 current, uint256 value) private pure returns (uint64) {
+        uint256 sum = uint256(current) + value;
+        return sum > type(uint64).max ? type(uint64).max : uint64(sum);
     }
 
     function _toInt128(int256 v) private pure returns (int128) {

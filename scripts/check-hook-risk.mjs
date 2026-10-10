@@ -392,6 +392,12 @@ if (loopSignals.length > 0) {
     `loop signal detected inside observation hot path: ${loopSignals.join(', ')}; hook callbacks and _evolveState must stay O(1) and bounded`,
   );
 }
+const uncheckedSignals = [...observationHotPathSource.matchAll(/\bunchecked\s*{/g)].map((match) => match[0]);
+if (uncheckedSignals.length > 0) {
+  errors.push(
+    'unchecked arithmetic block detected inside observation hot path; counters and epochs must saturate or use checked arithmetic instead of wrapping',
+  );
+}
 const requiredEntropyEventFields = ['isSwap', 'isBuy', 'volume', 'liquidityDelta', 'tick', 'observationBlock'];
 const entropyAbiEncodeMatch = evolveStateBody.match(/s\.entropy\s*=\s*keccak256\s*\(\s*abi\.encode\s*\(([\s\S]*?)\)\s*\)\s*;/m);
 const entropyAbiEncodeArgs = entropyAbiEncodeMatch?.[1] ?? '';
@@ -513,6 +519,9 @@ const checks = {
     loopSignals.length > 0
       ? `loop signal(s) detected inside observation hot path: ${loopSignals.join(', ')}`
       : 'no loop signal detected inside observation hot path',
+    uncheckedSignals.length > 0
+      ? 'unchecked arithmetic block detected inside observation hot path; counter/epoch wrap requires review'
+      : 'no unchecked arithmetic block detected inside observation hot path',
     missingEntropyEventFields.length > 0
       ? `_evolveState entropy hash missing MarketEvent field(s): ${missingEntropyEventFields.join(', ')}`
       : '_evolveState entropy hash mixes every MarketEvent discriminator field',
@@ -581,6 +590,7 @@ const checks = {
     { item: 'afterSwap SwapParams parameter remains unnamed so classification uses final BalanceDelta, not swap intent fields', pass: namedAfterSwapParamsSignals.length === 0 },
     { item: 'No msg.sender/router sender identity dependency in observation callbacks or _evolveState', pass: senderIdentitySignals.length === 0 },
     { item: 'No loop signal in observation callbacks or _evolveState', pass: loopSignals.length === 0 },
+    { item: 'No unchecked arithmetic block in observation callbacks or _evolveState', pass: uncheckedSignals.length === 0 },
     { item: 'Entropy hash mixes every normalized MarketEvent discriminator field', pass: entropyAbiEncodeMatch && missingEntropyEventFields.length === 0 },
     { item: '_evolveState stays internal pure and cannot read live chain state directly', pass: evolveStateIsPure },
     { item: 'All enabled observation callbacks validate the full PoolKey before writing state', pass: callbacksMissingPoolKeyValidation.length === 0 },

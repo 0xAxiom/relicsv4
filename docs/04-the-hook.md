@@ -88,8 +88,9 @@ how the market drives the art, you edit `_evolveState` and the `CUSTOMIZE` weigh
 it — you never touch the PoolKey validation or the callback wiring. See
 [00 — Make it your own](00-make-it-your-own.md).
 
-`_evolveState` only updates a **fixed-size** struct (counts, saturating volumes, high/low tick, a
-drawdown band, a recovery band, an EMA volatility, and a rolling entropy hash). Liquidity callbacks
+`_evolveState` only updates a **fixed-size** struct (saturating counts, saturating volumes, a
+saturating epoch, high/low tick, a drawdown band, a recovery band, an EMA volatility, and a rolling
+entropy hash). Liquidity callbacks
 also mix the signed liquidity delta into that rolling hash, so two same-block liquidity observations
 with different sizes do not collapse into the same art-entropy input. Callback plumbing captures the
 observation block and passes it in the `MarketEvent`; the customizable mapping seam is `pure` and
@@ -99,6 +100,8 @@ calls**. Every swap's hook cost stays O(1) and predictable — see lessons in
 [10](10-twenty-lessons.md). The unit suite includes direct PoolManager-pranked callback gas ceiling
 tests for `_afterInitialize`, `_afterSwap`, and `_afterAddLiquidity`, each pinned below the 100,000
 gas hard ceiling used by the readiness checklist.
+`npm run hook:risk` also rejects unchecked arithmetic blocks inside callbacks or `_evolveState`, so
+counter/epoch wrap cannot hide inside the observation hot path.
 The holder-growth signal is NOT computed here: it is a token fact, so `ExampleArtNFT` reads
 `token.activeHolderCount()` and injects it into `MarketState.holderCount` at render time.
 

@@ -379,6 +379,19 @@ const fixtures = [
     mustInclude: 'loop signal detected inside observation hot path',
   },
   {
+    name: 'mapping-unchecked-arithmetic-rejected',
+    path: writeFixture(
+      'mapping-unchecked-arithmetic-rejected',
+      mutateOnce(
+        'mapping unchecked arithmetic guard',
+        '        // --- counts + volume ---\n        if (e.isSwap) {',
+        '        unchecked {\n            s.swapCount++;\n        }\n\n        // --- counts + volume ---\n        if (e.isSwap) {',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'unchecked arithmetic block detected inside observation hot path',
+  },
+  {
     name: 'mapping-entropy-missing-liquidity-delta-rejected',
     path: writeFixture(
       'mapping-entropy-missing-liquidity-delta-rejected',
