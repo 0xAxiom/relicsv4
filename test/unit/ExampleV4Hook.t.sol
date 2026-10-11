@@ -1013,7 +1013,7 @@ contract ExampleV4HookTest is HookTestBase {
         assertEq(afterState.swapCount, 0, "liquidity observation must not count as a swap");
     }
 
-    function test_afterAddLiquidityRejectsInt128OverflowBeforeStateWrite() public {
+    function test_afterAddLiquidityRejectsPositiveInt128OverflowBeforeStateWrite() public {
         (ExampleV4Hook hook, PoolKey memory key,) = _boundPool(address(tokenA), 0);
         bytes32 entropyBefore = hook.getMarketState().entropy;
 
@@ -1034,8 +1034,33 @@ contract ExampleV4HookTest is HookTestBase {
         );
 
         IExampleHook.MarketState memory s = hook.getMarketState();
-        assertEq(s.liquidityEventCount, 0, "reverted observation must not increment");
-        assertEq(s.entropy, entropyBefore, "reverted observation must not advance entropy");
+        assertEq(s.liquidityEventCount, 0, "positive overflow must not increment");
+        assertEq(s.entropy, entropyBefore, "positive overflow must not advance entropy");
+    }
+
+    function test_afterAddLiquidityRejectsNegativeInt128OverflowBeforeStateWrite() public {
+        (ExampleV4Hook hook, PoolKey memory key,) = _boundPool(address(tokenA), 0);
+        bytes32 entropyBefore = hook.getMarketState().entropy;
+
+        vm.prank(address(manager));
+        vm.expectRevert(ExampleV4Hook.Int128Overflow.selector);
+        hook.afterAddLiquidity(
+            address(modifyRouter),
+            key,
+            ModifyLiquidityParams({
+                tickLower: -600,
+                tickUpper: 600,
+                liquidityDelta: int256(type(int128).min) - 1,
+                salt: bytes32(0)
+            }),
+            BalanceDeltaLibrary.ZERO_DELTA,
+            BalanceDeltaLibrary.ZERO_DELTA,
+            ""
+        );
+
+        IExampleHook.MarketState memory s = hook.getMarketState();
+        assertEq(s.liquidityEventCount, 0, "negative overflow must not increment");
+        assertEq(s.entropy, entropyBefore, "negative overflow must not advance entropy");
     }
 
     // ---- focused callback gas ceilings ----
