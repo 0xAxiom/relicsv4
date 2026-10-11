@@ -539,7 +539,7 @@
     },
     {
       "path": "package-lock.json",
-      "sha256": "a4a9903c828b7c4b9d4cde898b65b0237dbf13e20d15b62c85306f457e5b8951",
+      "sha256": "265c24ba1ef0be8269855ce26caca11179fb5359cc73b851d82827107b82d976",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
