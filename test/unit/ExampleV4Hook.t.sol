@@ -916,6 +916,63 @@ contract ExampleV4HookTest is HookTestBase {
         assertEq(s.swapCount, 3, "all observations counted");
     }
 
+    function test_directSwapExtremeVolumeSaturatesWhenArtIsCurrency1() public {
+        (, Currency c1) = _sorted(address(tokenA), address(tokenB));
+        address art = Currency.unwrap(c1);
+        (ExampleV4Hook hook, PoolKey memory key,) = _boundPool(art, 0);
+        assertFalse(hook.artTokenIsCurrency0());
+
+        for (uint256 i = 0; i < 3; ++i) {
+            vm.prank(address(manager));
+            hook.afterSwap(
+                address(swapRouter),
+                key,
+                SwapParams({
+                    zeroForOne: true,
+                    amountSpecified: -1e15,
+                    sqrtPriceLimitX96: TickMath.MIN_SQRT_PRICE + 1
+                }),
+                toBalanceDelta(0, type(int128).max),
+                ""
+            );
+        }
+
+        IExampleHook.MarketState memory afterBuys = hook.getMarketState();
+        assertEq(
+            afterBuys.cumulativeBuyVolume, type(uint128).max, "currency1 buy volume should saturate"
+        );
+        assertEq(afterBuys.cumulativeSellVolume, 0, "currency1 buys must not count as sells");
+        assertEq(afterBuys.swapCount, 3, "buy observations counted");
+
+        for (uint256 i = 0; i < 3; ++i) {
+            vm.prank(address(manager));
+            hook.afterSwap(
+                address(swapRouter),
+                key,
+                SwapParams({
+                    zeroForOne: false,
+                    amountSpecified: -1e15,
+                    sqrtPriceLimitX96: TickMath.MAX_SQRT_PRICE - 1
+                }),
+                toBalanceDelta(0, type(int128).min),
+                ""
+            );
+        }
+
+        IExampleHook.MarketState memory afterSells = hook.getMarketState();
+        assertEq(
+            afterSells.cumulativeBuyVolume,
+            type(uint128).max,
+            "currency1 sells must not reduce saturated buy volume"
+        );
+        assertEq(
+            afterSells.cumulativeSellVolume,
+            type(uint128).max,
+            "currency1 sell volume should saturate"
+        );
+        assertEq(afterSells.swapCount, 6, "all extreme currency1 observations counted");
+    }
+
     function test_liquidityEventsAdvanceEpochByConfiguredWeight() public {
         (ExampleV4Hook hook, PoolKey memory key,) = _boundPool(address(tokenA), 0);
 

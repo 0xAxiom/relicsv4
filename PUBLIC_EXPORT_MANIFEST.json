@@ -966,7 +966,7 @@
     },
     {
       "path": "test/unit/ExampleV4Hook.t.sol",
-      "sha256": "ef1d1ddd46628da964b683afa7abb4d85f5284bcb4f8524b062f99f35b75f42f",
+      "sha256": "ba91fa5389a929c822974218c8ffb97444dd12af344f74deec2d3548099755fa",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
