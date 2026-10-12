@@ -124,6 +124,11 @@ const unsafeClaimRules = [
     allowed: /\b(?:not|never|no|without|unsupported|affiliated\s+with\s+or|avoid|remove|unsafe|overstate|claim|claims|wording)\b[^\n]{0,160}\b(?:endorsed|endorsement)|\b(?:endorsed|endorsement)\b[^\n]{0,160}\b(?:not|never|no|without|unsupported|avoid|remove|unsafe|overstate|claim|claims|wording)\b/i,
   },
   {
+    id: 'affiliation-claim',
+    pattern: /\b(?:(?:official\s+(?:Uniswap|OpenZeppelin|OpenSea|auditor|production\s+collection)\s+(?:project|partner|partnership|hook|starter|template|repo|repository|collection))|(?:(?:partner(?:ed)?|partnership|affiliated|affiliation)\b[^\n]{0,100}\b(?:Uniswap|OpenZeppelin|OpenSea|auditor|production\s+collection))|(?:(?:Uniswap|OpenZeppelin|OpenSea|auditor|production\s+collection)\b[^\n]{0,100}\b(?:partner(?:ed)?|partnership|affiliated|affiliation)))\b/i,
+    allowed: /\b(?:not|never|no|without|unsupported|unaffiliated|not\s+affiliated|not\s+official|avoid|remove|unsafe|overstate|claim|claims|wording)\b[^\n]{0,180}\b(?:official|partner(?:ed)?|partnership|affiliated|affiliation|Uniswap|OpenZeppelin|OpenSea|auditor|production\s+collection)|\b(?:official|partner(?:ed)?|partnership|affiliated|affiliation|Uniswap|OpenZeppelin|OpenSea|auditor|production\s+collection)\b[^\n]{0,180}\b(?:not|never|no|without|unsupported|unaffiliated|not\s+affiliated|not\s+official|avoid|remove|unsafe|overstate|claim|claims|wording)\b|\?/i,
+  },
+  {
     id: 'approval-claim',
     pattern: /\b(?:approved|accepted|allowlisted|listed)\b/i,
     allowed: /\b(?:not|never|no|without|unsupported|does\s+not|do\s+not|before\s+claiming|proof\s+of|avoid|remove|separate\s+from|human\s+review|re-check)\b[^\n]{0,160}\b(?:approved|accepted|allowlisted|listed|listing|approval|acceptance|allowlisting)|\b(?:approved|accepted|allowlisted|listed|listing|approval|acceptance|allowlisting)\b[^\n]{0,160}\b(?:not|never|no|without|unsupported|does\s+not|do\s+not|before\s+claiming|proof\s+of|avoid|remove|separate\s+from|human\s+review|re-check)\b/i,

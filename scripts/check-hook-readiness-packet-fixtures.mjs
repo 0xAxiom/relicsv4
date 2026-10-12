@@ -645,6 +645,14 @@ const fixtures = [
     shouldPass: false,
     mustInclude: 'generated readiness packet must not include unsafe public claim wording',
   },
+  {
+    name: 'generated-affiliation-claim-rejected',
+    mutate: (packet) => {
+      packet.hooklistDraft.caveat = 'This is an official Uniswap partner hook.';
+    },
+    shouldPass: false,
+    mustInclude: 'generated readiness packet must not include unsafe public claim wording',
+  },
 ];
 
 try {

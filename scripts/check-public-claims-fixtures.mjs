@@ -35,6 +35,7 @@ try {
       '',
       'This template is unaudited and not production-ready.',
       'It is not affiliated with or endorsed by Uniswap.',
+      'It is not an official Uniswap project or partnership.',
       'Never call locked LP burned.',
       'Do not claim the hook is safe to deploy without independent review.',
       'Local evidence is not approval, listing, routing allowlisting, or competition acceptance.',
@@ -53,6 +54,7 @@ try {
     ['guarantee-claim', 'This route guarantees execution.'],
     ['safe-to-deploy-claim', 'This hook is safe to deploy.'],
     ['endorsement-claim', 'This is endorsed by Uniswap.'],
+    ['affiliation-claim', 'This is an official Uniswap partner hook.'],
     ['approval-claim', 'This hook is approved for routing.'],
   ];
 

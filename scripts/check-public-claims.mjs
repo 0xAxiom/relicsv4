@@ -71,6 +71,12 @@ const rules = [
     allowed: /\b(?:not|never|no|without|unsupported|affiliated\s+with\s+or|avoid|remove|unsafe|overstate|claim|claims|wording)\b[^\n]{0,120}\b(?:endorsed|endorsement)|\b(?:endorsed|endorsement)\b[^\n]{0,120}\b(?:not|never|no|without|unsupported|avoid|remove|unsafe|overstate|claim|claims|wording)\b/i,
   },
   {
+    id: 'affiliation-claim',
+    pattern: /\b(?:(?:official\s+(?:Uniswap|OpenZeppelin|OpenSea|auditor|production\s+collection)\s+(?:project|partner|partnership|hook|starter|template|repo|repository|collection))|(?:(?:partner(?:ed)?|partnership|affiliated|affiliation)\b[^\n]{0,80}\b(?:Uniswap|OpenZeppelin|OpenSea|auditor|production\s+collection))|(?:(?:Uniswap|OpenZeppelin|OpenSea|auditor|production\s+collection)\b[^\n]{0,80}\b(?:partner(?:ed)?|partnership|affiliated|affiliation)))\b/i,
+    why: 'Do not imply an official relationship, partnership, or affiliation with third parties.',
+    allowed: /\b(?:not|never|no|without|unsupported|unaffiliated|not\s+affiliated|not\s+official|avoid|remove|unsafe|overstate|claim|claims|wording)\b[^\n]{0,160}\b(?:official|partner(?:ed)?|partnership|affiliated|affiliation|Uniswap|OpenZeppelin|OpenSea|auditor|production\s+collection)|\b(?:official|partner(?:ed)?|partnership|affiliated|affiliation|Uniswap|OpenZeppelin|OpenSea|auditor|production\s+collection)\b[^\n]{0,160}\b(?:not|never|no|without|unsupported|unaffiliated|not\s+affiliated|not\s+official|avoid|remove|unsafe|overstate|claim|claims|wording)\b|\?/i,
+  },
+  {
     id: 'approval-claim',
     pattern: /\b(?:approved|accepted|allowlisted|listed)\b/i,
     why: 'Local evidence is not Hooklist listing, routing approval, competition acceptance, or allowlisting.',
