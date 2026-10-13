@@ -301,6 +301,9 @@ const knownInternalOrLibraryCalls = new Set(['abi.encode', 'key.toId', 'delta.am
 const untrustedExternalCallSignals = externalCallSignals.filter(
   (call) => call !== 'poolManager.getSlot0' && !knownInternalOrLibraryCalls.has(call),
 );
+const interfaceCastExternalCallSignals = [
+  ...observationHotPathSource.matchAll(/\b([A-Z][A-Za-z0-9_]*)\s*\([^;{}]*?\)\s*\.\s*([A-Za-z_][A-Za-z0-9_]*)\s*\(/g),
+].map(([, contractOrInterface, method]) => `${contractOrInterface}(…).${method}`);
 const lowLevelExternalCallSignals = [
   ...observationHotPathSource.matchAll(/\.\s*(call|staticcall|callcode)\s*(?:\{|\()/g),
 ].map((match) => match[1]);
@@ -312,6 +315,11 @@ const inlineAssemblySignals = [...observationHotPathSource.matchAll(/\bassembly\
 if (untrustedExternalCallSignals.length > 0) {
   errors.push(
     `untrusted/external-call signal detected inside observation hot path: ${untrustedExternalCallSignals.join(', ')}`,
+  );
+}
+if (interfaceCastExternalCallSignals.length > 0) {
+  errors.push(
+    `interface-cast external-call signal detected inside observation hot path: ${interfaceCastExternalCallSignals.join(', ')}`,
   );
 }
 if (lowLevelExternalCallSignals.length > 0) {
@@ -417,7 +425,7 @@ const stateWrites = [...source.matchAll(/\b(canonicalPoolId|currency0|currency1|
 const sourceRiskScore = {
   permissions: permissionRiskScore,
   externalCalls:
-    untrustedExternalCallSignals.length > 0 || lowLevelExternalCallSignals.length > 0 || contractCreationSignals.length > 0 || inlineAssemblySignals.length > 0
+    untrustedExternalCallSignals.length > 0 || interfaceCastExternalCallSignals.length > 0 || lowLevelExternalCallSignals.length > 0 || contractCreationSignals.length > 0 || inlineAssemblySignals.length > 0
       ? 3
       : trustedPoolManagerReads > 0
         ? 1
@@ -453,6 +461,9 @@ const checks = {
     lowLevelExternalCallSignals.length > 0
       ? `low-level external-call signal(s) detected inside observation hot path: ${lowLevelExternalCallSignals.join(', ')}`
       : 'no low-level call/staticcall/callcode signal detected inside observation hot path',
+    interfaceCastExternalCallSignals.length > 0
+      ? `interface-cast external-call signal(s) detected inside observation hot path: ${interfaceCastExternalCallSignals.join(', ')}`
+      : 'no interface-cast external-call signal detected inside observation hot path',
     contractCreationSignals.length > 0
       ? `contract-creation signal(s) detected inside observation hot path: ${contractCreationSignals.join(', ')}`
       : 'no contract-creation signal detected inside observation hot path',
@@ -567,6 +578,7 @@ const checks = {
     { item: 'Permission score stays in low/medium self-review band before external launch claims', pass: permissionRiskScore <= 5 },
     { item: 'Composite source risk score remains below high-risk band for local experiment packaging', pass: sourceRiskScore.total <= 12 },
     { item: 'No untrusted external-call signal detected in observation callbacks or _evolveState', pass: untrustedExternalCallSignals.length === 0 },
+    { item: 'No interface-cast external-call signal detected in observation callbacks or _evolveState', pass: interfaceCastExternalCallSignals.length === 0 },
     { item: 'No low-level call/staticcall/callcode signal detected in observation callbacks or _evolveState', pass: lowLevelExternalCallSignals.length === 0 },
     { item: 'No contract creation detected in observation callbacks or _evolveState', pass: contractCreationSignals.length === 0 },
     { item: 'No inline assembly detected in observation callbacks or _evolveState', pass: inlineAssemblySignals.length === 0 },

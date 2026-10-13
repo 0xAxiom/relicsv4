@@ -84,7 +84,7 @@ The script parses `src/ExampleV4Hook.sol`, extracts `getHookPermissions()`, and 
     `BaseHook(poolManager_)`, and visibly rejects a zero PoolManager address, so the static gate
     treats inherited PoolManager caller verification as an explicit dependency rather than an
     assumption,
-12. no untrusted external-call signal appears inside the observation hot path (callbacks plus `_evolveState`), including low-level `.call{...}`, `.call(...)`, `.staticcall(...)`, or `.callcode(...)` patterns that bypass ordinary method-call scanning,
+12. no untrusted external-call signal appears inside the observation hot path (callbacks plus `_evolveState`), including interface-cast calls such as `IToken(token).balanceOf(...)` and low-level `.call{...}`, `.call(...)`, `.staticcall(...)`, or `.callcode(...)` patterns that bypass ordinary method-call scanning,
 13. no contract-creation signal (`new`, `create`, or `create2`) appears inside the observation hot path,
 14. no inline assembly appears inside the observation hot path, because assembly can hide calls,
    storage writes, contract creation, and gas hazards from the static gate,
@@ -246,7 +246,7 @@ synthetic unexpected `onlyOwner` hook configuration functions,
 synthetic PoolManager accounting calls,
 synthetic hot-path contract creation, synthetic hot-path inline assembly,
 synthetic hookData dependence, synthetic named hook-data callback parameters, synthetic named callback sender/router parameters, synthetic named afterSwap params parameters, synthetic sender-identity dependence, synthetic callback loops,
-synthetic `_evolveState` loops, synthetic `_evolveState` unchecked arithmetic blocks, synthetic `_evolveState` entropy omissions, synthetic `_evolveState` non-pure signatures, synthetic `_evolveState` external-call dependencies, synthetic low-level call-with-value / `staticcall` / `callcode` dependencies, missing PoolKey
+synthetic `_evolveState` loops, synthetic `_evolveState` unchecked arithmetic blocks, synthetic `_evolveState` entropy omissions, synthetic `_evolveState` non-pure signatures, synthetic `_evolveState` external-call dependencies, synthetic interface-cast external-call dependencies, synthetic low-level call-with-value / `staticcall` / `callcode` dependencies, missing PoolKey
 validation, late PoolKey validation after an observation read, missing or pre-validation current-tick reads, missing `_validatePoolKey` canonical identity checks, late hook-address checks inside `_validatePoolKey`, missing or late initial-price validation, wrong `afterInitialize` selector returns, and non-zero observation callback deltas must fail with the expected reason. This keeps
 the local competition/readiness gate honest: it is not enough for the happy-path source to pass; the
 guard itself has to prove it catches permission, authorization, entropy, runtime-control,

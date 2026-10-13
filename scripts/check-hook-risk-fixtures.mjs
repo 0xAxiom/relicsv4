@@ -431,6 +431,19 @@ const fixtures = [
     mustInclude: 'untrusted/external-call signal detected inside observation hot path: poolManager.getLiquidity',
   },
   {
+    name: 'mapping-interface-cast-external-call-rejected',
+    path: writeFixture(
+      'mapping-interface-cast-external-call-rejected',
+      mutateOnce(
+        'mapping interface-cast external-call guard',
+        '        // --- counts + volume ---\n        if (e.isSwap) {',
+        '        IExampleToken(artToken).activeHolderCount();\n\n        // --- counts + volume ---\n        if (e.isSwap) {',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'interface-cast external-call signal detected inside observation hot path: IExampleToken(…).activeHolderCount',
+  },
+  {
     name: 'mapping-low-level-call-with-value-rejected',
     path: writeFixture(
       'mapping-low-level-call-with-value-rejected',
