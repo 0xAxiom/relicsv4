@@ -27,6 +27,8 @@
     "hook:marketstate-abi:fixtures": "node scripts/check-marketstate-abi-fixtures.mjs",
     "hook:signal-manifest": "node scripts/check-hook-signal-manifest.mjs",
     "hook:signal-manifest:fixtures": "node scripts/check-hook-signal-manifest-fixtures.mjs",
+    "security:checklist": "node scripts/check-security-checklist.mjs",
+    "security:checklist:fixtures": "node scripts/check-security-checklist-fixtures.mjs",
     "competition:rules": "node scripts/check-competition-rules-intake.mjs",
     "competition:rules:example": "node scripts/check-competition-rules-intake.mjs --input docs/competition-rules-intake.example.json",
     "competition:rules:fixtures": "node scripts/check-competition-rules-intake-fixtures.mjs",

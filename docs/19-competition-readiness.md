@@ -11,9 +11,12 @@ CI mirrors that boundary in `.github/workflows/hook-readiness.yml`: it runs the 
 gas-ceiling, hook-permission-docs drift, MarketState/web-ABI drift, competition-rules intake,
 competition-rules template, readiness-fixture, readiness-generator boundary, workflow-fixture,
 public-claims, docs-link, public-export-manifest, secret-scan, focused hook-test, and gas-report
-gates with no secrets and no submission/deployment step. A green workflow is evidence that the local
-gates still hold; it is not a listing, routing approval, audit, competition submission, or
-competition acceptance.
+gates with no secrets and no submission/deployment step. The additional local
+`npm run security:checklist` / `npm run security:checklist:fixtures` guard keeps `SECURITY.md`'s
+fork audit checklist aligned with the v4 callback, NoOp, oracle-use, gas, fuzz, invariant, fork,
+public-claims, and secret-scan gates before a packet treats the human checklist as current. A green
+workflow is evidence that the local gates still hold; it is not a listing, routing approval, audit,
+competition submission, or competition acceptance.
 
 ## What this packet checks today
 
@@ -49,6 +52,8 @@ npm run hook:marketstate-abi
 npm run hook:marketstate-abi:fixtures
 npm run hook:signal-manifest
 npm run hook:signal-manifest:fixtures
+npm run security:checklist
+npm run security:checklist:fixtures
 npm run competition:rules
 npm run competition:rules:example
 npm run competition:rules:fixtures
@@ -172,6 +177,16 @@ keys and known `MarketState` fields with no duplicate coverage fields. The fixtu
 missing, reordered, or mistyped fields, unsafe financial-use labels, oracle/gating wording, stale signal
 keys, stale source-file pointers, unknown coverage keys or fields, duplicate coverage fields, and
 config-signal drift are rejected before a readiness packet treats the signal surface as public evidence.
+
+`npm run security:checklist` guards the human-facing fork audit checklist in `SECURITY.md`. It fails
+closed unless the checklist still calls out hook address bits/CREATE2 mining, PoolManager caller
+verification, canonical PoolKey validation including the `hooks` field, disabled return-delta/NoOp
+permissions, swap sign conventions for both currency orderings, bounded hook/renderer loops,
+market-state-not-oracle use, hook gas profiling, fuzz/invariant/fork testing, holder-count transfer
+accounting, representative `tokenURI` checks, locker/donation review, exact v4 periphery fork
+rehearsal, and secret-scan/public-claims review before public packets. The fixture variant proves
+missing PoolManager verification, missing return-delta/NoOp coverage, missing market-state oracle
+caveats, missing fuzz/invariant/fork coverage, and unsafe "safe to deploy" wording are rejected.
 
 `npm run competition:rules` validates an optional local `docs/competition-rules-intake.json` review
 note. If the file is absent, it passes with an explicit "no live competition rules claimed" status.
@@ -298,6 +313,8 @@ A review packet should include real outputs, not prose alone:
 - `npm run hook:marketstate-abi:fixtures`
 - `npm run hook:signal-manifest`
 - `npm run hook:signal-manifest:fixtures`
+- `npm run security:checklist`
+- `npm run security:checklist:fixtures`
 - `npm run competition:rules`
 - `npm run competition:rules:example`
 - `npm run competition:rules:fixtures`

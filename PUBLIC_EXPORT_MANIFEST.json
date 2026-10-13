@@ -3,7 +3,7 @@
   "description": "Clean-room educational starter for fully on-chain generative art powered by Uniswap v4 hooks. Not audited; not affiliated with any production project.",
   "generatedBy": "scripts/gen-manifest.mjs",
   "policy": "Built from an explicit allowlist (PUBLIC_EXPORT_ALLOWLIST.md). Contains no production addresses, keys, proofs, or private material. Third-party source is referenced via submodules, not vendored.",
-  "fileCount": 141,
+  "fileCount": 143,
   "files": [
     {
       "path": ".env.example",
@@ -147,7 +147,7 @@
     },
     {
       "path": "SECURITY.md",
-      "sha256": "bd64ce677b579a7173144987a16ad46a94c36716d2734836815a5f4736ab7782",
+      "sha256": "e780c1684df2510876c92eafeeab9459be856c8d5acc8e2aa50b001c12707838",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
@@ -476,7 +476,7 @@
     },
     {
       "path": "docs/19-competition-readiness.md",
-      "sha256": "61706fcb0be92402fa9143beccdf555e607044a729f3f0e93c8ca301659ad67f",
+      "sha256": "135ea878bd87eaeb279035dca1c48a055156a1ca2f2798cb517efeef96372176",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
@@ -546,7 +546,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "6832384d99501fee2c06ef2de5b89f1b006709923f60812bba9e960f717455c5",
+      "sha256": "631d22e45f19ddb67de4a4c7324a14496149519d577f1f5e01b0f2fb99c5fb02",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
@@ -771,6 +771,20 @@
     {
       "path": "scripts/check-public-claims.mjs",
       "sha256": "1bf6bec17aa5e1389aa568c20ef288360d2598eeedf57ef4caf7565ee1fe2fb1",
+      "provenance": "original-clean-room",
+      "license": "MIT",
+      "publicSafe": true
+    },
+    {
+      "path": "scripts/check-security-checklist-fixtures.mjs",
+      "sha256": "e4207e12abb737479edba048a60c645df54677ff801db135c80ff6022b6a91ea",
+      "provenance": "original-clean-room",
+      "license": "MIT",
+      "publicSafe": true
+    },
+    {
+      "path": "scripts/check-security-checklist.mjs",
+      "sha256": "f51d038f75de0d0f93bfce0cd2c5baf3139761ad43bbd5b07e565c8ee085be83",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true

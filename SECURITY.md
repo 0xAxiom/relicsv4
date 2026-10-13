@@ -51,10 +51,16 @@ bounty.
 ## Audit checklist for forks
 
 - Verify the hook address flag bits and CREATE2 mining.
+- Verify PoolManager caller verification remains in place through `BaseHook`'s PoolManager-gated wrappers.
 - Verify canonical `PoolKey` validation (including the hooks field).
+- Verify all return-delta / NoOp permissions stay disabled unless a separate design, tests, and review justify them.
 - Verify swap amount sign conventions for both currency orderings.
 - Verify there are no unbounded loops in the hook or renderer.
+- Verify market state, ticks, volumes, drawdown, and volatility are never used as an oracle for payouts, mint access, or financial outcomes.
+- Gas profile hook callbacks, especially `afterSwap`, against the stated callback ceilings.
+- Run fuzz, invariant, and fork tests against the exact v4 setup you plan to use.
 - Verify holder-count accounting under every ERC-20 transfer path.
 - Verify `tokenURI` for representative token ids and market states.
 - Verify the locker holds no fee asset and that donations cannot alter fee collection.
 - Verify v4 behavior against the exact periphery version you deploy with, on a fork.
+- Run the secret scan and public claims guard before any commit or public packet.
