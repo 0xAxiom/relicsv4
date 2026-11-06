@@ -149,7 +149,11 @@ checks.
 and `afterAddLiquidity` callback gas tests exist, assert against named ceiling constants, and keep
 those constants at or below the 100,000 gas hard ceiling from the v4 security checklist. The fixture
 variant proves raised ceilings, renamed tests, and missing assertions are rejected before a readiness
-packet can treat gas evidence as meaningful.
+packet can treat gas evidence as meaningful. The direct callback tests are the authoritative ceiling
+measurement: `forge test --gas-report` also reports the surrounding PoolManager/test harness call,
+so its `afterSwap` row can be higher than the callback-only assertion without showing that the hook
+callback itself crossed the ceiling. Record both outputs, but do not compare the aggregate row to the
+callback-only threshold.
 
 `npm run hook:permission-docs` keeps the human-facing permission map in sync with
 `ExampleV4Hook.getHookPermissions()`. It parses the current source mask and enabled callbacks,
