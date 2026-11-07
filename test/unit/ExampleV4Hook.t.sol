@@ -98,6 +98,30 @@ contract ExampleV4HookTest is HookTestBase {
         assertFalse(permissions.afterRemoveLiquidityReturnDelta);
     }
 
+    function test_permissionsStructAndMinedAddressMaskStayCoupled() public {
+        ExampleV4Hook hook = _mineAndDeployHook(address(tokenA));
+        Hooks.Permissions memory permissions = hook.getHookPermissions();
+        uint256 mask;
+
+        if (permissions.beforeInitialize) mask |= 1 << 13;
+        if (permissions.afterInitialize) mask |= 1 << 12;
+        if (permissions.beforeAddLiquidity) mask |= 1 << 11;
+        if (permissions.afterAddLiquidity) mask |= 1 << 10;
+        if (permissions.beforeRemoveLiquidity) mask |= 1 << 9;
+        if (permissions.afterRemoveLiquidity) mask |= 1 << 8;
+        if (permissions.beforeSwap) mask |= 1 << 7;
+        if (permissions.afterSwap) mask |= 1 << 6;
+        if (permissions.beforeDonate) mask |= 1 << 5;
+        if (permissions.afterDonate) mask |= 1 << 4;
+        if (permissions.beforeSwapReturnDelta) mask |= 1 << 3;
+        if (permissions.afterSwapReturnDelta) mask |= 1 << 2;
+        if (permissions.afterAddLiquidityReturnDelta) mask |= 1 << 1;
+        if (permissions.afterRemoveLiquidityReturnDelta) mask |= 1;
+
+        assertEq(mask, 0x1440, "declared permissions must require the mined 0x1440 address mask");
+        assertEq(uint160(address(hook)) & 0x3FFF, mask, "mined address must match declared permissions");
+    }
+
     function test_directExternalObservationCallbacksRequirePoolManager() public {
         ExampleV4Hook hook = _mineAndDeployHook(address(tokenA));
         (Currency c0, Currency c1) = _sorted(address(tokenA), address(tokenB));
