@@ -112,8 +112,8 @@ The script parses `src/ExampleV4Hook.sol`, extracts `getHookPermissions()`, and 
     liquidity events with different sizes or event classes cannot collapse into identical art-entropy transitions,
 25. `_evolveState` is located and included in the hot-path scan, so the customizable mapping seam cannot quietly add loops, unchecked arithmetic, token settlement, sender identity, block randomness, contract creation, inline assembly, or unreviewed external-call dependencies,
 26. one-shot canonical pool binding rejects zero pool ids, duplicate or inverted currency order,
-    missing art-token pairs, mismatched PoolId values, and zero expected opening price before any
-    binding state is written,
+    missing art-token pairs, mismatched PoolId values, zero expected opening price, and already-
+    initialized pools before any binding state is written,
 27. every enabled observation callback still calls `_validatePoolKey(key)`,
 28. every enabled observation callback still performs that PoolKey validation before any observation
     read, event emission, or market-state write,

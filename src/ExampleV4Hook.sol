@@ -68,6 +68,7 @@ contract ExampleV4Hook is BaseHook, Ownable, IExampleHook {
     error InvalidPool();
     error PoolIdMismatch(bytes32 expectedPoolId, bytes32 providedPoolId);
     error InvalidInitialPrice();
+    error PoolAlreadyInitialized();
     error CanonicalPoolAlreadyBound();
     error ArtTokenNotInPool();
     error HookAddressMismatch();
@@ -169,6 +170,11 @@ contract ExampleV4Hook is BaseHook, Ownable, IExampleHook {
         });
         bytes32 expectedPoolId = PoolId.unwrap(expectedKey.toId());
         if (poolId != expectedPoolId) revert PoolIdMismatch(expectedPoolId, poolId);
+
+        // Binding is intentionally a pre-initialize operation. A late bind would leave the
+        // canonical pool without its opening observation and make the documented lifecycle false.
+        (uint160 currentSqrtPriceX96,,,) = poolManager.getSlot0(expectedKey.toId());
+        if (currentSqrtPriceX96 != 0) revert PoolAlreadyInitialized();
 
         canonicalPoolId = poolId;
         currency0 = currency0_;

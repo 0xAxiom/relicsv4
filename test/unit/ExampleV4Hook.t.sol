@@ -119,7 +119,9 @@ contract ExampleV4HookTest is HookTestBase {
         if (permissions.afterRemoveLiquidityReturnDelta) mask |= 1;
 
         assertEq(mask, 0x1440, "declared permissions must require the mined 0x1440 address mask");
-        assertEq(uint160(address(hook)) & 0x3FFF, mask, "mined address must match declared permissions");
+        assertEq(
+            uint160(address(hook)) & 0x3FFF, mask, "mined address must match declared permissions"
+        );
     }
 
     function test_directExternalObservationCallbacksRequirePoolManager() public {
@@ -204,6 +206,33 @@ contract ExampleV4HookTest is HookTestBase {
         IExampleHook.MarketState memory s = hook.getMarketState();
         assertEq(s.lastTick, 0);
         assertEq(s.highTick, 0);
+    }
+
+    function test_bindRejectsAlreadyInitializedPoolBeforeStateWrite() public {
+        ExampleV4Hook hook = _mineAndDeployHook(address(tokenA));
+        (Currency c0, Currency c1) = _sorted(address(tokenA), address(tokenB));
+        PoolKey memory key = _poolKey(hook, c0, c1);
+        bytes32 slot = keccak256(abi.encodePacked(PoolId.unwrap(key.toId()), bytes32(uint256(6))));
+
+        // StateLibrary.getSlot0 reads the packed Pool.State slot through extsload. A non-zero
+        // sqrt price is the PoolManager's initialized sentinel.
+        vm.mockCall(
+            address(manager),
+            abi.encodeWithSelector(bytes4(keccak256("extsload(bytes32)")), slot),
+            abi.encode(bytes32(uint256(1)))
+        );
+        vm.expectRevert(ExampleV4Hook.PoolAlreadyInitialized.selector);
+        hook.bindCanonicalPool(
+            PoolId.unwrap(key.toId()),
+            Currency.unwrap(c0),
+            Currency.unwrap(c1),
+            key.fee,
+            key.tickSpacing,
+            TickMath.getSqrtPriceAtTick(0),
+            0
+        );
+
+        _assertPoolBindingUnset(hook);
     }
 
     function test_doubleBindReverts() public {
