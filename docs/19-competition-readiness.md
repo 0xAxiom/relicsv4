@@ -132,6 +132,11 @@ The script parses `src/ExampleV4Hook.sol`, extracts `getHookPermissions()`, and 
     `BaseHook`'s PoolManager-gated wrappers, and
 36. the permission risk score remains in the low self-review band.
 
+The permission-only score is intentionally distinct from the composite source-risk score: the
+starter's enabled callback permissions remain low-risk, while the current composite heuristic may
+be medium because it also counts PoolManager reads, mutable state, and owner-gated binding. Do not
+collapse those two numbers into a single "low risk" public claim.
+
 It also emits a composite source-risk score using the v4 security-foundations categories:
 permissions, callback external-call surface, mutable-state complexity, upgradeability/admin-control
 signals, and token-handling signals. Owner powers such as the one-shot `bindCanonicalPool` control
