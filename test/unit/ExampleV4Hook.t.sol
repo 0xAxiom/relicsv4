@@ -989,6 +989,44 @@ contract ExampleV4HookTest is HookTestBase {
         assertTrue(e0 != e1 && e1 != e2, "entropy must advance");
     }
 
+    function test_swapEntropyCommitsNormalizedObservation() public {
+        (ExampleV4Hook hook, PoolKey memory key,) = _boundPool(address(tokenA), 0);
+        IExampleHook.MarketState memory beforeState = hook.getMarketState();
+        uint128 artAmount = 123_456;
+        int128 quoteAmount = -654_321;
+        uint64 observationBlock = uint64(block.number);
+        bytes32 expectedEntropy = keccak256(
+            abi.encode(
+                beforeState.entropy,
+                true,
+                true,
+                uint256(artAmount),
+                int128(0),
+                int24(0),
+                observationBlock
+            )
+        );
+
+        vm.prank(address(manager));
+        hook.afterSwap(
+            address(swapRouter),
+            key,
+            SwapParams({
+                zeroForOne: false,
+                amountSpecified: -1e15,
+                sqrtPriceLimitX96: TickMath.MAX_SQRT_PRICE - 1
+            }),
+            toBalanceDelta(int128(artAmount), quoteAmount),
+            ""
+        );
+
+        IExampleHook.MarketState memory afterState = hook.getMarketState();
+        assertEq(afterState.entropy, expectedEntropy, "swap entropy must commit normalized event");
+        assertEq(afterState.cumulativeBuyVolume, uint128(artAmount), "positive art flow is a buy");
+        assertEq(afterState.cumulativeSellVolume, 0, "buy observation must not add sell volume");
+        assertEq(afterState.lastActivityBlock, observationBlock, "observation block is committed");
+    }
+
     function testFuzz_directObservationBandsStayCapped(
         int24 launchTick,
         int128 amount0,
