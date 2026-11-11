@@ -343,7 +343,7 @@
     },
     {
       "path": "docs/00-make-it-your-own.md",
-      "sha256": "795693118652b2bf2a2e3bf31e91258742ba5749aa0f5e1680c82d77749748ec",
+      "sha256": "418d3095e59fd64f364e03f57b0eaf5f77e2893bcf26055fed389279c598b5fc",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true

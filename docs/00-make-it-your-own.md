@@ -104,7 +104,7 @@ hook and renderer do not care HOW a piece is minted, only that it has immutable 
 ```bash
 forge test
 RENDERER_STYLE=<your style> forge script script/GenerateExamples.s.sol --tc GenerateExamples
-node apps/web/... # or: npm run web:dev  (Explore renders your configured art style)
+npm run web:dev  # Explore renders your configured art style
 ```
 
 ## Step 7 — Deploy to a testnet, create the pool, add + lock liquidity
