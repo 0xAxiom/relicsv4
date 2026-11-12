@@ -72,8 +72,10 @@ function _validatePoolKey(PoolKey calldata key) private view {
 ```
 
 A spoofed pool — same hook, different fee/currencies — produces a different PoolId and is
-rejected. Crucially it also checks `key.hooks == address(this)`: a pool that *names* your hook but
-is otherwise different cannot drive your state.
+rejected. The unit suite exercises that wrong-fee boundary independently through all three enabled
+observation callbacks, and asserts the compact market state remains unchanged. Crucially it also
+checks `key.hooks == address(this)`: a pool that *names* your hook but is otherwise different
+cannot drive your state.
 
 ## Plumbing vs mapping — the one function you customize
 
