@@ -140,7 +140,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "7fc4c66a884e91128c28929102c17e1fb74afac6312725ddd12be7011e711ec2",
+      "sha256": "48a8fe29323622eeb27b5c33e7122b8858a78fa6d51b452e027290879b218ead",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true

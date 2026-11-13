@@ -1,0 +1,94 @@
+# 20 — Hook security evidence (local, non-audit)
+
+This page records a reproducible local security-readiness snapshot for
+`src/ExampleV4Hook.sol`. It is an evidence packet for review, **not an audit,
+not a deployment proof, not a routing approval, and not competition acceptance**.
+The repository remains an unaudited educational template.
+
+## Snapshot
+
+- **Run date:** November 12, 2026 (PST)
+- **Hook permissions:** `afterInitialize`, `afterAddLiquidity`, `afterSwap`
+- **Permission mask:** `0x1440`
+- **Return-delta permissions:** none
+- **Permission-only risk score:** `4`
+- **Composite source-risk score:** `8` (`medium` review band)
+- **External calls in the observation path:** trusted `PoolManager.getSlot0` reads only
+- **Upgrade mechanism:** none detected
+- **Token handling in the observation path:** none detected
+
+The composite score is an automated triage heuristic based on the local
+`v4-security-foundations` categories. It is not a safety rating and does not
+replace focused review, fuzzing, invariants, fork testing, or an independent
+audit before any real-value deployment.
+
+## What is covered
+
+The current hook evidence checks that:
+
+- `BaseHook` supplies PoolManager-gated callback wrappers.
+- Every enabled observation callback validates the complete canonical `PoolKey`
+  before reading the pool or writing state.
+- The hook address field is pinned in addition to PoolId, currencies, fee, and
+  tick spacing.
+- Binding is one-shot and must happen before pool initialization.
+- The opening sqrt price and tick are checked before initialization state writes.
+- Observation callbacks return selectors and zero deltas only.
+- The mapping seam remains `internal pure`, fixed-size, and free of loops,
+  untrusted external calls, NFT work, rendering, and financial accounting.
+- Swap classification is tested for both currency orderings.
+- Wrong-fee, wrong-currency, wrong-spacing, wrong-hook, and unbound callback
+  attempts revert without advancing market state.
+- The observation callback gas tests enforce a local hard ceiling of 100,000 gas.
+
+## Reproduce the static gates
+
+Run from the repository root:
+
+```bash
+npm run hook:risk
+npm run hook:gas-ceilings
+npm run hook:permission-docs
+npm run hook:marketstate-abi
+npm run hook:signal-manifest
+npm run security:checklist
+npm run public-claims
+```
+
+Expected key results for this snapshot:
+
+```text
+actualMask: 0x1440
+returnDeltaFlagsEnabled: []
+permissionRiskScore: 4
+sourceRiskScore.total: 8
+sourceRiskBand: medium
+```
+
+## Reproduce the executable tests
+
+```bash
+forge test --match-contract ExampleV4HookTest --gas-report
+forge build --sizes | grep -E 'Renderer|ExampleV4Hook'
+git diff --check
+npm run secrets:scan
+```
+
+The focused hook suite must report **52 passed, 0 failed, 0 skipped**. Renderer
+runtime sizes must remain below the EIP-170 24,576-byte limit; the size command
+is an observation gate, not a substitute for renderer tests.
+
+## Review boundary
+
+This packet does not establish:
+
+- a deployed address, live runtime bytecode, or source verification;
+- a successful fork rehearsal or real swap lifecycle;
+- resistance to economic manipulation of market-derived art signals;
+- eligibility for any current competition or registry;
+- independent review, live deployment evidence, or production readiness.
+
+Before a real-value launch, repeat the checks against the exact v4 core and
+periphery versions, add fork/lifecycle evidence, review owner powers and
+constructor configuration, and obtain independent security, legal, and
+economic review.

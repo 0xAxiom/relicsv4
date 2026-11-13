@@ -312,6 +312,7 @@ lib/            git submodules (forge-std, uniswap-hooks → v4-core/v4-peripher
 | 17 | [Frontend integration](docs/17-frontend-integration.md) |
 | 18 | [FAQ](docs/18-faq.md) |
 | 19 | [Competition and hook-readiness packet](docs/19-competition-readiness.md) |
+| 20 | [Hook security evidence (local, non-audit)](docs/20-hook-security-evidence.md) |
 | + | [Exporting on-chain SVG as PNG](docs/exporting-onchain-svg-as-png.md) |
 
 ## 24. Contributing
