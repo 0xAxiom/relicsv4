@@ -3,7 +3,7 @@
   "description": "Clean-room educational starter for fully on-chain generative art powered by Uniswap v4 hooks. Not audited; not affiliated with any production project.",
   "generatedBy": "scripts/gen-manifest.mjs",
   "policy": "Built from an explicit allowlist (PUBLIC_EXPORT_ALLOWLIST.md). Contains no production addresses, keys, proofs, or private material. Third-party source is referenced via submodules, not vendored.",
-  "fileCount": 143,
+  "fileCount": 144,
   "files": [
     {
       "path": ".env.example",
@@ -477,6 +477,13 @@
     {
       "path": "docs/19-competition-readiness.md",
       "sha256": "6ad0f5698ae60abd28ff8f6f81acd94ad38792b1d8c2512b9a143d697ebadb44",
+      "provenance": "original-clean-room",
+      "license": "MIT",
+      "publicSafe": true
+    },
+    {
+      "path": "docs/20-hook-security-evidence.md",
+      "sha256": "5af8679227325dba866825b3354c5dd4b9326bbcb2680e69d114dd49b3d2d173",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
