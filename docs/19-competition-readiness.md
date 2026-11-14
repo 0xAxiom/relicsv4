@@ -298,6 +298,26 @@ and stale anchors fail before a readiness packet treats the public docs as navig
 
 ## Public-source intake before any external claim
 
+### Competition-source check — November 13, 2026
+
+The repository's current local intake remains deliberately unverified: no official rules page,
+submission deadline, judging rubric, or eligibility statement for a claimed **$10,000 Uniswap v4
+hook competition** has been recorded here. The official Uniswap sources reviewed for this run describe
+builder support, hook development programs, and routing/allowlisting paths, but they do not establish
+that competition claim for this repository. Treat Melted's $10,000 note as a lead for human follow-up,
+not as a public fact. Do not add prize, deadline, eligibility, or acceptance language to
+`docs/competition-rules-intake.json` until a human verifies the exact official source.
+
+Sources reviewed on November 13, 2026:
+
+- Uniswap Developers — Build with Us: <https://developers.uniswap.org/docs/ecosystem/builder-support/build-with-us>
+- Uniswap Foundation — Build: <https://www.uniswapfoundation.org/build>
+- Uniswap Foundation — v4 Hook Design Lab: <https://www.uniswapfoundation.org/v4-hooks>
+
+These are source leads, not competition rules and not an application or submission. The local
+`competition:rules` gate should continue to report `no live competition rules claimed` until the
+exact rules source is independently confirmed.
+
 Before claiming eligibility for any current competition or registry process:
 
 1. read the live official competition/rules page,
