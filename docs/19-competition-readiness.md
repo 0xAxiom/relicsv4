@@ -7,6 +7,27 @@ and schema from public upstream sources at the time of submission.
 
 The safe default is: **prepare facts locally; submit nothing automatically.**
 
+## Competition-source boundary (checked 2026-11-14)
+
+Melted identified a possible **$10,000 Uniswap v4 hook competition** as a product axis. This
+repository does **not** record that prize, a deadline, eligibility, or acceptance status as fact:
+the official Uniswap sources reviewed for this run did not provide a current rules page that
+established those details. The official Hooklist describes registry submission and separately states
+that registry submission does not automatically allowlist a hook for routing; the official builder
+support page describes routing-allowlist support, but neither source establishes a $10,000 contest.
+
+Before any contest-specific wording or submission, record a fresh, human-reviewed rules intake with
+an HTTPS source, reviewed-section markers, source digest, access date, deadline state, eligibility,
+judging criteria, required artifacts, licensing terms, and the separate external-action approval.
+Until then, use only the generic local readiness language in this document. This is a source
+verification boundary, not evidence that no such competition exists.
+
+Reviewed public sources:
+
+- [Uniswap Hooklist](https://github.com/Uniswap/hooklist) — registry scope and routing boundary.
+- [Uniswap builder support](https://developers.uniswap.org/docs/ecosystem/builder-support/build-with-us) — current public builder-support surface.
+- [Local rules-intake checker](../scripts/check-competition-rules-intake.mjs) — fail-closed fields and freshness rules.
+
 CI mirrors that boundary in `.github/workflows/hook-readiness.yml`: it runs the local hook-risk,
 gas-ceiling, hook-permission-docs drift, MarketState/web-ABI drift, competition-rules intake,
 competition-rules template, readiness-fixture, readiness-generator boundary, workflow-fixture,
