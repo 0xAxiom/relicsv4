@@ -56,6 +56,7 @@ bounty.
 - Verify all return-delta / NoOp permissions stay disabled unless a separate design, tests, and review justify them.
 - Verify swap amount sign conventions for both currency orderings.
 - Verify there are no unbounded loops in the hook or renderer.
+- Review every external call in hook callbacks for trust, reentrancy, and ignored return values; keep the observation path free of untrusted external calls.
 - Verify market state, ticks, volumes, drawdown, and volatility are never used as an oracle for payouts, mint access, or financial outcomes.
 - Gas profile hook callbacks, especially `afterSwap`, against the stated callback ceilings.
 - Run fuzz, invariant, and fork tests against the exact v4 setup you plan to use.

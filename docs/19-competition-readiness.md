@@ -217,7 +217,8 @@ config-signal drift are rejected before a readiness packet treats the signal sur
 closed unless the checklist still calls out hook address bits/CREATE2 mining, PoolManager caller
 verification, canonical PoolKey validation including the `hooks` field, disabled return-delta/NoOp
 permissions, swap sign conventions for both currency orderings, bounded hook/renderer loops,
-market-state-not-oracle use, hook gas profiling, fuzz/invariant/fork testing, holder-count transfer
+external-call trust/reentrancy/return-value review, market-state-not-oracle use, hook gas profiling,
+fuzz/invariant/fork testing, holder-count transfer
 accounting, representative `tokenURI` checks, locker/donation review, exact v4 periphery fork
 rehearsal, and secret-scan/public-claims review before public packets. The fixture variant proves
 missing PoolManager verification, missing return-delta/NoOp coverage, missing market-state oracle

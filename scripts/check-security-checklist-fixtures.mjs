@@ -24,6 +24,7 @@ without your own independent security, legal, and economic review.
 - Verify all return-delta / NoOp permissions stay disabled.
 - Verify swap amount sign conventions for both currency orderings.
 - Verify there are no unbounded loops in the hook or renderer.
+- Review every external call in hook callbacks for trust, reentrancy, and ignored return values; keep the observation path free of untrusted external calls.
 - Verify market state, ticks, volumes, drawdown, and volatility are never used as an oracle for payouts, mint access, or financial outcomes.
 - Gas profile hook callbacks, especially afterSwap.
 - Run fuzz, invariant, and fork tests against the exact v4 setup you plan to use.
@@ -79,6 +80,12 @@ const fixtures = [
     body: validSecurity.replace('- Verify market state, ticks, volumes, drawdown, and volatility are never used as an oracle for payouts, mint access, or financial outcomes.\n', ''),
     shouldPass: false,
     mustInclude: 'market-state-not-oracle',
+  },
+  {
+    name: 'missing-external-call-reentrancy-review-rejected',
+    body: validSecurity.replace('- Review every external call in hook callbacks for trust, reentrancy, and ignored return values; keep the observation path free of untrusted external calls.\n', ''),
+    shouldPass: false,
+    mustInclude: 'external-call-reentrancy-review',
   },
   {
     name: 'missing-fuzz-invariant-fork-rejected',

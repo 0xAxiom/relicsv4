@@ -53,6 +53,10 @@ const requiredChecklistItems = [
     patterns: [/unbounded loops/i, /hook|renderer/i],
   },
   {
+    id: 'external-call-reentrancy-review',
+    patterns: [/external call/i, /reentrancy/i, /return values/i],
+  },
+  {
     id: 'market-state-not-oracle',
     patterns: [/market state|ticks|volumes|drawdown|volatility/i, /never|not/i, /oracle|payouts|mint access|financial/i],
   },
