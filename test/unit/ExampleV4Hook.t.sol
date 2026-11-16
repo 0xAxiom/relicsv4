@@ -470,6 +470,41 @@ contract ExampleV4HookTest is HookTestBase {
         );
     }
 
+    function test_afterInitializeUnexpectedTickRevertsWhenPriceMatchesBeforeStateWrite() public {
+        (ExampleV4Hook hook, PoolKey memory key, uint160 sqrtPriceX96) =
+            _boundPool(address(tokenA), 0);
+        IExampleHook.MarketState memory beforeState = hook.getMarketState();
+
+        vm.prank(address(manager));
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                ExampleV4Hook.UnexpectedInitialPrice.selector,
+                sqrtPriceX96,
+                sqrtPriceX96,
+                int24(0),
+                int24(TICK_SPACING)
+            )
+        );
+        hook.afterInitialize(address(swapRouter), key, sqrtPriceX96, TICK_SPACING);
+
+        IExampleHook.MarketState memory afterState = hook.getMarketState();
+        assertEq(
+            afterState.lastTick, beforeState.lastTick, "wrong init tick must not set last tick"
+        );
+        assertEq(
+            afterState.highTick, beforeState.highTick, "wrong init tick must not set high tick"
+        );
+        assertEq(afterState.lowTick, beforeState.lowTick, "wrong init tick must not set low tick");
+        assertEq(
+            afterState.lastActivityBlock,
+            beforeState.lastActivityBlock,
+            "wrong init tick must not set activity block"
+        );
+        assertEq(
+            afterState.entropy, beforeState.entropy, "wrong init tick must not advance entropy"
+        );
+    }
+
     function test_unboundAfterInitializeRevertsBeforeStateWrite() public {
         ExampleV4Hook hook = _mineAndDeployHook(address(tokenA));
         (Currency c0, Currency c1) = _sorted(address(tokenA), address(tokenB));
@@ -702,9 +737,7 @@ contract ExampleV4HookTest is HookTestBase {
 
         IExampleHook.MarketState memory afterState = hook.getMarketState();
         assertEq(afterState.swapCount, beforeState.swapCount, "wrong fee init must not count");
-        assertEq(
-            afterState.entropy, beforeState.entropy, "wrong fee init must not advance entropy"
-        );
+        assertEq(afterState.entropy, beforeState.entropy, "wrong fee init must not advance entropy");
     }
 
     function test_afterAddLiquidityRejectsPoolKeyWithWrongFeeBeforeStateWrite() public {
