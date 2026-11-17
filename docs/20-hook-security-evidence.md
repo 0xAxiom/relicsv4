@@ -7,7 +7,7 @@ The repository remains an unaudited educational template.
 
 ## Snapshot
 
-- **Run date:** November 15, 2026 (PST)
+- **Run date:** November 16, 2026 (PST)
 - **Hook permissions:** `afterInitialize`, `afterAddLiquidity`, `afterSwap`
 - **Permission mask:** `0x1440`
 - **Return-delta permissions:** none
@@ -16,6 +16,8 @@ The repository remains an unaudited educational template.
 - **External calls in the observation path:** trusted `PoolManager.getSlot0` reads only
 - **Upgrade mechanism:** none detected
 - **Token handling in the observation path:** none detected
+- **Full Solidity suite:** `105 passed, 0 failed, 0 skipped`
+- **Renderer runtime sizes:** `ExampleOnchainRenderer 18,327`, `OrbitalRenderer 18,572`, `StrataRenderer 19,084` bytes
 
 The composite score is an automated triage heuristic based on the local
 `v4-security-foundations` categories. It is not a safety rating and does not
