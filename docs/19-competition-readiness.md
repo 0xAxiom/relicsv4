@@ -7,14 +7,21 @@ and schema from public upstream sources at the time of submission.
 
 The safe default is: **prepare facts locally; submit nothing automatically.**
 
-## Competition-source boundary (checked 2026-11-14)
+## Competition-source boundary (checked 2026-11-17)
 
-Melted identified a possible **$10,000 Uniswap v4 hook competition** as a product axis. This
-repository does **not** record that prize, a deadline, eligibility, or acceptance status as fact:
-the official Uniswap sources reviewed for this run did not provide a current rules page that
-established those details. The official Hooklist describes registry submission and separately states
-that registry submission does not automatically allowlist a hook for routing; the official builder
-support page describes routing-allowlist support, but neither source establishes a $10,000 contest.
+Melted identified a possible **$10,000 Uniswap v4 hook competition** as a product axis. A current
+rules intake was re-checked on **November 17, 2026**. The official Uniswap sources available for
+this run do **not** establish an open contest, current prize, deadline, eligibility, or acceptance
+status for this repository. An official Uniswap Foundation builder update contains a historical
+reference to the ETHGlobal New Delhi event beginning **October 26, 2025**, where hackers could win
+*up to* $10,000 for projects built with v4 hooks. That historical announcement is not a current
+rules page and does not establish that the event is open now.
+
+The official Hooklist describes registry submission and separately states that registry submission
+does not automatically allowlist a hook for routing. The official builder-support page describes
+routing-allowlist and custom-hook support, but neither source establishes a currently open $10,000
+contest. Keep the local intake absent or `not-verified`; do not convert the historical event
+reference into a live deadline, eligibility, submission, or acceptance claim.
 
 Before any contest-specific wording or submission, record a fresh, human-reviewed rules intake with
 an HTTPS source, reviewed-section markers, source digest, access date, deadline state, eligibility,
@@ -24,6 +31,7 @@ verification boundary, not evidence that no such competition exists.
 
 Reviewed public sources:
 
+- [Uniswap Foundation builder update #35](https://www.uniswapfoundation.org/blog/builder-update-35) — historical v4-hook hackathon prize reference; not current contest rules.
 - [Uniswap Hooklist](https://github.com/Uniswap/hooklist) — registry scope and routing boundary.
 - [Uniswap builder support](https://developers.uniswap.org/docs/ecosystem/builder-support/build-with-us) — current public builder-support surface.
 - [Local rules-intake checker](../scripts/check-competition-rules-intake.mjs) — fail-closed fields and freshness rules.
