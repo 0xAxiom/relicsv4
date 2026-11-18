@@ -123,6 +123,19 @@ const fixtures = [
     shouldPass: false,
     mustInclude: 'missing assertLt against AFTER_ADD_LIQUIDITY_CALLBACK_GAS_CEILING',
   },
+  {
+    name: 'missing-after-swap-gas-measurement-rejected',
+    path: writeFixture(
+      'missing-after-swap-gas-measurement-rejected',
+      mutateOnce(
+        'afterSwap gas measurement',
+        'uint256 gasUsed = beforeGas - gasleft();\n\n        assertLt(gasUsed, AFTER_SWAP_CALLBACK_GAS_CEILING, "afterSwap callback over gas ceiling");',
+        'uint256 gasUsed = 0;\n\n        assertLt(gasUsed, AFTER_SWAP_CALLBACK_GAS_CEILING, "afterSwap callback over gas ceiling");',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'missing gasleft measurement in test_afterSwapDirectCallbackStaysBelowHardGasCeiling',
+  },
 ];
 
 try {

@@ -46,9 +46,17 @@ const checks = requiredCeilings.map((check) => {
   );
   const value = match ? Number.parseInt(match[1].replaceAll('_', ''), 10) : null;
   const testPresent = new RegExp(`function\\s+${check.requiredTest}\\s*\\(`).test(source);
+  const testStart = source.indexOf(`function ${check.requiredTest}`);
+  const nextTest = testStart === -1 ? -1 : source.indexOf('\n    function test_', testStart + 1);
+  const testBody = testStart === -1
+    ? ''
+    : source.slice(testStart, nextTest === -1 ? source.length : nextTest);
+  const measurementPresent =
+    /uint256\s+beforeGas\s*=\s*gasleft\s*\(\)\s*;/.test(testBody) &&
+    /uint256\s+gasUsed\s*=\s*beforeGas\s*-\s*gasleft\s*\(\)\s*;/.test(testBody);
   const assertionPresent = new RegExp(
     `assertLt\\s*\\([\\s\\S]*?${check.constantName}[\\s\\S]*?\\)\\s*;`,
-  ).test(source);
+  ).test(testBody);
 
   if (value === null || Number.isNaN(value)) {
     errors.push(`missing ${check.constantName} in ${testPath}`);
@@ -58,6 +66,7 @@ const checks = requiredCeilings.map((check) => {
     );
   }
   if (!testPresent) errors.push(`missing focused gas test ${check.requiredTest}`);
+  if (!measurementPresent) errors.push(`missing gasleft measurement in ${check.requiredTest}`);
   if (!assertionPresent) errors.push(`missing assertLt against ${check.constantName}`);
 
   return {
@@ -67,8 +76,14 @@ const checks = requiredCeilings.map((check) => {
     hardCeiling: check.hardCeiling,
     requiredTest: check.requiredTest,
     testPresent,
+    measurementPresent,
     assertionPresent,
-    pass: value !== null && value <= check.hardCeiling && testPresent && assertionPresent,
+    pass:
+      value !== null &&
+      value <= check.hardCeiling &&
+      testPresent &&
+      measurementPresent &&
+      assertionPresent,
   };
 });
 

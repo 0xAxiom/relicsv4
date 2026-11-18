@@ -476,7 +476,7 @@
     },
     {
       "path": "docs/19-competition-readiness.md",
-      "sha256": "2154e25c3954ab037a7640bcb0047fcee4a9cc28910aae6b138beb7ac80586ce",
+      "sha256": "487d49486d294335806b7b2b48f7c3cbe85b1b38eec0c6045870d563a734089e",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
@@ -644,14 +644,14 @@
     },
     {
       "path": "scripts/check-hook-gas-ceilings-fixtures.mjs",
-      "sha256": "6ed9989a774dec118f73bd218e34052ae673307138ae613ec0aa5bfa7cb93472",
+      "sha256": "4b24c54b0c0202b751a263b1f721f7031ab5715ab721f8772648dc4afdcec970",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
     },
     {
       "path": "scripts/check-hook-gas-ceilings.mjs",
-      "sha256": "4396befc31c01ad72fed1a5df3248fdb108473cc49fea89cefdc1addb27de5d8",
+      "sha256": "f06cfb2652cf8bb5eae9902cf3de92efdf191eeb3ea1a86a67cb0198c4e85c1e",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
