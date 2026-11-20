@@ -82,6 +82,34 @@ npm run secrets:scan
 runtime sizes must remain below the EIP-170 24,576-byte limit; the size command
 is an observation gate, not a substitute for renderer tests.
 
+## Verified local receipt — November 19, 2026, 16:06 PST
+
+The evidence snapshot was exercised from the repository root with the following
+results:
+
+```text
+forge test
+10 test suites: 105 passed, 0 failed, 0 skipped
+
+forge build --sizes | grep -E 'Renderer|ExampleV4Hook'
+ExampleV4Hook              16,828 runtime bytes
+ExampleOnchainRenderer     18,327 runtime bytes
+OrbitalRenderer            18,572 runtime bytes
+StrataRenderer             19,084 runtime bytes
+
+git diff --check
+PASS
+
+npm run secrets:scan
+PASS: no secrets or private data detected.
+```
+
+The complete static readiness set also passed: callback gas ceilings,
+permission/docs coupling, MarketState ABI, signal manifest, security checklist,
+and public-claims scan. Foundry emitted existing lint warnings in unrelated
+transfer checks, naming conventions, and explicitly bounded casts; these are
+warnings, not test failures, and are not represented as audit findings here.
+
 ## Review boundary
 
 This packet does not establish:
