@@ -853,6 +853,134 @@ contract ExampleV4HookTest is HookTestBase {
         );
     }
 
+    function test_allObservationCallbacksRejectWrongCurrencyBeforeStateWrite() public {
+        (ExampleV4Hook hook, PoolKey memory key, uint160 sqrtPriceX96) =
+            _boundPool(address(tokenA), 0);
+        PoolKey memory wrongCurrencyKey = PoolKey({
+            currency0: key.currency0,
+            currency1: Currency.wrap(address(0xBEEF)),
+            fee: key.fee,
+            tickSpacing: key.tickSpacing,
+            hooks: key.hooks
+        });
+        IExampleHook.MarketState memory beforeState = hook.getMarketState();
+
+        vm.startPrank(address(manager));
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                ExampleV4Hook.UnauthorizedPool.selector, PoolId.unwrap(wrongCurrencyKey.toId())
+            )
+        );
+        hook.afterInitialize(address(swapRouter), wrongCurrencyKey, sqrtPriceX96, 0);
+
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                ExampleV4Hook.UnauthorizedPool.selector, PoolId.unwrap(wrongCurrencyKey.toId())
+            )
+        );
+        hook.afterSwap(
+            address(swapRouter),
+            wrongCurrencyKey,
+            SwapParams({
+                zeroForOne: false,
+                amountSpecified: -1e15,
+                sqrtPriceLimitX96: TickMath.MAX_SQRT_PRICE - 1
+            }),
+            toBalanceDelta(1e15, -1e15),
+            ""
+        );
+
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                ExampleV4Hook.UnauthorizedPool.selector, PoolId.unwrap(wrongCurrencyKey.toId())
+            )
+        );
+        hook.afterAddLiquidity(
+            address(modifyRouter),
+            wrongCurrencyKey,
+            ModifyLiquidityParams({
+                tickLower: -600, tickUpper: 600, liquidityDelta: 1e21, salt: bytes32(0)
+            }),
+            BalanceDeltaLibrary.ZERO_DELTA,
+            BalanceDeltaLibrary.ZERO_DELTA,
+            ""
+        );
+        vm.stopPrank();
+
+        IExampleHook.MarketState memory afterState = hook.getMarketState();
+        assertEq(afterState.swapCount, beforeState.swapCount, "wrong currency must not count swaps");
+        assertEq(
+            afterState.liquidityEventCount,
+            beforeState.liquidityEventCount,
+            "wrong currency must not count liquidity"
+        );
+        assertEq(afterState.entropy, beforeState.entropy, "wrong currency must not advance entropy");
+    }
+
+    function test_allObservationCallbacksRejectWrongTickSpacingBeforeStateWrite() public {
+        (ExampleV4Hook hook, PoolKey memory key, uint160 sqrtPriceX96) =
+            _boundPool(address(tokenA), 0);
+        PoolKey memory wrongSpacingKey = PoolKey({
+            currency0: key.currency0,
+            currency1: key.currency1,
+            fee: key.fee,
+            tickSpacing: 10,
+            hooks: key.hooks
+        });
+        IExampleHook.MarketState memory beforeState = hook.getMarketState();
+
+        vm.startPrank(address(manager));
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                ExampleV4Hook.UnauthorizedPool.selector, PoolId.unwrap(wrongSpacingKey.toId())
+            )
+        );
+        hook.afterInitialize(address(swapRouter), wrongSpacingKey, sqrtPriceX96, 0);
+
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                ExampleV4Hook.UnauthorizedPool.selector, PoolId.unwrap(wrongSpacingKey.toId())
+            )
+        );
+        hook.afterSwap(
+            address(swapRouter),
+            wrongSpacingKey,
+            SwapParams({
+                zeroForOne: false,
+                amountSpecified: -1e15,
+                sqrtPriceLimitX96: TickMath.MAX_SQRT_PRICE - 1
+            }),
+            toBalanceDelta(1e15, -1e15),
+            ""
+        );
+
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                ExampleV4Hook.UnauthorizedPool.selector, PoolId.unwrap(wrongSpacingKey.toId())
+            )
+        );
+        hook.afterAddLiquidity(
+            address(modifyRouter),
+            wrongSpacingKey,
+            ModifyLiquidityParams({
+                tickLower: -600, tickUpper: 600, liquidityDelta: 1e21, salt: bytes32(0)
+            }),
+            BalanceDeltaLibrary.ZERO_DELTA,
+            BalanceDeltaLibrary.ZERO_DELTA,
+            ""
+        );
+        vm.stopPrank();
+
+        IExampleHook.MarketState memory afterState = hook.getMarketState();
+        assertEq(afterState.swapCount, beforeState.swapCount, "wrong spacing must not count swaps");
+        assertEq(
+            afterState.liquidityEventCount,
+            beforeState.liquidityEventCount,
+            "wrong spacing must not count liquidity"
+        );
+        assertEq(afterState.entropy, beforeState.entropy, "wrong spacing must not advance entropy");
+    }
+
     function test_afterAddLiquidityRejectsPoolKeyThatDoesNotNameThisHookBeforeStateWrite() public {
         (ExampleV4Hook hook, PoolKey memory key,) = _boundPool(address(tokenA), 0);
         PoolKey memory wrongHookKey = PoolKey({
