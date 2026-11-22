@@ -7,21 +7,24 @@ and schema from public upstream sources at the time of submission.
 
 The safe default is: **prepare facts locally; submit nothing automatically.**
 
-## Competition-source boundary (checked 2026-11-17)
+## Competition-source boundary (checked 2026-11-21)
 
 Melted identified a possible **$10,000 Uniswap v4 hook competition** as a product axis. A current
-rules intake was re-checked on **November 17, 2026**. The official Uniswap sources available for
-this run do **not** establish an open contest, current prize, deadline, eligibility, or acceptance
-status for this repository. An official Uniswap Foundation builder update contains a historical
-reference to the ETHGlobal New Delhi event beginning **October 26, 2025**, where hackers could win
-*up to* $10,000 for projects built with v4 hooks. That historical announcement is not a current
-rules page and does not establish that the event is open now.
+rules intake was re-checked on **November 21, 2026** against the official Uniswap Foundation
+builder surface and current v4 developer resources. Those sources do **not** establish an open
+contest, current prize, deadline, eligibility, or acceptance status for this repository. An older
+official Uniswap Foundation builder update contains a historical reference to the ETHGlobal New
+Delhi event beginning **October 26, 2025**, where hackers could win *up to* $10,000 for projects
+built with v4 hooks. That historical announcement is not a current rules page and does not establish
+that the event is open now.
 
-The official Hooklist describes registry submission and separately states that registry submission
-does not automatically allowlist a hook for routing. The official builder-support page describes
-routing-allowlist and custom-hook support, but neither source establishes a currently open $10,000
-contest. Keep the local intake absent or `not-verified`; do not convert the historical event
-reference into a live deadline, eligibility, submission, or acceptance claim.
+The current official builder surface points builders toward grants, the Hook Incubator, Hook Design
+Lab, audit subsidies, and router support; it does not publish a $10,000 hook-contest rule set. The
+official v4 docs describe hook mechanics and deployment requirements, not contest eligibility. The
+official Hooklist describes registry submission and separately states that registry submission does
+not automatically allowlist a hook for routing. Keep the local intake absent or `not-verified`; do
+not convert the historical event reference into a live deadline, eligibility, submission, or
+acceptance claim.
 
 Before any contest-specific wording or submission, record a fresh, human-reviewed rules intake with
 an HTTPS source, reviewed-section markers, source digest, access date, deadline state, eligibility,
