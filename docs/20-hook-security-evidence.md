@@ -7,7 +7,7 @@ The repository remains an unaudited educational template.
 
 ## Snapshot
 
-- **Run date:** November 22, 2026 (PST)
+- **Run date:** November 24, 2026 (PST)
 - **Hook permissions:** `afterInitialize`, `afterAddLiquidity`, `afterSwap`
 - **Permission mask:** `0x1440`
 - **Return-delta permissions:** none
@@ -82,7 +82,7 @@ npm run secrets:scan
 runtime sizes must remain below the EIP-170 24,576-byte limit; the size command
 is an observation gate, not a substitute for renderer tests.
 
-## Verified local receipt — November 22, 2026, 10:06 PST
+## Verified local receipt — November 24, 2026, 10:06 PST
 
 The evidence snapshot was exercised from the repository root with the following
 results:
@@ -97,6 +97,9 @@ ExampleOnchainRenderer     18,327 runtime bytes
 OrbitalRenderer            18,572 runtime bytes
 StrataRenderer             19,084 runtime bytes
 
+npm run hook:readiness
+Overall pass: yes (26/26)
+
 git diff --check
 PASS
 
@@ -106,9 +109,11 @@ PASS: no secrets or private data detected.
 
 The complete static readiness set also passed: callback gas ceilings,
 permission/docs coupling, MarketState ABI, signal manifest, security checklist,
-and public-claims scan. Foundry emitted existing lint warnings in unrelated
-transfer checks, naming conventions, and explicitly bounded casts; these are
-warnings, not test failures, and are not represented as audit findings here.
+competition-rule boundary, public-claims scan, documentation links, export
+manifest freshness, and the generated local readiness packet. Foundry emitted
+existing lint warnings in unrelated transfer checks, naming conventions, and
+explicitly bounded casts; these are warnings, not test failures, and are not
+represented as audit findings here.
 
 ## Review boundary
 
