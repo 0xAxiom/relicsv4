@@ -120,3 +120,25 @@ currency orderings (verified in `test/unit/ExampleV4Hook.t.sol`).
 `drawdownBand`, `volatility`, ticks, and volumes are **texture for the art**, nothing more. They
 are manipulable, especially in shallow liquidity. Never gate a payout, mint, or lottery on them.
 See [07 — Market state as art](07-market-state-as-art.md).
+
+## Local security evidence loop
+
+The starter keeps the observation surface deliberately narrow, but passing tests are not an audit.
+Before treating a hook change as a reviewable experiment, run the local evidence gates:
+
+```bash
+npm run hook:risk
+npm run hook:risk:fixtures
+npm run hook:gas-ceilings
+npm run hook:gas-ceilings:fixtures
+forge test --match-path 'test/unit/ExampleV4Hook.t.sol'
+```
+
+These checks bind three separate facts: the explicit permission struct still maps to the mined
+`0x1440` mask, negative fixtures fail closed when callback safety properties drift, and each enabled
+observation callback remains below the repository's 100,000-gas hard ceiling. The focused Foundry
+suite additionally exercises direct-caller rejection, canonical `PoolKey` validation, wrong opening
+price rejection, both currency orderings, zero return deltas, and bounded state evolution.
+
+This packet is local experiment evidence only. It is not an audit, deployment proof, Hooklist
+listing, routing approval, or competition acceptance.

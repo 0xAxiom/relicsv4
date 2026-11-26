@@ -133,6 +133,21 @@ forge build --sizes | grep -E "Renderer"   # EIP-170 budget check (all art syste
 npm run public-claims                       # guard public docs against unsafe launch claims
 ```
 
+For a focused hook-security evidence pass, run the fail-closed risk and gas guards alongside the
+focused Foundry suite:
+
+```bash
+npm run hook:risk
+npm run hook:risk:fixtures
+npm run hook:gas-ceilings
+npm run hook:gas-ceilings:fixtures
+forge test --match-path 'test/unit/ExampleV4Hook.t.sol'
+```
+
+This produces local review evidence for permission-mask coupling, PoolManager-gated callbacks,
+canonical-pool validation, disabled return-delta powers, and callback gas ceilings. It is not an
+audit, deployment proof, Hooklist listing, routing approval, or competition acceptance.
+
 Test layout: `test/unit`, `test/fuzz`, `test/invariant`, `test/fork`, `test/deployment`, with
 mocks under `test/mocks` and shared v4 scaffolding in `test/utils`.
 
