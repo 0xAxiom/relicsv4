@@ -476,7 +476,7 @@
     },
     {
       "path": "docs/19-competition-readiness.md",
-      "sha256": "a49d0ff3d215630bc87f0923662930c8206b19448ccebd5019310b6913142b65",
+      "sha256": "edd8456695abdab04fac4ca6eb6a6ec3650f039d53048bfb6064af76f0290a17",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
@@ -553,7 +553,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "631d22e45f19ddb67de4a4c7324a14496149519d577f1f5e01b0f2fb99c5fb02",
+      "sha256": "b8c537c7eb96147f02e11ce13515d15a1d01b16b5a235cfc0b6513f3371b7cd5",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true

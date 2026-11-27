@@ -21,6 +21,7 @@
     "hook:risk:fixtures": "node scripts/check-hook-risk-fixtures.mjs",
     "hook:gas-ceilings": "node scripts/check-hook-gas-ceilings.mjs",
     "hook:gas-ceilings:fixtures": "node scripts/check-hook-gas-ceilings-fixtures.mjs",
+    "hook:gas-report": "forge test --match-contract ExampleV4HookTest --gas-report",
     "hook:permission-docs": "node scripts/check-hook-permission-docs.mjs",
     "hook:permission-docs:fixtures": "node scripts/check-hook-permission-docs-fixtures.mjs",
     "hook:marketstate-abi": "node scripts/check-marketstate-abi.mjs",

@@ -79,6 +79,7 @@ npm run hook:risk
 npm run hook:risk:fixtures
 npm run hook:gas-ceilings
 npm run hook:gas-ceilings:fixtures
+npm run hook:gas-report
 npm run hook:permission-docs
 npm run hook:permission-docs:fixtures
 npm run hook:marketstate-abi
