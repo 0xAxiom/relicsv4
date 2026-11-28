@@ -352,6 +352,48 @@ contract ExampleV4HookTest is HookTestBase {
         assertFalse(hook.isPoolBound(), "invalid bind must not write state");
     }
 
+    function test_bindRejectsInvalidTickSpacingBeforeStateWrite() public {
+        ExampleV4Hook hook = _mineAndDeployHook(address(tokenA));
+        (Currency c0, Currency c1) = _sorted(address(tokenA), address(tokenB));
+        PoolKey memory key = _poolKey(hook, c0, c1);
+
+        vm.expectRevert(ExampleV4Hook.InvalidTickSpacing.selector);
+        hook.bindCanonicalPool(
+            PoolId.unwrap(key.toId()),
+            Currency.unwrap(c0),
+            Currency.unwrap(c1),
+            key.fee,
+            0,
+            TickMath.getSqrtPriceAtTick(0),
+            0
+        );
+
+        assertFalse(hook.isPoolBound(), "invalid tick spacing must not bind the pool");
+        assertEq(hook.canonicalPoolId(), bytes32(0), "invalid tick spacing must not write pool id");
+    }
+
+    function test_bindRejectsTickSpacingAbovePoolManagerLimitBeforeStateWrite() public {
+        ExampleV4Hook hook = _mineAndDeployHook(address(tokenA));
+        (Currency c0, Currency c1) = _sorted(address(tokenA), address(tokenB));
+        PoolKey memory key = _poolKey(hook, c0, c1);
+
+        vm.expectRevert(ExampleV4Hook.InvalidTickSpacing.selector);
+        hook.bindCanonicalPool(
+            PoolId.unwrap(key.toId()),
+            Currency.unwrap(c0),
+            Currency.unwrap(c1),
+            key.fee,
+            int24(32_768),
+            TickMath.getSqrtPriceAtTick(0),
+            0
+        );
+
+        assertFalse(hook.isPoolBound(), "oversized tick spacing must not bind the pool");
+        assertEq(
+            hook.canonicalPoolId(), bytes32(0), "oversized tick spacing must not write pool id"
+        );
+    }
+
     function test_bindRejectsPoolWithoutArtTokenBeforeStateWrite() public {
         ExampleV4Hook hook = _mineAndDeployHook(address(tokenA));
         MintableERC20 other0 = new MintableERC20("Other 0", "O0");

@@ -36,6 +36,8 @@ function bindCanonicalPool(bytes32 poolId, address c0, address c1, uint24 fee,
 - Records the full PoolKey identity **and** the exact opening price you intend.
 - Requires canonical v4 currency ordering (`currency0 < currency1`) before any binding state is
   written, so an inverted hand-copied PoolKey cannot become the stored launch identity.
+- Requires a positive `tickSpacing` no larger than `type(int16).max`, matching the PoolManager's
+  `initialize` bounds, so a one-shot bind cannot store a PoolKey that v4 would reject later.
 - Requires the art token to be one of the currencies.
 - Recomputes `PoolId` from the provided currencies, fee, tick spacing, and `hooks == address(this)`
   before writing state, so a stale or hand-copied pool id cannot be bound to mismatched fields.

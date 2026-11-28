@@ -68,6 +68,7 @@ contract ExampleV4Hook is BaseHook, Ownable, IExampleHook {
     error InvalidPool();
     error PoolIdMismatch(bytes32 expectedPoolId, bytes32 providedPoolId);
     error InvalidInitialPrice();
+    error InvalidTickSpacing();
     error PoolAlreadyInitialized();
     error CanonicalPoolAlreadyBound();
     error ArtTokenNotInPool();
@@ -159,6 +160,9 @@ contract ExampleV4Hook is BaseHook, Ownable, IExampleHook {
             revert InvalidPool();
         }
         if (expectedSqrtPriceX96_ == 0) revert InvalidInitialPrice();
+        // Mirror PoolManager.initialize bounds so binding cannot record a PoolKey that v4
+        // itself would reject later.
+        if (tickSpacing <= 0 || tickSpacing > type(int16).max) revert InvalidTickSpacing();
         if (currency0_ != artToken && currency1_ != artToken) revert ArtTokenNotInPool();
 
         PoolKey memory expectedKey = PoolKey({

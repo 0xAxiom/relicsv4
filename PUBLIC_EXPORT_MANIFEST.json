@@ -371,7 +371,7 @@
     },
     {
       "path": "docs/04-the-hook.md",
-      "sha256": "989192bf78eb1a940a2744863d4e5ee8fe641095976c59fa922677bfbad5aaf0",
+      "sha256": "2fa075db7f86e2f1e8ac9ba24eee99aa05ba328083066dc1b72b5e73e897b197",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
@@ -840,7 +840,7 @@
     },
     {
       "path": "src/ExampleV4Hook.sol",
-      "sha256": "40390387c7b8e70fd32cd874a0a14a99643b57f4783645bd089ef7368175f2c1",
+      "sha256": "b7df97e9614ef1693357085a5891aabce7e44c5f182f271012812bcbda0be6d5",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
@@ -987,7 +987,7 @@
     },
     {
       "path": "test/unit/ExampleV4Hook.t.sol",
-      "sha256": "6e91dcfad1df5fbd684f94f6fca04b84a13d58df04ba94ec55edb291f99a20c3",
+      "sha256": "4c7d4b2b5e938e5cbbacd90c3edab82dbf95a6a08c497ca04c0f3f28182cd257",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
