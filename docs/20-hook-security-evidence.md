@@ -7,16 +7,16 @@ The repository remains an unaudited educational template.
 
 ## Snapshot
 
-- **Run date:** November 29, 2026 (PST)
+- **Run date:** November 30, 2026 (PST)
 - **Hook permissions:** `afterInitialize`, `afterAddLiquidity`, `afterSwap`
 - **Permission mask:** `0x1440`
 - **Return-delta permissions:** none
 - **Permission-only risk score:** `4`
 - **Composite source-risk score:** `8` (`medium` review band)
 - **External calls in the observation path:** trusted `PoolManager.getSlot0` reads only
-- **Upgrade mechanism:** none detected
+- **Upgrade mechanism:** no proxy upgrade mechanism detected; one-shot owner-gated binding remains
 - **Token handling in the observation path:** none detected
-- **Full Solidity suite:** `109 passed, 0 failed, 0 skipped`
+- **Full Solidity suite:** `110 passed, 0 failed, 0 skipped`
 - **Renderer runtime sizes:** `ExampleOnchainRenderer 18,327`, `OrbitalRenderer 18,572`, `StrataRenderer 19,084` bytes
 
 The composite score is an automated triage heuristic based on the local
@@ -76,20 +76,20 @@ git diff --check
 npm run secrets:scan
 ```
 
-- The focused hook suite must report **57 passed, 0 failed, 0 skipped**. It includes a direct
+- The focused hook suite must report **58 passed, 0 failed, 0 skipped**. It includes a direct
   regression test proving that a matching sqrt price with a mismatched opening tick is rejected
   before market state writes. Renderer
 runtime sizes must remain below the EIP-170 24,576-byte limit; the size command
 is an observation gate, not a substitute for renderer tests.
 
-## Verified local receipt — November 29, 2026, 10:07 PST
+## Verified local receipt — November 30, 2026, 10:06 PST
 
-The evidence snapshot was exercised from the repository root on November 29, 2026 with the following
+The evidence snapshot was exercised from the repository root on November 30, 2026 with the following
 results:
 
 ```text
 forge test
-10 test suites: 109 passed, 0 failed, 0 skipped
+10 test suites: 110 passed, 0 failed, 0 skipped
 
 forge build --sizes | grep -E 'Renderer|ExampleV4Hook'
 ExampleV4Hook              16,787 runtime bytes
