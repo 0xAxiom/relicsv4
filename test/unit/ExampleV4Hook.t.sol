@@ -1330,6 +1330,59 @@ contract ExampleV4HookTest is HookTestBase {
         assertEq(s.lastTick, launchTick, "direct callback reads PoolManager tick");
     }
 
+    function testFuzz_observationStateStaysBoundedForBothArtCurrencyOrderings(
+        bool artIsCurrency0,
+        int24 launchTick,
+        int128 artAmount,
+        int128 liquidityDelta
+    )
+        public
+    {
+        launchTick = int24(
+            bound(launchTick, TickMath.MIN_TICK + TICK_SPACING, TickMath.MAX_TICK - TICK_SPACING)
+        );
+        launchTick -= launchTick % TICK_SPACING;
+        address art = artIsCurrency0 ? address(tokenA) : address(tokenB);
+        (ExampleV4Hook hook, PoolKey memory key,) = _boundPool(art, launchTick);
+
+        vm.prank(address(manager));
+        hook.afterSwap(
+            address(swapRouter),
+            key,
+            SwapParams({
+                zeroForOne: artIsCurrency0,
+                amountSpecified: -1e15,
+                sqrtPriceLimitX96: TickMath.MAX_SQRT_PRICE - 1
+            }),
+            artIsCurrency0 ? toBalanceDelta(artAmount, 0) : toBalanceDelta(0, artAmount),
+            ""
+        );
+
+        vm.prank(address(manager));
+        hook.afterAddLiquidity(
+            address(modifyRouter),
+            key,
+            ModifyLiquidityParams({
+                tickLower: -600, tickUpper: 600, liquidityDelta: liquidityDelta, salt: bytes32(0)
+            }),
+            BalanceDeltaLibrary.ZERO_DELTA,
+            BalanceDeltaLibrary.ZERO_DELTA,
+            ""
+        );
+
+        IExampleHook.MarketState memory s = hook.getMarketState();
+        assertLe(s.drawdownBand, 10_000, "drawdown band must stay capped");
+        assertLe(s.recoveryBand, 10_000, "recovery band must stay capped");
+        assertEq(s.swapCount, 1, "swap observation must be counted once");
+        assertEq(s.liquidityEventCount, 1, "liquidity observation must be counted once");
+        assertEq(s.lastTick, launchTick, "both callbacks must read the canonical pool tick");
+        assertEq(
+            s.lastActivityBlock,
+            uint64(block.number),
+            "observation block must be bounded and current"
+        );
+    }
+
     function test_directSwapBuyVolumeSaturatesInsteadOfOverflowing() public {
         (Currency c0,) = _sorted(address(tokenA), address(tokenB));
         address art = Currency.unwrap(c0);
