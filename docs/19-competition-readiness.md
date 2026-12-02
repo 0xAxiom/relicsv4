@@ -7,10 +7,10 @@ and schema from public upstream sources at the time of submission.
 
 The safe default is: **prepare facts locally; submit nothing automatically.**
 
-## Competition-source boundary (checked 2026-11-27)
+## Competition-source boundary (checked 2026-12-01)
 
 Melted identified a possible **$10,000 Uniswap v4 hook competition** as a product axis. A current
-rules intake was re-checked on **November 27, 2026** against the official Uniswap Foundation
+rules intake was re-checked on **December 1, 2026** against the official Uniswap Foundation
 builder surface, current v4 developer resources, the current builder-support page, and the current
 routing-allowlist page. Those sources do **not** establish an open contest, current prize, deadline,
 eligibility, or acceptance status for this repository. An older official Uniswap Foundation builder
@@ -23,10 +23,13 @@ Lab, audit subsidies, and router support; it does not publish a $10,000 hook-con
 official v4 docs describe hook mechanics and deployment requirements, not contest eligibility. The
 current builder-support and routing-allowlist pages describe routing compatibility review and custom-
 hook support, not a contest submission or acceptance path; the routing review is explicitly not a
-security audit and does not confer routing status. The official Hooklist describes registry submission and separately
-states that registry submission does not automatically allowlist a hook for routing. Keep the local
-intake absent or `not-verified`; do not convert the historical event reference into a live deadline,
-eligibility, submission, or acceptance claim.
+security audit and does not confer routing status. The current routing page specifically says that a
+hook using `afterSwap` requires manual review and allowlisting before Uniswap Labs routing considers
+it, which is relevant to this starter's observation hook but is not a competition acceptance signal.
+The official Hooklist describes registry submission and separately states that registry submission does
+not automatically allowlist a hook for routing. Keep the local intake absent or `not-verified`; do
+not convert the historical event reference into a live deadline, eligibility, submission, routing,
+or acceptance claim.
 
 Before any contest-specific wording or submission, record a fresh, human-reviewed rules intake with
 an HTTPS source, reviewed-section markers, source digest, access date, deadline state, eligibility,
