@@ -82,9 +82,9 @@ npm run secrets:scan
 runtime sizes must remain below the EIP-170 24,576-byte limit; the size command
 is an observation gate, not a substitute for renderer tests.
 
-## Verified local receipt — December 2, 2026, 10:10 PST
+## Verified local receipt — December 2, 2026, 16:06 PST
 
-The evidence snapshot was exercised from the repository root on December 2, 2026 with the following
+The evidence snapshot was exercised from the repository root on December 2, 2026 at 16:06 PST with the following
 results:
 
 ```text

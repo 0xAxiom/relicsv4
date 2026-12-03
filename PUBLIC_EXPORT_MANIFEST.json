@@ -476,14 +476,14 @@
     },
     {
       "path": "docs/19-competition-readiness.md",
-      "sha256": "be4723046f6707fb8ba87b5d29c555eb0af055c70eb1239fed2b7015ad880157",
+      "sha256": "d4c03da52996bfd15a2e048d9a413305d0f2dc1c3aa57771b7661b323140e99e",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
     },
     {
       "path": "docs/20-hook-security-evidence.md",
-      "sha256": "3a2790e14d23ec74abd3d007127b8eb794db72e09d43670d14ad291fcc100ca2",
+      "sha256": "5dd28ca7ee681c6236e8645a42b609c9a2c075c8b51ad0f61502e337144b9208",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true

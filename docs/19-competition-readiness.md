@@ -340,7 +340,7 @@ and stale anchors fail before a readiness packet treats the public docs as navig
 ## Public-source intake before any external claim
 
 The current competition-source boundary is recorded at the top of this document under the
-**November 27, 2026** check. Keep that section as the single dated source-of-truth summary; do not
+**December 1, 2026** check. Keep that section as the single dated source-of-truth summary; do not
 add a second stale date or duplicate rules narrative here. The local intake remains deliberately
 unverified, so Melted's $10,000 note is a lead for human follow-up, not a public fact. Do not add
 prize, deadline, eligibility, or acceptance language to `docs/competition-rules-intake.json` until a
