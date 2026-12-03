@@ -241,12 +241,25 @@ const fixtures = [
       'constructor-zero-poolmanager-guard-rejected',
       mutateOnce(
         'zero PoolManager constructor guard',
-        '        if (address(poolManager_) == address(0) || artToken_ == address(0)) revert ZeroAddress();',
-        '        if (artToken_ == address(0)) revert ZeroAddress();',
+        '        if (\n            address(poolManager_) == address(0) || artToken_ == address(0) || initialOwner == address(0)\n        ) revert ZeroAddress();',
+        '        if (\n            artToken_ == address(0) || initialOwner == address(0)\n        ) revert ZeroAddress();',
       ),
     ),
     shouldPass: false,
     mustInclude: 'constructor must reject a zero PoolManager address before hook use',
+  },
+  {
+    name: 'constructor-zero-owner-guard-rejected',
+    path: writeFixture(
+      'constructor-zero-owner-guard-rejected',
+      mutateOnce(
+        'zero owner constructor guard',
+        '        if (\n            address(poolManager_) == address(0) || artToken_ == address(0) || initialOwner == address(0)\n        ) revert ZeroAddress();',
+        '        if (\n            address(poolManager_) == address(0) || artToken_ == address(0)\n        ) revert ZeroAddress();',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'constructor must reject a zero initial owner address before hook use',
   },
   {
     name: 'public-callback-entrypoint-rejected',

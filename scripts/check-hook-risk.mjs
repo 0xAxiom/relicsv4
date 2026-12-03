@@ -150,6 +150,10 @@ const constructorRejectsZeroPoolManager = /address\s*\(\s*poolManager_\s*\)\s*==
 if (!constructorRejectsZeroPoolManager) {
   errors.push('constructor must reject a zero PoolManager address before hook use');
 }
+const constructorRejectsZeroInitialOwner = /initialOwner\s*==\s*address\s*\(\s*0\s*\)/.test(source);
+if (!constructorRejectsZeroInitialOwner) {
+  errors.push('constructor must reject a zero initial owner address before hook use');
+}
 const publicHookCallbackEntryPoints = [
   ...source.matchAll(
     /\bfunction\s+(beforeInitialize|afterInitialize|beforeAddLiquidity|afterAddLiquidity|beforeRemoveLiquidity|afterRemoveLiquidity|beforeSwap|afterSwap|beforeDonate|afterDonate)\s*\([^)]*\)[^{;]*\b(?:external|public)\b/g,
@@ -594,6 +598,7 @@ const checks = {
     { item: 'Hook inherits BaseHook for PoolManager caller verification', pass: inheritsBaseHook },
     { item: 'Constructor wires poolManager_ into BaseHook(poolManager_)', pass: constructorUsesBaseHookPoolManager },
     { item: 'Constructor rejects a zero PoolManager address', pass: constructorRejectsZeroPoolManager },
+    { item: 'Constructor rejects a zero initial owner address', pass: constructorRejectsZeroInitialOwner },
     { item: 'No public/external hook callback implementation bypasses BaseHook PoolManager-gated wrappers', pass: publicHookCallbackEntryPoints.length === 0 },
     { item: 'No token transfer or PoolManager accounting signal detected in observation callbacks or _evolveState', pass: tokenHandlingSignals.length === 0 },
     { item: 'No hookData dependency in observation callbacks or _evolveState', pass: hookDataSignals.length === 0 },

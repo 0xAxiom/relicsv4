@@ -117,7 +117,9 @@ contract ExampleV4Hook is BaseHook, Ownable, IExampleHook {
         BaseHook(poolManager_)
         Ownable(initialOwner)
     {
-        if (address(poolManager_) == address(0) || artToken_ == address(0)) revert ZeroAddress();
+        if (
+            address(poolManager_) == address(0) || artToken_ == address(0) || initialOwner == address(0)
+        ) revert ZeroAddress();
         artToken = artToken_;
         _state.entropy = keccak256(abi.encode(block.chainid, address(this), block.number));
     }

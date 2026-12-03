@@ -73,6 +73,14 @@ contract ExampleV4HookTest is HookTestBase {
         this.deployHookWithSalt(salt, manager, address(0), address(this));
     }
 
+    function test_minedDeployRejectsZeroInitialOwner() public {
+        // A zero owner would make the one-shot canonical-pool bind unreachable. Reject it at
+        // construction rather than leaving a hook deployed in an unusable configuration.
+        (, bytes32 salt) = _mineHookAddress(manager, address(tokenA), address(0));
+        vm.expectRevert(abi.encodeWithSignature("OwnableInvalidOwner(address)", address(0)));
+        this.deployHookWithSalt(salt, manager, address(tokenA), address(0));
+    }
+
     function test_minedHookHasExactFlagBits() public {
         ExampleV4Hook hook = _mineAndDeployHook(address(tokenA));
         assertEq(uint160(address(hook)) & 0x3FFF, 0x1440, "low 14 bits must equal 0x1440");

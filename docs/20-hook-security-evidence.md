@@ -15,8 +15,10 @@ The repository remains an unaudited educational template.
 - **Composite source-risk score:** `8` (`medium` review band)
 - **External calls in the observation path:** trusted `PoolManager.getSlot0` reads only
 - **Upgrade mechanism:** no proxy upgrade mechanism detected; one-shot owner-gated binding remains
+- **Constructor configuration:** zero PoolManager, art-token, and initial-owner addresses are rejected
+  before the hook can be used; a zero owner would strand canonical-pool binding
 - **Token handling in the observation path:** none detected
-- **Full Solidity suite:** `110 passed, 0 failed, 0 skipped`
+- **Full Solidity suite:** `111 passed, 0 failed, 0 skipped`
 - **Renderer runtime sizes:** `ExampleOnchainRenderer 18,327`, `OrbitalRenderer 18,572`, `StrataRenderer 19,084` bytes
 
 The composite score is an automated triage heuristic based on the local
