@@ -7,7 +7,7 @@ The repository remains an unaudited educational template.
 
 ## Snapshot
 
-- **Run date:** December 2, 2026 (PST)
+- **Run date:** December 3, 2026 (PST)
 - **Hook permissions:** `afterInitialize`, `afterAddLiquidity`, `afterSwap`
 - **Permission mask:** `0x1440`
 - **Return-delta permissions:** none
@@ -78,20 +78,20 @@ git diff --check
 npm run secrets:scan
 ```
 
-- The focused hook suite must report **58 passed, 0 failed, 0 skipped**. It includes a direct
+- The focused hook suite must report **59 passed, 0 failed, 0 skipped**. It includes a direct
   regression test proving that a matching sqrt price with a mismatched opening tick is rejected
   before market state writes. Renderer
 runtime sizes must remain below the EIP-170 24,576-byte limit; the size command
 is an observation gate, not a substitute for renderer tests.
 
-## Verified local receipt — December 2, 2026, 16:06 PST
+## Verified local receipt — December 3, 2026, 16:09 PST
 
-The evidence snapshot was exercised from the repository root on December 2, 2026 at 16:06 PST with the following
+The evidence snapshot was exercised from the repository root on December 3, 2026 at 16:09 PST with the following
 results:
 
 ```text
 forge test
-10 test suites: 110 passed, 0 failed, 0 skipped
+10 test suites: 111 passed, 0 failed, 0 skipped
 
 forge build --sizes | grep -E 'Renderer|ExampleV4Hook'
 ExampleV4Hook              16,787 runtime bytes
