@@ -7,10 +7,10 @@ and schema from public upstream sources at the time of submission.
 
 The safe default is: **prepare facts locally; submit nothing automatically.**
 
-## Competition-source boundary (checked 2026-12-03)
+## Competition-source boundary (checked 2026-12-05)
 
 Melted identified a possible **$10,000 Uniswap v4 hook competition** as a product axis. A current
-rules intake was re-checked on **December 3, 2026** against the official Uniswap Foundation
+rules intake was re-checked on **December 5, 2026** against the official Uniswap Foundation
 builder surface, current v4 developer resources, the current builder-support page, and the current
 routing-allowlist page. Those sources do **not** establish an open contest, current prize, deadline,
 eligibility, or acceptance status for this repository. An older official Uniswap Foundation builder
@@ -340,7 +340,7 @@ and stale anchors fail before a readiness packet treats the public docs as navig
 ## Public-source intake before any external claim
 
 The current competition-source boundary is recorded at the top of this document under the
-**December 3, 2026** check. Keep that section as the single dated source-of-truth summary; do not
+**December 5, 2026** check. Keep that section as the single dated source-of-truth summary; do not
 add a second stale date or duplicate rules narrative here. The local intake remains deliberately
 unverified, so Melted's $10,000 note is a lead for human follow-up, not a public fact. Do not add
 prize, deadline, eligibility, or acceptance language to `docs/competition-rules-intake.json` until a
