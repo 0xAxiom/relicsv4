@@ -145,8 +145,10 @@ forge test --match-path 'test/unit/ExampleV4Hook.t.sol'
 ```
 
 This produces local review evidence for permission-mask coupling, PoolManager-gated callbacks,
-canonical-pool validation, disabled return-delta powers, and callback gas ceilings. It is not an
-audit, deployment proof, Hooklist listing, routing approval, or competition acceptance.
+canonical-pool validation, disabled return-delta powers, and callback gas ceilings. The direct
+callback gas assertions are the ceiling receipt; `forge test --gas-report` includes PoolManager and
+test-harness overhead, so its aggregate callback row is not comparable to the callback-only ceiling.
+It is not an audit, deployment proof, Hooklist listing, routing approval, or competition acceptance.
 
 Test layout: `test/unit`, `test/fuzz`, `test/invariant`, `test/fork`, `test/deployment`, with
 mocks under `test/mocks` and shared v4 scaffolding in `test/utils`.
