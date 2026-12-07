@@ -7,7 +7,7 @@ The repository remains an unaudited educational template.
 
 ## Snapshot
 
-- **Run date:** December 5, 2026 (PST)
+- **Run date:** December 6, 2026 (PST)
 - **Hook permissions:** `afterInitialize`, `afterAddLiquidity`, `afterSwap`
 - **Permission mask:** `0x1440`
 - **Return-delta permissions:** none
@@ -84,10 +84,9 @@ npm run secrets:scan
 runtime sizes must remain below the EIP-170 24,576-byte limit; the size command
 is an observation gate, not a substitute for renderer tests.
 
-## Verified local receipt — December 5, 2026, 10:06 PST
+## Verified local receipt — December 6, 2026, 16:06 PST
 
-The evidence snapshot was exercised from the repository root on December 5, 2026 at 10:06 PST with the following
-results:
+The evidence snapshot was exercised from the repository root on December 6, 2026 at 16:06 PST with the following results:
 
 ```text
 forge test
@@ -99,11 +98,14 @@ ExampleOnchainRenderer     18,327 runtime bytes
 OrbitalRenderer            18,572 runtime bytes
 StrataRenderer             19,084 runtime bytes
 
-npm run hook:readiness -- --full-suite
-Overall pass: yes (27/27)
+forge test --match-path 'test/unit/ExampleV4Hook.t.sol'
+1 test suite: 59 passed, 0 failed, 0 skipped
 
-git diff --check
-PASS
+npm run public-claims
+PASS: 25 Markdown file(s) scanned; 8 unsafe-claim rule(s) enforced.
+
+npm run docs:links
+PASS: 91 relative link(s), 89 file target(s), 3 anchor(s).
 
 npm run secrets:scan
 PASS: no secrets or private data detected.
