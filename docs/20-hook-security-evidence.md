@@ -7,7 +7,7 @@ The repository remains an unaudited educational template.
 
 ## Snapshot
 
-- **Run date:** December 7, 2026 (PST)
+- **Run date:** December 8, 2026 (PST)
 - **Hook permissions:** `afterInitialize`, `afterAddLiquidity`, `afterSwap`
 - **Permission mask:** `0x1440`
 - **Return-delta permissions:** none
@@ -84,9 +84,9 @@ npm run secrets:scan
 runtime sizes must remain below the EIP-170 24,576-byte limit; the size command
 is an observation gate, not a substitute for renderer tests.
 
-## Verified local receipt — December 7, 2026, 16:09 PST
+## Verified local receipt — December 8, 2026, 10:09 PST
 
-The evidence snapshot was exercised from the repository root on December 7, 2026 at 16:09 PST with the following results:
+The evidence snapshot was exercised from the repository root on December 8, 2026 at 10:09 PST with the following results:
 
 ```text
 forge test
@@ -109,6 +109,13 @@ PASS: 91 relative link(s), 89 file target(s), 3 anchor(s).
 
 npm run secrets:scan
 PASS: no secrets or private data detected.
+
+npm run hook:readiness && npm run hook:readiness:check
+Overall pass: yes (26/26)
+Hook readiness packet check passed; hook mask: 0x1440; source risk: 8 (medium)
+
+npm run web:build
+Compiled successfully; TypeScript and static page generation passed.
 ```
 
 The complete static readiness set also passed: callback gas ceilings,
