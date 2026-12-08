@@ -7,7 +7,7 @@ The repository remains an unaudited educational template.
 
 ## Snapshot
 
-- **Run date:** December 6, 2026 (PST)
+- **Run date:** December 7, 2026 (PST)
 - **Hook permissions:** `afterInitialize`, `afterAddLiquidity`, `afterSwap`
 - **Permission mask:** `0x1440`
 - **Return-delta permissions:** none
@@ -84,9 +84,9 @@ npm run secrets:scan
 runtime sizes must remain below the EIP-170 24,576-byte limit; the size command
 is an observation gate, not a substitute for renderer tests.
 
-## Verified local receipt — December 6, 2026, 16:06 PST
+## Verified local receipt — December 7, 2026, 16:09 PST
 
-The evidence snapshot was exercised from the repository root on December 6, 2026 at 16:06 PST with the following results:
+The evidence snapshot was exercised from the repository root on December 7, 2026 at 16:09 PST with the following results:
 
 ```text
 forge test
