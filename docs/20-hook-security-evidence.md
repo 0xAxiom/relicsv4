@@ -7,7 +7,7 @@ The repository remains an unaudited educational template.
 
 ## Snapshot
 
-- **Run date:** December 8, 2026 (PST)
+- **Run date:** December 10, 2026 (PST)
 - **Hook permissions:** `afterInitialize`, `afterAddLiquidity`, `afterSwap`
 - **Permission mask:** `0x1440`
 - **Return-delta permissions:** none
@@ -18,7 +18,7 @@ The repository remains an unaudited educational template.
 - **Constructor configuration:** zero PoolManager, art-token, and initial-owner addresses are rejected
   before the hook can be used; a zero owner would strand canonical-pool binding
 - **Token handling in the observation path:** none detected
-- **Full Solidity suite:** `111 passed, 0 failed, 0 skipped`
+- **Full Solidity suite:** `112 passed, 0 failed, 0 skipped`
 - **Renderer runtime sizes:** `ExampleOnchainRenderer 18,327`, `OrbitalRenderer 18,572`, `StrataRenderer 19,084` bytes
 
 The composite score is an automated triage heuristic based on the local
@@ -84,13 +84,13 @@ npm run secrets:scan
 runtime sizes must remain below the EIP-170 24,576-byte limit; the size command
 is an observation gate, not a substitute for renderer tests.
 
-## Verified local receipt — December 8, 2026, 16:09 PST
+## Verified local receipt — December 10, 2026, 10:09 PST
 
-The evidence snapshot was exercised from the repository root on December 8, 2026 at 16:09 PST at Git HEAD `adc391df6be2a2fae55753c5a351b213a13e0d0d` with the following results:
+The evidence snapshot was exercised from the repository root on December 10, 2026 at 10:09 PST at Git HEAD `9e9ea08e2f4778ef459a222615e0ade2b4b8129f` with the following results:
 
 ```text
 forge test
-10 test suites: 111 passed, 0 failed, 0 skipped
+10 test suites: 112 passed, 0 failed, 0 skipped
 
 forge build --sizes | grep -E 'Renderer|ExampleV4Hook'
 ExampleV4Hook              16,787 runtime bytes
@@ -99,7 +99,7 @@ OrbitalRenderer            18,572 runtime bytes
 StrataRenderer             19,084 runtime bytes
 
 forge test --match-path 'test/unit/ExampleV4Hook.t.sol'
-1 test suite: 59 passed, 0 failed, 0 skipped
+1 test suite: 60 passed, 0 failed, 0 skipped
 
 npm run public-claims
 PASS: 25 Markdown file(s) scanned; 8 unsafe-claim rule(s) enforced.
@@ -110,8 +110,10 @@ PASS: 91 relative link(s), 89 file target(s), 3 anchor(s).
 npm run secrets:scan
 PASS: no secrets or private data detected.
 
-npm run hook:readiness && npm run hook:readiness:check
-Overall pass: yes (26/26)
+npm run hook:readiness -- --full-suite
+Overall pass: yes (27/27)
+
+npm run hook:readiness:check
 Hook readiness packet check passed; hook mask: 0x1440; source risk: 8 (medium)
 
 npm run web:build
