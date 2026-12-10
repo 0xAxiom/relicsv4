@@ -1251,6 +1251,31 @@ contract ExampleV4HookTest is HookTestBase {
         assertEq(afterSell.cumulativeSellVolume, 4 ether, "negative art delta is sell volume");
     }
 
+    function test_directSwapClassificationIgnoresArbitraryHookData() public {
+        (Currency c0,) = _sorted(address(tokenA), address(tokenB));
+        address art = Currency.unwrap(c0);
+        (ExampleV4Hook hook, PoolKey memory key,) = _boundPool(art, 0);
+        bytes memory arbitraryHookData = hex"deadbeef";
+
+        vm.prank(address(manager));
+        hook.afterSwap(
+            address(swapRouter),
+            key,
+            SwapParams({
+                zeroForOne: false,
+                amountSpecified: -1e15,
+                sqrtPriceLimitX96: TickMath.MAX_SQRT_PRICE - 1
+            }),
+            toBalanceDelta(7 ether, -1 ether),
+            arbitraryHookData
+        );
+
+        IExampleHook.MarketState memory s = hook.getMarketState();
+        assertEq(s.cumulativeBuyVolume, 7 ether, "classification still uses final art delta");
+        assertEq(s.cumulativeSellVolume, 0, "arbitrary hook data must not create sell volume");
+        assertEq(s.swapCount, 1, "arbitrary hook data must not duplicate observations");
+    }
+
     function test_liquidityObservationIncrementsCounter() public {
         (ExampleV4Hook hook, PoolKey memory key,) = _boundPool(address(tokenA), 0);
         _addLiquidity(key, -600, 600, 1e21);
