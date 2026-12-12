@@ -7,13 +7,13 @@ and schema from public upstream sources at the time of submission.
 
 The safe default is: **prepare facts locally; submit nothing automatically.**
 
-## Competition-source boundary (checked 2026-12-09)
+## Competition-source boundary (checked 2026-12-11)
 
 Melted identified a possible **$10,000 Uniswap v4 hook competition** as a product axis. A current
-rules intake was re-checked on **December 9, 2026** against the official Uniswap Foundation build
-and grants surfaces, current v4 developer resources, and the current Uniswap builder-support page.
-Those sources **do not** establish an open contest, current prize, deadline, eligibility, or
-acceptance status for this repository. An older official Uniswap Foundation builder update contains
+rules intake was re-checked on **December 11, 2026** against the official Uniswap Foundation build,
+grants, and Hook Design Lab surfaces, current v4 developer resources, and the current Uniswap
+builder-support and routing pages. Those sources **do not** establish an open contest, current
+prize, deadline, eligibility, or acceptance status for this repository. An older official Uniswap Foundation builder update contains
 a historical reference to the ETHGlobal New Delhi event beginning **October 26, 2025**, where
 hackers could win *up to* $10,000 for projects built with v4 hooks. That historical announcement is
 not a current rules page and does not establish that the event is open now.
