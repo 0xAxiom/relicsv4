@@ -51,6 +51,7 @@ bounty.
 ## Audit checklist for forks
 
 - Verify the hook address flag bits and CREATE2 mining.
+- Verify no non-zero production address is hardcoded in the hook; pass PoolManager, token, and owner addresses through constructor/configuration inputs.
 - Verify PoolManager caller verification remains in place through `BaseHook`'s PoolManager-gated wrappers.
 - Verify canonical `PoolKey` validation (including the hooks field).
 - Verify all return-delta / NoOp permissions stay disabled unless a separate design, tests, and review justify them.

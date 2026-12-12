@@ -35,6 +35,9 @@ The current hook evidence checks that:
   before reading the pool or writing state.
 - The hook address field is pinned in addition to PoolId, currencies, fee, and
   tick spacing.
+- Constructor-supplied PoolManager, art-token, and owner addresses remain the
+  only address inputs; the static risk gate rejects non-zero hardcoded address
+  literals in the hook source.
 - Binding is one-shot and must happen before pool initialization.
 - The opening sqrt price and tick are checked before initialization state writes.
 - Observation callbacks return selectors and zero deltas only.

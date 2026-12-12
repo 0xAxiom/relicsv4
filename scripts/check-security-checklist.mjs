@@ -33,6 +33,10 @@ const requiredChecklistItems = [
     patterns: [/hook address flag bits/i, /CREATE2 mining/i],
   },
   {
+    id: 'no-hardcoded-addresses',
+    patterns: [/no non-zero production address is hardcoded/i, /constructor\/configuration inputs/i],
+  },
+  {
     id: 'poolmanager-caller-verification',
     patterns: [/PoolManager caller verification|PoolManager-gated|msg\.sender\s*==\s*address\(poolManager\)/i],
   },

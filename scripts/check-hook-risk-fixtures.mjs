@@ -132,6 +132,19 @@ const fixtures = [
     mustInclude: 'blockhash signal detected',
   },
   {
+    name: 'hardcoded-address-rejected',
+    path: writeFixture(
+      'hardcoded-address-rejected',
+      mutateOnce(
+        'hardcoded address guard',
+        'function getMarketState() external view returns (MarketState memory) {',
+        'address private constant UNSAFE_TARGET = 0x1111111111111111111111111111111111111111;\n\n    function getMarketState() external view returns (MarketState memory) {',
+      ),
+    ),
+    shouldPass: false,
+    mustInclude: 'hardcoded non-zero address literal(s) detected',
+  },
+  {
     name: 'delegatecall-rejected',
     path: writeFixture(
       'delegatecall-rejected',

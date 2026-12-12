@@ -19,6 +19,7 @@ without your own independent security, legal, and economic review.
 ## Audit checklist for forks
 
 - Verify the hook address flag bits and CREATE2 mining.
+- Verify no non-zero production address is hardcoded in the hook; pass PoolManager, token, and owner addresses through constructor/configuration inputs.
 - Verify PoolManager caller verification remains in place through BaseHook's PoolManager-gated wrappers.
 - Verify canonical \`PoolKey\` validation, including the hooks field.
 - Verify all return-delta / NoOp permissions stay disabled.
@@ -68,6 +69,12 @@ const fixtures = [
     body: validSecurity.replace('- Verify PoolManager caller verification remains in place through BaseHook\'s PoolManager-gated wrappers.\n', ''),
     shouldPass: false,
     mustInclude: 'poolmanager-caller-verification',
+  },
+  {
+    name: 'missing-hardcoded-address-review-rejected',
+    body: validSecurity.replace('- Verify no non-zero production address is hardcoded in the hook; pass PoolManager, token, and owner addresses through constructor/configuration inputs.\n', ''),
+    shouldPass: false,
+    mustInclude: 'no-hardcoded-addresses',
   },
   {
     name: 'missing-return-delta-noop-rejected',

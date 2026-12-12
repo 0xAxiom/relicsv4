@@ -147,7 +147,7 @@
     },
     {
       "path": "SECURITY.md",
-      "sha256": "cb8b3685527990af88086804f5cf80185f11a604fd8de19e95853354c4d99a3f",
+      "sha256": "59d1920c366f0c283e8e639d41631ad6c95b42f88fedfc68ea8cda2216a0a3c5",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
@@ -483,7 +483,7 @@
     },
     {
       "path": "docs/20-hook-security-evidence.md",
-      "sha256": "4e14e070317c33189416fcbe3dec4f83d823a6994778d0ff979048e09b065c81",
+      "sha256": "9fbf12414d3f42ca4cd4e1660e224c57a874d0d84b978ca52b8ba4d9fc95735f",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
@@ -714,14 +714,14 @@
     },
     {
       "path": "scripts/check-hook-risk-fixtures.mjs",
-      "sha256": "d3729c356ca2dfbbb91b19f2f010a0703a43e316282c8ff59fa7188bc53136c7",
+      "sha256": "e3bcb60cd8e3ba8bb9a64e9314c5028a795d5711aa801ca38d5515f03d497aad",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
     },
     {
       "path": "scripts/check-hook-risk.mjs",
-      "sha256": "ae2feea6b72abeab200dd82d508cc88f6b97f01ba23668f7efeda1390fd93079",
+      "sha256": "f1f3ac705b54688992deb40b25b69658b78970db3df68e9beecb4f8f804fd313",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
@@ -784,14 +784,14 @@
     },
     {
       "path": "scripts/check-security-checklist-fixtures.mjs",
-      "sha256": "b733368d38c4eb809c993f0f672b75c002a0082ac5147bf54721611eba29344c",
+      "sha256": "8cb86643282d6a5f50d46bd738603ef6bd243a191c9f74b1fa70c846a49a8547",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
     },
     {
       "path": "scripts/check-security-checklist.mjs",
-      "sha256": "c9414e13fc364f8a3ba6c788410f3d096a055592f077a6176767c8f8caa00a99",
+      "sha256": "826e4635dfac4b517ed164e6407841009bec192384c248ec9d7bfd78db2dc041",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true

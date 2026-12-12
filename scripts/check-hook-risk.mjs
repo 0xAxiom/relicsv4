@@ -95,6 +95,14 @@ const usesBlockhash = /\bblockhash\s*\(/.test(source);
 if (usesBlockhash) {
   errors.push('blockhash signal detected; observation hook entropy must come from pool events, not block randomness');
 }
+const hardcodedAddressSignals = [...source.matchAll(/\b0x[0-9a-fA-F]{40}\b/g)]
+  .map((match) => match[0])
+  .filter((address) => !/^0x0{40}$/i.test(address));
+if (hardcodedAddressSignals.length > 0) {
+  errors.push(
+    `hardcoded non-zero address literal(s) detected in hook source: ${[...new Set(hardcodedAddressSignals)].join(', ')}; wire addresses through constructor/configuration instead`,
+  );
+}
 const dangerousRuntimeControlSignals = [
   ...source.matchAll(/\b(delegatecall|selfdestruct)\b/gi),
 ].map((match) => match[1]);
@@ -486,6 +494,9 @@ const checks = {
     usesBlockhash
       ? 'blockhash signal detected in hook source; observation hook entropy must stay event-derived'
       : 'no blockhash signal detected in hook source',
+    hardcodedAddressSignals.length > 0
+      ? `hardcoded non-zero address literal(s) detected in hook source: ${[...new Set(hardcodedAddressSignals)].join(', ')}`
+      : 'no hardcoded non-zero address literal detected in hook source',
     dangerousRuntimeControlSignals.length > 0
       ? `dangerous runtime-control signal(s) detected in hook source: ${dangerousRuntimeControlSignals.join(', ')}`
       : 'no delegatecall or selfdestruct signal detected in hook source',
