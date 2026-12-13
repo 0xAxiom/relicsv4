@@ -1331,6 +1331,50 @@ contract ExampleV4HookTest is HookTestBase {
         assertEq(afterState.lastActivityBlock, observationBlock, "observation block is committed");
     }
 
+    function test_swapEntropyCommitsNormalizedObservation_artIsCurrency1() public {
+        (, Currency c1) = _sorted(address(tokenA), address(tokenB));
+        address art = Currency.unwrap(c1);
+        (ExampleV4Hook hook, PoolKey memory key,) = _boundPool(art, 0);
+        IExampleHook.MarketState memory beforeState = hook.getMarketState();
+        int128 artAmount = -123_456;
+        int128 quoteAmount = 654_321;
+        uint64 observationBlock = uint64(block.number);
+        bytes32 expectedEntropy = keccak256(
+            abi.encode(
+                beforeState.entropy,
+                true,
+                false,
+                uint256(uint128(-artAmount)),
+                int128(0),
+                int24(0),
+                observationBlock
+            )
+        );
+
+        vm.prank(address(manager));
+        hook.afterSwap(
+            address(swapRouter),
+            key,
+            SwapParams({
+                zeroForOne: false,
+                amountSpecified: -1e15,
+                sqrtPriceLimitX96: TickMath.MAX_SQRT_PRICE - 1
+            }),
+            toBalanceDelta(quoteAmount, artAmount),
+            ""
+        );
+
+        IExampleHook.MarketState memory afterState = hook.getMarketState();
+        assertEq(afterState.entropy, expectedEntropy, "currency1 sell must commit normalized event");
+        assertEq(afterState.cumulativeBuyVolume, 0, "negative currency1 art flow is not buy volume");
+        assertEq(
+            afterState.cumulativeSellVolume,
+            uint128(uint256(uint128(-artAmount))),
+            "negative currency1 art flow is sell volume"
+        );
+        assertEq(afterState.lastActivityBlock, observationBlock, "observation block is committed");
+    }
+
     function testFuzz_directObservationBandsStayCapped(
         int24 launchTick,
         int128 amount0,
