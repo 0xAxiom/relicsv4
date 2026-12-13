@@ -7,7 +7,7 @@ The repository remains an unaudited educational template.
 
 ## Snapshot
 
-- **Run date:** December 10, 2026 (PST)
+- **Run date:** December 13, 2026 (PST)
 - **Hook permissions:** `afterInitialize`, `afterAddLiquidity`, `afterSwap`
 - **Permission mask:** `0x1440`
 - **Return-delta permissions:** none
@@ -18,7 +18,8 @@ The repository remains an unaudited educational template.
 - **Constructor configuration:** zero PoolManager, art-token, and initial-owner addresses are rejected
   before the hook can be used; a zero owner would strand canonical-pool binding
 - **Token handling in the observation path:** none detected
-- **Full Solidity suite:** `112 passed, 0 failed, 0 skipped`
+- **Full Solidity suite:** `113 passed, 0 failed, 0 skipped`
+- **Focused hook suite:** `61 passed, 0 failed, 0 skipped`
 - **Renderer runtime sizes:** `ExampleOnchainRenderer 18,327`, `OrbitalRenderer 18,572`, `StrataRenderer 19,084` bytes
 
 The composite score is an automated triage heuristic based on the local
@@ -87,13 +88,13 @@ npm run secrets:scan
 runtime sizes must remain below the EIP-170 24,576-byte limit; the size command
 is an observation gate, not a substitute for renderer tests.
 
-## Verified local receipt — December 10, 2026, 4:09 PM PST
+## Verified local receipt — December 13, 2026, 10:11 AM PST
 
-The evidence snapshot was exercised from the repository root on December 10, 2026 at 4:09 PM PST at Git HEAD `6e333db1b5ad5d868ef8eee6d1601721aeded2b5` with the following results:
+The evidence snapshot was exercised from the repository root on December 13, 2026 at 10:11 AM PST at Git HEAD `4784ae42ffe505554a5bfc031de097ddfed54b9a` with the following results:
 
 ```text
 forge test
-10 test suites: 112 passed, 0 failed, 0 skipped
+10 test suites: 113 passed, 0 failed, 0 skipped
 
 forge build --sizes | grep -E 'Renderer|ExampleV4Hook'
 ExampleV4Hook              16,787 runtime bytes
@@ -102,13 +103,13 @@ OrbitalRenderer            18,572 runtime bytes
 StrataRenderer             19,084 runtime bytes
 
 forge test --match-path 'test/unit/ExampleV4Hook.t.sol'
-1 test suite: 60 passed, 0 failed, 0 skipped
+1 test suite: 61 passed, 0 failed, 0 skipped
 
 npm run public-claims
 PASS: 25 Markdown file(s) scanned; 8 unsafe-claim rule(s) enforced.
 
 npm run docs:links
-PASS: 91 relative link(s), 89 file target(s), 3 anchor(s).
+PASS: 90 relative link(s), 88 file target(s), 3 anchor(s).
 
 npm run secrets:scan
 PASS: no secrets or private data detected.
@@ -118,9 +119,6 @@ Overall pass: yes (27/27)
 
 npm run hook:readiness:check
 Hook readiness packet check passed; hook mask: 0x1440; source risk: 8 (medium)
-
-npm run web:build
-Compiled successfully; TypeScript and static page generation passed.
 ```
 
 The complete static readiness set also passed: callback gas ceilings,
