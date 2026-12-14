@@ -7,7 +7,7 @@ The repository remains an unaudited educational template.
 
 ## Snapshot
 
-- **Run date:** December 13, 2026 (PST)
+- **Run date:** December 14, 2026 (PST)
 - **Hook permissions:** `afterInitialize`, `afterAddLiquidity`, `afterSwap`
 - **Permission mask:** `0x1440`
 - **Return-delta permissions:** none
@@ -82,15 +82,15 @@ git diff --check
 npm run secrets:scan
 ```
 
-- The focused hook suite must report **60 passed, 0 failed, 0 skipped**. It includes a direct
+- The focused hook suite must report **61 passed, 0 failed, 0 skipped**. It includes a direct
   regression test proving that a matching sqrt price with a mismatched opening tick is rejected
   before market state writes. Renderer
 runtime sizes must remain below the EIP-170 24,576-byte limit; the size command
 is an observation gate, not a substitute for renderer tests.
 
-## Verified local receipt — December 13, 2026, 10:11 AM PST
+## Verified local receipt — December 14, 2026, 10:10 AM PST
 
-The evidence snapshot was exercised from the repository root on December 13, 2026 at 10:11 AM PST at Git HEAD `4784ae42ffe505554a5bfc031de097ddfed54b9a` with the following results:
+The evidence snapshot was exercised from the repository root on December 14, 2026 at 10:10 AM PST at Git HEAD `5aa141821e7abc6ff84062c16bdf769cec3c3438` with the following results:
 
 ```text
 forge test
