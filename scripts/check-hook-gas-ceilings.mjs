@@ -21,18 +21,21 @@ const source = readFileSync(testPath, 'utf8');
 const requiredCeilings = [
   {
     id: 'afterInitialize',
+    callbackPattern: /hook\.afterInitialize\s*\(/,
     constantName: 'AFTER_INITIALIZE_CALLBACK_GAS_CEILING',
     hardCeiling: 100_000,
     requiredTest: 'test_afterInitializeDirectCallbackStaysBelowHardGasCeiling',
   },
   {
     id: 'afterSwap',
+    callbackPattern: /hook\.afterSwap\s*\(/,
     constantName: 'AFTER_SWAP_CALLBACK_GAS_CEILING',
     hardCeiling: 100_000,
     requiredTest: 'test_afterSwapDirectCallbackStaysBelowHardGasCeiling',
   },
   {
     id: 'afterAddLiquidity',
+    callbackPattern: /hook\.afterAddLiquidity\s*\(/,
     constantName: 'AFTER_ADD_LIQUIDITY_CALLBACK_GAS_CEILING',
     hardCeiling: 100_000,
     requiredTest: 'test_afterAddLiquidityDirectCallbackStaysBelowHardGasCeiling',
@@ -54,6 +57,8 @@ const checks = requiredCeilings.map((check) => {
   const measurementPresent =
     /uint256\s+beforeGas\s*=\s*gasleft\s*\(\)\s*;/.test(testBody) &&
     /uint256\s+gasUsed\s*=\s*beforeGas\s*-\s*gasleft\s*\(\)\s*;/.test(testBody);
+  const poolManagerPrankPresent = /vm\.prank\s*\(\s*address\(manager\)\s*\)\s*;/.test(testBody);
+  const callbackInvocationPresent = check.callbackPattern.test(testBody);
   const assertionPresent = new RegExp(
     `assertLt\\s*\\([\\s\\S]*?${check.constantName}[\\s\\S]*?\\)\\s*;`,
   ).test(testBody);
@@ -67,6 +72,12 @@ const checks = requiredCeilings.map((check) => {
   }
   if (!testPresent) errors.push(`missing focused gas test ${check.requiredTest}`);
   if (!measurementPresent) errors.push(`missing gasleft measurement in ${check.requiredTest}`);
+  if (!poolManagerPrankPresent) {
+    errors.push(`missing PoolManager prank in ${check.requiredTest}`);
+  }
+  if (!callbackInvocationPresent) {
+    errors.push(`missing direct ${check.id} invocation in ${check.requiredTest}`);
+  }
   if (!assertionPresent) errors.push(`missing assertLt against ${check.constantName}`);
 
   return {
@@ -77,12 +88,16 @@ const checks = requiredCeilings.map((check) => {
     requiredTest: check.requiredTest,
     testPresent,
     measurementPresent,
+    poolManagerPrankPresent,
+    callbackInvocationPresent,
     assertionPresent,
     pass:
       value !== null &&
       value <= check.hardCeiling &&
       testPresent &&
       measurementPresent &&
+      poolManagerPrankPresent &&
+      callbackInvocationPresent &&
       assertionPresent,
   };
 });

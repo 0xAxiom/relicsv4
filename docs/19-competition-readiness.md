@@ -197,7 +197,7 @@ checks.
 `npm run hook:gas-ceilings` separately guards the gas-budget tests themselves. It parses
 `test/unit/ExampleV4Hook.t.sol` and fails closed unless the focused `afterInitialize`, `afterSwap`,
 and `afterAddLiquidity` callback gas tests exist, measure `gasleft()` before and after the direct
-callback, assert the measured `gasUsed` against named ceiling constants, and keep those constants at
+PoolManager-pranked callback, invoke the named callback directly, assert the measured `gasUsed` against named ceiling constants, and keep those constants at
 or below the 100,000 gas hard ceiling from the v4 security checklist. The fixture variant proves
 raised ceilings, renamed tests, missing measurements, and missing assertions are rejected before a
 readiness packet can treat gas evidence as meaningful. The direct callback tests are the authoritative ceiling

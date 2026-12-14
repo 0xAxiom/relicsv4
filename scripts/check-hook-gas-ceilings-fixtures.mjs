@@ -136,6 +136,15 @@ const fixtures = [
     shouldPass: false,
     mustInclude: 'missing gasleft measurement in test_afterSwapDirectCallbackStaysBelowHardGasCeiling',
   },
+  {
+    name: 'missing-pool-manager-prank-rejected',
+    path: writeFixture(
+      'missing-pool-manager-prank-rejected',
+      source.replaceAll('vm.prank(address(manager));', 'vm.prank(address(this));'),
+    ),
+    shouldPass: false,
+    mustInclude: 'missing PoolManager prank in test_',
+  },
 ];
 
 try {
