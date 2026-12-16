@@ -206,6 +206,32 @@ contract ExampleV4HookTest is HookTestBase {
         assertEq(swapDelta, 0, "afterSwap must never return a custom delta");
     }
 
+    function test_afterAddLiquidityIgnoresHookDataAndBalanceDeltas() public {
+        (ExampleV4Hook hook, PoolKey memory key,) = _boundPool(address(tokenA), 0);
+
+        vm.prank(address(manager));
+        (bytes4 selector, BalanceDelta returnedDelta) = hook.afterAddLiquidity(
+            address(modifyRouter),
+            key,
+            ModifyLiquidityParams({
+                tickLower: -600, tickUpper: 600, liquidityDelta: 1e21, salt: bytes32(0)
+            }),
+            toBalanceDelta(123, -456),
+            toBalanceDelta(-789, 321),
+            hex"deadbeef"
+        );
+
+        IExampleHook.MarketState memory state = hook.getMarketState();
+        assertEq(selector, BaseHook.afterAddLiquidity.selector);
+        assertEq(
+            BalanceDelta.unwrap(returnedDelta),
+            BalanceDelta.unwrap(BalanceDeltaLibrary.ZERO_DELTA),
+            "afterAddLiquidity must never return a custom delta"
+        );
+        assertEq(state.swapCount, 0, "liquidity callback must not count a swap");
+        assertEq(state.liquidityEventCount, 1, "liquidity callback must count its event");
+    }
+
     // ---- binding + init price ----
 
     function test_bindThenInitAtExpectedPrice() public {
