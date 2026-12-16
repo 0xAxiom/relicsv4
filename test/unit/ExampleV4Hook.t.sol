@@ -1277,6 +1277,84 @@ contract ExampleV4HookTest is HookTestBase {
         assertEq(afterSell.cumulativeSellVolume, 4 ether, "negative art delta is sell volume");
     }
 
+    function test_directSwapVolumeSaturatesSignedExtremes_artCurrency0() public {
+        (Currency c0,) = _sorted(address(tokenA), address(tokenB));
+        (ExampleV4Hook hook, PoolKey memory key,) = _boundPool(Currency.unwrap(c0), 0);
+        uint128 maxSignedMagnitude = uint128(type(int128).max);
+
+        vm.startPrank(address(manager));
+        hook.afterSwap(
+            address(swapRouter),
+            key,
+            SwapParams({
+                zeroForOne: false,
+                amountSpecified: -1,
+                sqrtPriceLimitX96: TickMath.MAX_SQRT_PRICE - 1
+            }),
+            toBalanceDelta(type(int128).max, 0),
+            ""
+        );
+        hook.afterSwap(
+            address(swapRouter),
+            key,
+            SwapParams({
+                zeroForOne: true,
+                amountSpecified: 1,
+                sqrtPriceLimitX96: TickMath.MIN_SQRT_PRICE + 1
+            }),
+            toBalanceDelta(type(int128).min, 0),
+            ""
+        );
+        vm.stopPrank();
+
+        IExampleHook.MarketState memory state = hook.getMarketState();
+        assertEq(state.cumulativeBuyVolume, maxSignedMagnitude, "max positive art delta must be a buy");
+        assertEq(
+            state.cumulativeSellVolume,
+            maxSignedMagnitude + 1,
+            "min negative art delta must saturate without overflow"
+        );
+    }
+
+    function test_directSwapVolumeSaturatesSignedExtremes_artCurrency1() public {
+        (, Currency c1) = _sorted(address(tokenA), address(tokenB));
+        (ExampleV4Hook hook, PoolKey memory key,) = _boundPool(Currency.unwrap(c1), 0);
+        uint128 maxSignedMagnitude = uint128(type(int128).max);
+
+        vm.startPrank(address(manager));
+        hook.afterSwap(
+            address(swapRouter),
+            key,
+            SwapParams({
+                zeroForOne: true,
+                amountSpecified: -1,
+                sqrtPriceLimitX96: TickMath.MIN_SQRT_PRICE + 1
+            }),
+            toBalanceDelta(0, type(int128).max),
+            ""
+        );
+        hook.afterSwap(
+            address(swapRouter),
+            key,
+            SwapParams({
+                zeroForOne: false,
+                amountSpecified: 1,
+                sqrtPriceLimitX96: TickMath.MAX_SQRT_PRICE - 1
+            }),
+            toBalanceDelta(0, type(int128).min),
+            ""
+        );
+        vm.stopPrank();
+
+        IExampleHook.MarketState memory state = hook.getMarketState();
+        assertEq(state.cumulativeBuyVolume, maxSignedMagnitude, "max positive art delta must be a buy");
+        assertEq(
+            state.cumulativeSellVolume,
+            maxSignedMagnitude + 1,
+            "min negative art delta must saturate without overflow"
+        );
+    }
+
     function test_directSwapClassificationIgnoresArbitraryHookData() public {
         (Currency c0,) = _sorted(address(tokenA), address(tokenB));
         address art = Currency.unwrap(c0);
