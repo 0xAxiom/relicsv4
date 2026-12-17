@@ -7,7 +7,7 @@ The repository remains an unaudited educational template.
 
 ## Snapshot
 
-- **Run date:** December 14, 2026 (PST)
+- **Run date:** December 17, 2026 (PST)
 - **Hook permissions:** `afterInitialize`, `afterAddLiquidity`, `afterSwap`
 - **Permission mask:** `0x1440`
 - **Return-delta permissions:** none
@@ -18,8 +18,8 @@ The repository remains an unaudited educational template.
 - **Constructor configuration:** zero PoolManager, art-token, and initial-owner addresses are rejected
   before the hook can be used; a zero owner would strand canonical-pool binding
 - **Token handling in the observation path:** none detected
-- **Full Solidity suite:** `113 passed, 0 failed, 0 skipped`
-- **Focused hook suite:** `61 passed, 0 failed, 0 skipped`
+- **Full Solidity suite:** `116 passed, 0 failed, 0 skipped`
+- **Focused hook suite:** `64 passed, 0 failed, 0 skipped`
 - **Renderer runtime sizes:** `ExampleOnchainRenderer 18,327`, `OrbitalRenderer 18,572`, `StrataRenderer 19,084` bytes
 
 The composite score is an automated triage heuristic based on the local
@@ -88,13 +88,13 @@ npm run secrets:scan
 runtime sizes must remain below the EIP-170 24,576-byte limit; the size command
 is an observation gate, not a substitute for renderer tests.
 
-## Verified local receipt — December 14, 2026, 4:08 PM PST
+## Verified local receipt — December 17, 2026, 10:19 AM PST
 
-The evidence snapshot was exercised from the repository root on December 14, 2026 at 4:08 PM PST at Git HEAD `c0453257b65c5a7e024a491bb0a658571b4b52d4` with the following results:
+The evidence snapshot was exercised from the repository root on December 17, 2026 at 10:19 AM PST at Git HEAD `99b7dfee89caf4fc89e9bf3307d842f90f01e040` with the following results:
 
 ```text
 forge test
-10 test suites: 113 passed, 0 failed, 0 skipped
+10 test suites: 116 passed, 0 failed, 0 skipped
 
 forge build --sizes | grep -E 'Renderer|ExampleV4Hook'
 ExampleV4Hook              16,787 runtime bytes
@@ -103,7 +103,13 @@ OrbitalRenderer            18,572 runtime bytes
 StrataRenderer             19,084 runtime bytes
 
 forge test --match-path 'test/unit/ExampleV4Hook.t.sol'
-1 test suite: 61 passed, 0 failed, 0 skipped
+1 test suite: 64 passed, 0 failed, 0 skipped
+
+npm run hook:readiness -- --full-suite
+Overall pass: yes (27/27)
+
+npm run hook:readiness:check
+Hook readiness packet check passed; hook mask: 0x1440; source risk: 8 (medium)
 
 npm run public-claims
 PASS: 25 Markdown file(s) scanned; 8 unsafe-claim rule(s) enforced.
@@ -111,23 +117,19 @@ PASS: 25 Markdown file(s) scanned; 8 unsafe-claim rule(s) enforced.
 npm run docs:links
 PASS: 90 relative link(s), 88 file target(s), 3 anchor(s).
 
+npm run manifest:check
+Manifest up to date (144 files).
+
 npm run secrets:scan
 PASS: no secrets or private data detected.
-
-npm run hook:readiness -- --full-suite
-Overall pass: yes (27/27)
-
-npm run hook:readiness:check
-Hook readiness packet check passed; hook mask: 0x1440; source risk: 8 (medium)
 ```
 
-The complete static readiness set also passed: callback gas ceilings,
-permission/docs coupling, MarketState ABI, signal manifest, security checklist,
-competition-rule boundary, public-claims scan, documentation links, export
-manifest freshness, and the generated local readiness packet. Foundry emitted
-existing lint warnings in unrelated transfer checks, naming conventions, and
-explicitly bounded casts; these are warnings, not test failures, and are not
-represented as audit findings here.
+The complete static readiness set passed: callback gas ceilings, permission/docs coupling, MarketState
+ABI, signal manifest, security checklist, competition-rule boundary, public-claims scan, documentation
+links, export manifest freshness, the generated local readiness packet, full Solidity tests, and secret
+scan. Foundry emitted existing lint warnings in unrelated transfer checks, naming conventions, and
+explicitly bounded casts; these are warnings, not test failures, and are not represented as audit
+findings here.
 
 ## Review boundary
 
