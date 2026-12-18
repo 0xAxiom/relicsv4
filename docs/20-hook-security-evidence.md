@@ -82,15 +82,15 @@ git diff --check
 npm run secrets:scan
 ```
 
-- The focused hook suite must report **61 passed, 0 failed, 0 skipped**. It includes a direct
+- The focused hook suite must report **64 passed, 0 failed, 0 skipped**. It includes a direct
   regression test proving that a matching sqrt price with a mismatched opening tick is rejected
   before market state writes. Renderer
 runtime sizes must remain below the EIP-170 24,576-byte limit; the size command
 is an observation gate, not a substitute for renderer tests.
 
-## Verified local receipt — December 17, 2026, 10:19 AM PST
+## Verified local receipt — December 17, 2026, 4:09 PM PST
 
-The evidence snapshot was exercised from the repository root on December 17, 2026 at 10:19 AM PST at Git HEAD `99b7dfee89caf4fc89e9bf3307d842f90f01e040` with the following results:
+The evidence snapshot was exercised from the repository root on December 17, 2026 at 4:09 PM PST at Git HEAD `38c3a72aa11d82066be8df16e708597908669c1b` before this documentation refresh, with the following results:
 
 ```text
 forge test
