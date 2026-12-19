@@ -7,7 +7,7 @@ The repository remains an unaudited educational template.
 
 ## Snapshot
 
-- **Run date:** December 18, 2026 (PST)
+- **Run date:** December 19, 2026 (PST)
 - **Hook permissions:** `afterInitialize`, `afterAddLiquidity`, `afterSwap`
 - **Permission mask:** `0x1440`
 - **Return-delta permissions:** none
@@ -88,9 +88,9 @@ npm run secrets:scan
 runtime sizes must remain below the EIP-170 24,576-byte limit; the size command
 is an observation gate, not a substitute for renderer tests.
 
-## Verified local receipt — December 18, 2026, 4:08 PM PST
+## Verified local receipt — December 19, 2026, 10:11 AM PST
 
-The evidence snapshot was exercised from the repository root on December 18, 2026 at 4:08 PM PST at Git HEAD `8677b80286c8cb9c674d24c7f783249255f74b03` before this documentation refresh, with the following results:
+The evidence snapshot was exercised from the repository root on December 19, 2026 at 10:11 AM PST at Git HEAD `be68b16189ae287c74c7ee801ce2c9d529e7d5ef` before this documentation refresh, with the following results:
 
 ```text
 forge test
@@ -105,31 +105,32 @@ StrataRenderer             19,084 runtime bytes
 forge test --match-path 'test/unit/ExampleV4Hook.t.sol'
 1 test suite: 64 passed, 0 failed, 0 skipped
 
-npm run hook:readiness -- --full-suite
-Overall pass: yes (27/27)
+npm run hook:risk
+actualMask: 0x1440; returnDeltaFlagsEnabled: []; sourceRiskScore.total: 8; sourceRiskBand: medium
 
-npm run hook:readiness:check
-Hook readiness packet check passed; hook mask: 0x1440; source risk: 8 (medium)
+npm run hook:risk:fixtures && npm run hook:gas-ceilings && npm run hook:gas-ceilings:fixtures
+Hook risk fixture checks passed; hook gas ceiling fixture checks passed
 
-npm run public-claims
-PASS: 25 Markdown file(s) scanned; 8 unsafe-claim rule(s) enforced.
+npm run hook:gas-report
+1 test suite: 64 tests passed, 0 failed, 0 skipped
+ExampleV4Hook afterInitialize avg 31,420; afterAddLiquidity avg 62,596; afterSwap avg 88,787 gas
 
-npm run docs:links
-PASS: 90 relative link(s), 88 file target(s), 3 anchor(s).
+npm run hook:permission-docs && npm run hook:marketstate-abi && npm run hook:signal-manifest
+All three checks passed; 14 MarketState fields and 7 config signals checked
 
-npm run manifest:check
-Manifest up to date (144 files).
+npm run security:checklist && npm run competition:rules && npm run public-claims
+All checks passed; no live competition rules claimed; 25 Markdown files scanned
 
-npm run secrets:scan
-PASS: no secrets or private data detected.
+npm run docs:links && npm run manifest:check && npm run secrets:scan && git diff --check
+90 relative links passed; manifest up to date (144 files); no secrets/private data detected; diff clean
 ```
 
-The complete static readiness set passed: callback gas ceilings, permission/docs coupling, MarketState
-ABI, signal manifest, security checklist, competition-rule boundary, public-claims scan, documentation
-links, export manifest freshness, the generated local readiness packet, full Solidity tests, and secret
-scan. Foundry emitted existing lint warnings in unrelated transfer checks, naming conventions, and
-explicitly bounded casts; these are warnings, not test failures, and are not represented as audit
-findings here.
+The complete local evidence pass above covered callback risk and gas guards, permission/docs coupling,
+MarketState ABI and signal manifest checks, the security checklist, the competition-rule boundary,
+public-claims scan, documentation links, export-manifest freshness, full Solidity tests, focused hook
+tests, gas reporting, secret scanning, and whitespace validation. Foundry emitted existing lint
+warnings in unrelated transfer checks, naming conventions, and explicitly bounded casts; these are
+warnings, not test failures, and are not represented as audit findings here.
 
 ## Review boundary
 
