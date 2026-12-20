@@ -150,6 +150,21 @@ callback gas assertions are the ceiling receipt; `forge test --gas-report` inclu
 test-harness overhead, so its aggregate callback row is not comparable to the callback-only ceiling.
 It is not an audit, deployment proof, Hooklist listing, routing approval, or competition acceptance.
 
+For one machine-readable local evidence bundle, run the packet generator and then validate its
+freshness and boundaries:
+
+```bash
+npm run hook:readiness
+npm run hook:readiness:check
+# add -- --full-suite when you also want the full forge test suite recorded
+```
+
+The generated packet is gitignored and remains `submissionStatus: not-submitted`. It binds command
+receipts to the current Git HEAD, mirror origin, changed-file set, hook source hash, local toolchain
+versions, and the current permission/risk summary. It is a local review artifact only; it does not
+prove deployment, audit status, routing approval, or competition acceptance. See
+[`docs/19`](docs/19-competition-readiness.md) for the guarded command set and human-review boundary.
+
 Test layout: `test/unit`, `test/fuzz`, `test/invariant`, `test/fork`, `test/deployment`, with
 mocks under `test/mocks` and shared v4 scaffolding in `test/utils`.
 
