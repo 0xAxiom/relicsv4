@@ -7,7 +7,8 @@ The repository remains an unaudited educational template.
 
 ## Snapshot
 
-- **Run date:** December 19, 2026 (PST)
+- **Run date:** December 19, 2026, 4:09 PM PST
+- **Git HEAD:** `a36bce0df5be59082605820432a20beaa36dfe6c`
 - **Hook permissions:** `afterInitialize`, `afterAddLiquidity`, `afterSwap`
 - **Permission mask:** `0x1440`
 - **Return-delta permissions:** none
@@ -88,9 +89,9 @@ npm run secrets:scan
 runtime sizes must remain below the EIP-170 24,576-byte limit; the size command
 is an observation gate, not a substitute for renderer tests.
 
-## Verified local receipt — December 19, 2026, 10:11 AM PST
+## Verified local receipt — December 19, 2026, 4:09 PM PST
 
-The evidence snapshot was exercised from the repository root on December 19, 2026 at 10:11 AM PST at Git HEAD `be68b16189ae287c74c7ee801ce2c9d529e7d5ef` before this documentation refresh, with the following results:
+The evidence snapshot was exercised from the repository root on December 19, 2026 at 4:09 PM PST at Git HEAD `a36bce0df5be59082605820432a20beaa36dfe6c`, with the following results:
 
 ```text
 forge test
@@ -113,7 +114,7 @@ Hook risk fixture checks passed; hook gas ceiling fixture checks passed
 
 npm run hook:gas-report
 1 test suite: 64 tests passed, 0 failed, 0 skipped
-ExampleV4Hook afterInitialize avg 31,420; afterAddLiquidity avg 62,596; afterSwap avg 88,787 gas
+ExampleV4Hook afterInitialize avg 31,420; afterAddLiquidity avg 62,586; afterSwap avg 88,537 gas
 
 npm run hook:permission-docs && npm run hook:marketstate-abi && npm run hook:signal-manifest
 All three checks passed; 14 MarketState fields and 7 config signals checked
