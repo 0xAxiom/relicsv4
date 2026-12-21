@@ -7,10 +7,10 @@ and schema from public upstream sources at the time of submission.
 
 The safe default is: **prepare facts locally; submit nothing automatically.**
 
-## Competition-source boundary (checked 2026-12-20)
+## Competition-source boundary (checked 2026-12-21)
 
 Melted identified a possible **$10,000 Uniswap v4 hook competition** as a product axis. A current
-rules intake was re-checked on **December 20, 2026** against the official Uniswap Foundation build,
+rules intake was re-checked on **December 21, 2026** against the official Uniswap Foundation build,
 grants, and Hook Design Lab surfaces, current v4 developer resources, and the current Uniswap
 builder-support and routing pages. Those sources **do not** establish an open contest, current
 prize, deadline, eligibility, or acceptance status for this repository. An older official Uniswap
