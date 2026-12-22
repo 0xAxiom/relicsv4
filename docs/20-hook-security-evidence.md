@@ -7,8 +7,8 @@ The repository remains an unaudited educational template.
 
 ## Snapshot
 
-- **Run date:** December 19, 2026, 4:09 PM PST
-- **Git HEAD:** `a36bce0df5be59082605820432a20beaa36dfe6c`
+- **Run date:** December 21, 2026, 4:10 PM PST
+- **Git HEAD:** `0c8c0b4e0aae0198811d143381a9d6ce3b8bdc67`
 - **Hook permissions:** `afterInitialize`, `afterAddLiquidity`, `afterSwap`
 - **Permission mask:** `0x1440`
 - **Return-delta permissions:** none
@@ -89,9 +89,9 @@ npm run secrets:scan
 runtime sizes must remain below the EIP-170 24,576-byte limit; the size command
 is an observation gate, not a substitute for renderer tests.
 
-## Verified local receipt — December 19, 2026, 4:09 PM PST
+## Verified local receipt — December 21, 2026, 4:10 PM PST
 
-The evidence snapshot was exercised from the repository root on December 19, 2026 at 4:09 PM PST at Git HEAD `a36bce0df5be59082605820432a20beaa36dfe6c`, with the following results:
+The evidence snapshot was exercised from the repository root on December 21, 2026 at 4:10 PM PST at Git HEAD `0c8c0b4e0aae0198811d143381a9d6ce3b8bdc67`, with the following results:
 
 ```text
 forge test
@@ -106,25 +106,24 @@ StrataRenderer             19,084 runtime bytes
 forge test --match-path 'test/unit/ExampleV4Hook.t.sol'
 1 test suite: 64 passed, 0 failed, 0 skipped
 
-npm run hook:risk
+audit/readiness static gates
 actualMask: 0x1440; returnDeltaFlagsEnabled: []; sourceRiskScore.total: 8; sourceRiskBand: medium
-
-npm run hook:risk:fixtures && npm run hook:gas-ceilings && npm run hook:gas-ceilings:fixtures
-Hook risk fixture checks passed; hook gas ceiling fixture checks passed
+Hook risk fixtures: passed; hook gas ceiling fixtures: passed
+Permission/docs coupling: passed; MarketState ABI drift: passed; signal manifest: passed
+Security checklist: passed; no live competition rules claimed; public claims: passed
 
 npm run hook:gas-report
 1 test suite: 64 tests passed, 0 failed, 0 skipped
-ExampleV4Hook afterInitialize avg 31,420; afterAddLiquidity avg 62,586; afterSwap avg 88,537 gas
-
-npm run hook:permission-docs && npm run hook:marketstate-abi && npm run hook:signal-manifest
-All three checks passed; 14 MarketState fields and 7 config signals checked
-
-npm run security:checklist && npm run competition:rules && npm run public-claims
-All checks passed; no live competition rules claimed; 25 Markdown files scanned
+ExampleV4Hook aggregate report: afterInitialize avg 31,420; afterAddLiquidity avg 62,566; afterSwap avg 88,050 gas
 
 npm run docs:links && npm run manifest:check && npm run secrets:scan && git diff --check
-90 relative links passed; manifest up to date (144 files); no secrets/private data detected; diff clean
+91 relative links passed; manifest up to date (144 files); no secrets/private data detected; diff clean
 ```
+
+The direct callback ceiling assertions remain the authoritative callback-only gas evidence. The
+`forge test --gas-report` rows include PoolManager and test-harness overhead; the aggregate
+`afterSwap` maximum reached 103,616 gas in this run and must not be compared to the 100,000-gas
+callback-only ceiling. The static gas-ceiling guard and focused tests still passed.
 
 The complete local evidence pass above covered callback risk and gas guards, permission/docs coupling,
 MarketState ABI and signal manifest checks, the security checklist, the competition-rule boundary,
