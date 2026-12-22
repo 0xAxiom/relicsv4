@@ -7,8 +7,8 @@ The repository remains an unaudited educational template.
 
 ## Snapshot
 
-- **Run date:** December 21, 2026, 4:10 PM PST
-- **Git HEAD:** `0c8c0b4e0aae0198811d143381a9d6ce3b8bdc67`
+- **Run date:** December 22, 2026, 10:10 AM PST
+- **Git HEAD:** `05bdc40fcc979e8f4a1136f7674bc58e9859a2ce`
 - **Hook permissions:** `afterInitialize`, `afterAddLiquidity`, `afterSwap`
 - **Permission mask:** `0x1440`
 - **Return-delta permissions:** none
@@ -89,9 +89,9 @@ npm run secrets:scan
 runtime sizes must remain below the EIP-170 24,576-byte limit; the size command
 is an observation gate, not a substitute for renderer tests.
 
-## Verified local receipt — December 21, 2026, 4:10 PM PST
+## Verified local receipt — December 22, 2026, 10:10 AM PST
 
-The evidence snapshot was exercised from the repository root on December 21, 2026 at 4:10 PM PST at Git HEAD `0c8c0b4e0aae0198811d143381a9d6ce3b8bdc67`, with the following results:
+The evidence snapshot was exercised from the repository root on December 22, 2026 at 10:10 AM PST at Git HEAD `05bdc40fcc979e8f4a1136f7674bc58e9859a2ce`, with the following results:
 
 ```text
 forge test
@@ -114,7 +114,7 @@ Security checklist: passed; no live competition rules claimed; public claims: pa
 
 npm run hook:gas-report
 1 test suite: 64 tests passed, 0 failed, 0 skipped
-ExampleV4Hook aggregate report: afterInitialize avg 31,420; afterAddLiquidity avg 62,566; afterSwap avg 88,050 gas
+ExampleV4Hook aggregate report: afterInitialize avg 31,420; afterAddLiquidity avg 62,580; afterSwap avg 88,725 gas
 
 npm run docs:links && npm run manifest:check && npm run secrets:scan && git diff --check
 91 relative links passed; manifest up to date (144 files); no secrets/private data detected; diff clean
