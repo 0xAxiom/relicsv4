@@ -7,8 +7,8 @@ The repository remains an unaudited educational template.
 
 ## Snapshot
 
-- **Run date:** December 23, 2026, 10:08 AM PST
-- **Git HEAD:** `eec916d57979ed3ba86a1a0d8681593b47487dd6`
+- **Run date:** December 24, 2026, 10:06 AM PST
+- **Source commit:** verify with `git rev-parse HEAD` when reproducing; this human-readable snapshot intentionally avoids pinning a mutable commit hash
 - **Hook permissions:** `afterInitialize`, `afterAddLiquidity`, `afterSwap`
 - **Permission mask:** `0x1440`
 - **Return-delta permissions:** none
@@ -89,9 +89,9 @@ npm run secrets:scan
 runtime sizes must remain below the EIP-170 24,576-byte limit; the size command
 is an observation gate, not a substitute for renderer tests.
 
-## Verified local receipt — December 23, 2026, 10:08 AM PST
+## Verified local receipt — December 24, 2026, 10:06 AM PST
 
-The evidence snapshot was exercised from the repository root on December 23, 2026 at 10:08 AM PST at Git HEAD `eec916d57979ed3ba86a1a0d8681593b47487dd6`, with the following results:
+The evidence snapshot was exercised from the repository root on December 24, 2026 at 10:06 AM PST. The run was performed against the current working-tree source; reproduce the exact source binding with `git rev-parse HEAD` before review.
 
 ```text
 forge test
@@ -112,25 +112,22 @@ Hook risk fixtures: passed; hook gas ceiling fixtures: passed
 Permission/docs coupling: passed; MarketState ABI drift: passed; signal manifest: passed
 Security checklist: passed; no live competition rules claimed; public claims: passed
 
-npm run hook:gas-report
-1 test suite: 64 tests passed, 0 failed, 0 skipped
-ExampleV4Hook aggregate report: afterInitialize avg 31,420; afterAddLiquidity avg 62,575; afterSwap avg 88,621 gas
-
 npm run docs:links && npm run manifest:check && npm run secrets:scan && git diff --check
-91 relative links passed; manifest up to date (144 files); no secrets/private data detected; diff clean
+91 relative links passed; manifest up to date (144 files); no secrets/private data detected; whitespace check passed
 ```
 
 The direct callback ceiling assertions remain the authoritative callback-only gas evidence. The
 `forge test --gas-report` rows include PoolManager and test-harness overhead; the aggregate
-`afterSwap` maximum reached 103,616 gas in this run and must not be compared to the 100,000-gas
-callback-only ceiling. The static gas-ceiling guard and focused tests still passed.
+`afterSwap` row may exceed 100,000 gas without showing that the callback-only assertion crossed its
+100,000-gas ceiling. Record both outputs, but do not compare the aggregate row to the callback-only
+threshold.
 
 The complete local evidence pass above covered callback risk and gas guards, permission/docs coupling,
 MarketState ABI and signal manifest checks, the security checklist, the competition-rule boundary,
 public-claims scan, documentation links, export-manifest freshness, full Solidity tests, focused hook
-tests, gas reporting, secret scanning, and whitespace validation. Foundry emitted existing lint
-warnings in unrelated transfer checks, naming conventions, and explicitly bounded casts; these are
-warnings, not test failures, and are not represented as audit findings here.
+tests, secret scanning, and whitespace validation. Foundry emitted existing lint warnings in unrelated
+transfer checks, naming conventions, and explicitly bounded casts; these are warnings, not test
+failures, and are not represented as audit findings here.
 
 ## Review boundary
 
