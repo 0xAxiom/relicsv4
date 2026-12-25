@@ -7,22 +7,22 @@ and schema from public upstream sources at the time of submission.
 
 The safe default is: **prepare facts locally; submit nothing automatically.**
 
-## Competition-source boundary (checked 2026-12-23)
+## Competition-source boundary (checked 2026-12-25)
 
 Melted identified a possible **$10,000 Uniswap v4 hook competition** as a product axis. A current
-rules intake was re-checked on **December 23, 2026** against the official Uniswap Foundation builder
-updates, grants, and Hook Design Lab surfaces, current v4 developer resources, and the current
-Uniswap builder-support and routing pages. Those sources **do not** establish an open contest,
-current prize, deadline, eligibility, or acceptance status for this repository. An older official
-Uniswap Foundation builder update contains a historical reference to the ETHGlobal New Delhi event
-beginning **October 26, 2025**, where hackers could win *up to* $10,000 for projects built with v4
-hooks. That historical announcement is **not a current rules page** and does not establish that the
-event is open now.
+rules intake was re-checked on **December 25, 2026** against the official Uniswap Foundation builder
+surface, grants, Hook Design Lab / incubator references, current v4 developer resources, and the
+current Uniswap builder-support and routing pages. Those sources **do not establish an open contest,
+current $10,000 prize, deadline, eligibility, or acceptance status for this repository**. An older
+official Uniswap Foundation builder update contains a historical reference to the ETHGlobal New
+Delhi event beginning **October 26, 2025**, where hackers could win *up to* $10,000 for projects
+built with v4 hooks. That historical announcement is **not a current rules page** and does not
+establish that the event is open now.
 
-The current official builder page points builders toward grants, Hook Design Lab, hook pages,
-routing allowlists, and project support; it does not provide a $10,000 hook-contest rule set for
-this repository. The official v4 security and developer docs describe hook mechanics, risk patterns,
-and deployment requirements, not contest eligibility. The current builder-support and
+The current official Uniswap builder page points builders toward grants, the Hook Incubator
+Speedrun, hook resources, and project support; it does not provide a $10,000 hook-contest rule set
+for this repository. The official v4 security and developer docs describe hook mechanics, risk
+patterns, and deployment requirements, not contest eligibility. The current builder-support and
 routing-allowlist pages describe routing compatibility review and custom-hook support, not a contest
 submission or acceptance path; routing review is explicitly not a security audit and does not confer
 routing status. The current routing page says that a hook using `afterSwap` requires manual review
@@ -342,7 +342,7 @@ and stale anchors fail before a readiness packet treats the public docs as navig
 ## Public-source intake before any external claim
 
 The current competition-source boundary is recorded at the top of this document under the
-**December 20, 2026** check. Keep that section as the single dated source-of-truth summary; do not
+**December 25, 2026** check. Keep that section as the single dated source-of-truth summary; do not
 add a second stale date or duplicate rules narrative here. The local intake remains deliberately
 unverified, so Melted's $10,000 note is a lead for human follow-up, not a public fact. Do not add
 prize, deadline, eligibility, or acceptance language to `docs/competition-rules-intake.json` until a
