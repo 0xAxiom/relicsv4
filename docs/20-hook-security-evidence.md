@@ -7,7 +7,7 @@ The repository remains an unaudited educational template.
 
 ## Snapshot
 
-- **Run date:** December 24, 2026, 10:06 AM PST
+- **Run date:** December 24, 2026, 4:10 PM PST
 - **Source commit:** verify with `git rev-parse HEAD` when reproducing; this human-readable snapshot intentionally avoids pinning a mutable commit hash
 - **Hook permissions:** `afterInitialize`, `afterAddLiquidity`, `afterSwap`
 - **Permission mask:** `0x1440`
@@ -89,9 +89,9 @@ npm run secrets:scan
 runtime sizes must remain below the EIP-170 24,576-byte limit; the size command
 is an observation gate, not a substitute for renderer tests.
 
-## Verified local receipt — December 24, 2026, 10:06 AM PST
+## Verified local receipt — December 24, 2026, 4:10 PM PST
 
-The evidence snapshot was exercised from the repository root on December 24, 2026 at 10:06 AM PST. The run was performed against the current working-tree source; reproduce the exact source binding with `git rev-parse HEAD` before review.
+The evidence snapshot was exercised from the repository root on December 24, 2026 at 4:10 PM PST. The run was performed against the current working-tree source; reproduce the exact source binding with `git rev-parse HEAD` before review.
 
 ```text
 forge test
