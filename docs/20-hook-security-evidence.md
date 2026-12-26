@@ -64,6 +64,18 @@ npm run security:checklist
 npm run public-claims
 ```
 
+For a single local receipt that runs the static gates, focused hook tests, and
+renderer size measurement in sequence:
+
+```bash
+npm run hook:security
+```
+
+The runner stops at the first failed step and is deliberately local-only. It
+does not broadcast, submit a registry or routing packet, or create a deployment
+claim. Its final success line means only that the repository checks ran
+successfully against the current checkout.
+
 Expected key results for this snapshot:
 
 ```text

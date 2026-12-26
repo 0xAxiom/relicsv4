@@ -42,6 +42,7 @@
     "hook:readiness:generator:fixtures": "node scripts/check-hook-readiness-generator-fixtures.mjs",
     "hook:readiness:workflow": "node scripts/check-hook-readiness-workflow.mjs",
     "hook:readiness:workflow:fixtures": "node scripts/check-hook-readiness-workflow-fixtures.mjs",
+    "hook:security": "node scripts/run-hook-security-evidence.mjs",
     "docs:links": "node scripts/check-links.mjs",
     "docs:links:fixtures": "node scripts/check-links-fixtures.mjs",
     "manifest:check": "node scripts/gen-manifest.mjs --check",

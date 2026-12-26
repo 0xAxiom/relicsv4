@@ -3,7 +3,7 @@
   "description": "Clean-room educational starter for fully on-chain generative art powered by Uniswap v4 hooks. Not audited; not affiliated with any production project.",
   "generatedBy": "scripts/gen-manifest.mjs",
   "policy": "Built from an explicit allowlist (PUBLIC_EXPORT_ALLOWLIST.md). Contains no production addresses, keys, proofs, or private material. Third-party source is referenced via submodules, not vendored.",
-  "fileCount": 144,
+  "fileCount": 145,
   "files": [
     {
       "path": ".env.example",
@@ -476,14 +476,14 @@
     },
     {
       "path": "docs/19-competition-readiness.md",
-      "sha256": "da87385f4e9a5e1e1c5cb37d744be27e73a62163fcdcaff25dd088e52c909a58",
+      "sha256": "6d28481105e2c186fda3a0a038f9fa4481be3ef1d9595888e5f89c1d91064c9b",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
     },
     {
       "path": "docs/20-hook-security-evidence.md",
-      "sha256": "f6ea98f67e32229beefbb75c1047bf16db5cc59343f7316819acec91944f57f8",
+      "sha256": "0a2b0d5d930c7e54487d463dd65e13ce535fcaecc9feebea41fe0ac01e289959",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
@@ -553,7 +553,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "b8c537c7eb96147f02e11ce13515d15a1d01b16b5a235cfc0b6513f3371b7cd5",
+      "sha256": "56808607ec92c674d48588c2abacb46cf7bfd409189e50d3399661d114468009",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
@@ -806,6 +806,13 @@
     {
       "path": "scripts/prepare-hook-readiness-packet.mjs",
       "sha256": "6d6d2387834417a9f04a4163717efdbb3e736fcf1ec060b7568fe59b40a0b25d",
+      "provenance": "original-clean-room",
+      "license": "MIT",
+      "publicSafe": true
+    },
+    {
+      "path": "scripts/run-hook-security-evidence.mjs",
+      "sha256": "97b5e60d76ba7876457d18258a22d562b00f8c707307b7f7a85a1ac3099da018",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
