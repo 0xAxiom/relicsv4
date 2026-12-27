@@ -7,7 +7,7 @@ The repository remains an unaudited educational template.
 
 ## Snapshot
 
-- **Run date:** December 24, 2026, 4:10 PM PST
+- **Run date:** December 26, 2026, 4:12 PM PST
 - **Source commit:** verify with `git rev-parse HEAD` when reproducing; this human-readable snapshot intentionally avoids pinning a mutable commit hash
 - **Hook permissions:** `afterInitialize`, `afterAddLiquidity`, `afterSwap`
 - **Permission mask:** `0x1440`
@@ -100,6 +100,35 @@ npm run secrets:scan
   before market state writes. Renderer
 runtime sizes must remain below the EIP-170 24,576-byte limit; the size command
 is an observation gate, not a substitute for renderer tests.
+
+## Latest core-gate rerun — December 26, 2026, 4:12 PM PST
+
+The core executable evidence was rerun against the current checkout:
+
+```text
+forge test
+10 test suites: 116 passed, 0 failed, 0 skipped
+
+forge test --match-path 'test/unit/ExampleV4Hook.t.sol'
+1 test suite: 64 passed, 0 failed, 0 skipped
+
+forge build --sizes | grep -E 'Renderer|ExampleV4Hook'
+ExampleV4Hook              16,787 runtime bytes
+ExampleOnchainRenderer     18,327 runtime bytes
+OrbitalRenderer            18,572 runtime bytes
+StrataRenderer             19,084 runtime bytes
+
+npm run hook:risk
+actualMask: 0x1440; returnDeltaFlagsEnabled: []; sourceRiskScore.total: 8; sourceRiskBand: medium
+
+npm run hook:gas-ceilings
+3 checks passed; 0 failed
+
+npm run secrets:scan
+no secrets or private data detected
+```
+
+Foundry emitted the repository's existing lint warnings; they did not fail compilation or tests.
 
 ## Verified local receipt — December 24, 2026, 4:10 PM PST
 
