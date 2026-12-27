@@ -98,15 +98,22 @@ it — you never touch the PoolKey validation or the callback wiring. See
 [00 — Make it your own](00-make-it-your-own.md).
 
 `_evolveState` only updates a **fixed-size** struct (saturating counts, saturating volumes, a
-saturating epoch, high/low tick, a drawdown band, a recovery band, an EMA volatility, and a rolling
-entropy hash). Liquidity callbacks
-also mix the signed liquidity delta into that rolling hash, so two same-block liquidity observations
-with different sizes do not collapse into the same art-entropy input. Callback plumbing captures the
-observation block and passes it in the `MarketEvent`; the customizable mapping seam is `pure` and
-does not read block randomness such as `block.prevrandao`. There are **no arrays**, **no loops over
-user input**, **no external calls into untrusted code**, **no NFT reads/writes**, and **no renderer
-calls**. Every swap's hook cost stays O(1) and predictable — see lessons in
-The unit suite includes direct PoolManager-pranked callback gas ceiling tests for `_afterInitialize`, `_afterSwap`, and `_afterAddLiquidity`, each pinned below the 100,000-gas hard ceiling used by the readiness checklist. It also pins the runtime observation contract: arbitrary hook data and callback balance deltas are ignored by `afterAddLiquidity`, which returns only `ZERO_DELTA`; the swap callback likewise returns zero. It also pins the exact normalized swap mapping for both currency orderings: entropy commits the art-token sign, magnitude, tick, and observation block, while cumulative buy/sell volume follows the same final art-token delta. `npm run hook:risk` also rejects unchecked arithmetic blocks inside callbacks or `_evolveState`, so counter/epoch wrap cannot hide inside the observation hot path.
+saturating epoch, high/low tick, a drawdown band, a recovery band, an EMA volatility, and a
+rolling entropy hash). Liquidity callbacks also mix the signed liquidity delta into that rolling
+hash, so two same-block liquidity observations with different sizes do not collapse into the same
+art-entropy input. Callback plumbing captures the observation block and passes it in the
+`MarketEvent`; the customizable mapping seam is `pure` and does not read block randomness such as
+`block.prevrandao`. There are **no arrays**, **no loops over user input**, **no external calls into
+untrusted code**, **no NFT reads/writes**, and **no renderer calls**. Every swap's hook cost stays
+O(1) and predictable. The unit suite includes direct PoolManager-pranked callback gas ceiling
+tests for `_afterInitialize`, `_afterSwap`, and `_afterAddLiquidity`, each pinned below the
+100,000-gas hard ceiling used by the readiness checklist. It also pins the runtime observation
+contract: arbitrary hook data and callback balance deltas are ignored by `afterAddLiquidity`, which
+returns only `ZERO_DELTA`; the swap callback likewise returns zero. It also pins the exact
+normalized swap mapping for both currency orderings: entropy commits the art-token sign,
+magnitude, tick, and observation block, while cumulative buy/sell volume follows the same final
+art-token delta. `npm run hook:risk` also rejects unchecked arithmetic blocks inside callbacks or
+`_evolveState`, so counter/epoch wrap cannot hide inside the observation hot path.
 The holder-growth signal is NOT computed here: it is a token fact, so `ExampleArtNFT` reads
 `token.activeHolderCount()` and injects it into `MarketState.holderCount` at render time.
 

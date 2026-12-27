@@ -371,7 +371,7 @@
     },
     {
       "path": "docs/04-the-hook.md",
-      "sha256": "b4a3449c412122301f17c3496bc0745c5eb1fc2e89fe4bf886bc32e36c3729bb",
+      "sha256": "55471a2e305863588bdf3b56572876934f520cea2db022ba07c4de55a84df268",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
@@ -483,7 +483,7 @@
     },
     {
       "path": "docs/20-hook-security-evidence.md",
-      "sha256": "b5c960ace80898cb6f4cfb712d447ac854e71f60f2365391569a90ad3d1a206a",
+      "sha256": "b0e98cb44dd38a53ea99f846a91910a665beb745ebb7da7603ca26fc24872691",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true
