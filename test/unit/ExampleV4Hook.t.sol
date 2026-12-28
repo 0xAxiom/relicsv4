@@ -1380,6 +1380,26 @@ contract ExampleV4HookTest is HookTestBase {
         assertEq(s.swapCount, 1, "arbitrary hook data must not duplicate observations");
     }
 
+    function test_directSwapClassificationIgnoresRouterSenderIdentity() public {
+        (Currency c0,) = _sorted(address(tokenA), address(tokenB));
+        (ExampleV4Hook hook, PoolKey memory key,) = _boundPool(Currency.unwrap(c0), 0);
+        SwapParams memory params = SwapParams({
+            zeroForOne: false,
+            amountSpecified: -1e15,
+            sqrtPriceLimitX96: TickMath.MAX_SQRT_PRICE - 1
+        });
+
+        vm.startPrank(address(manager));
+        hook.afterSwap(address(0x1111), key, params, toBalanceDelta(3 ether, -1 ether), "");
+        hook.afterSwap(address(0x2222), key, params, toBalanceDelta(3 ether, -1 ether), "");
+        vm.stopPrank();
+
+        IExampleHook.MarketState memory s = hook.getMarketState();
+        assertEq(s.cumulativeBuyVolume, 6 ether, "sender identity must not alter art-flow classification");
+        assertEq(s.cumulativeSellVolume, 0, "sender identity must not create sell volume");
+        assertEq(s.swapCount, 2, "both PoolManager observations must be counted");
+    }
+
     function test_liquidityObservationIncrementsCounter() public {
         (ExampleV4Hook hook, PoolKey memory key,) = _boundPool(address(tokenA), 0);
         _addLiquidity(key, -600, 600, 1e21);
