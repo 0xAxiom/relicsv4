@@ -483,7 +483,7 @@
     },
     {
       "path": "docs/20-hook-security-evidence.md",
-      "sha256": "b0e98cb44dd38a53ea99f846a91910a665beb745ebb7da7603ca26fc24872691",
+      "sha256": "64f13a210a7e8050ac238e8e43d13b4e5f21b651fd9587e8ff8e30d3a6c1dc12",
       "provenance": "original-clean-room",
       "license": "MIT",
       "publicSafe": true

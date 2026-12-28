@@ -7,7 +7,7 @@ The repository remains an unaudited educational template.
 
 ## Snapshot
 
-- **Run date:** December 27, 2026, 10:06 AM PST
+- **Run date:** December 27, 2026, 4:11 PM PST
 - **Source commit:** verify with `git rev-parse HEAD` when reproducing; this human-readable snapshot intentionally avoids pinning a mutable commit hash
 - **Hook permissions:** `afterInitialize`, `afterAddLiquidity`, `afterSwap`
 - **Permission mask:** `0x1440`
@@ -101,7 +101,7 @@ npm run secrets:scan
 runtime sizes must remain below the EIP-170 24,576-byte limit; the size command
 is an observation gate, not a substitute for renderer tests.
 
-## Latest core-gate rerun — December 27, 2026, 10:06 AM PST
+## Latest core-gate rerun — December 27, 2026, 4:11 PM PST
 
 The core executable evidence was rerun against the current checkout. The full
 Foundry suite and renderer size gate were also rerun during this refresh:
@@ -119,17 +119,23 @@ ExampleOnchainRenderer     18,327 runtime bytes
 OrbitalRenderer            18,572 runtime bytes
 StrataRenderer             19,084 runtime bytes
 
-npm run hook:risk
-actualMask: 0x1440; returnDeltaFlagsEnabled: []; sourceRiskScore.total: 8; sourceRiskBand: medium
+npm run hook:security
+Hook security evidence passed: all local gates completed.
 
-npm run hook:gas-ceilings
-3 checks passed; 0 failed
+npm run docs:links
+91 relative links passed
+
+npm run manifest:check
+Manifest up to date (145 files).
 
 npm run secrets:scan
 no secrets or private data detected
+
+git diff --check
+passed
 ```
 
-Foundry emitted the repository's existing lint warnings; they did not fail compilation or tests.
+The hook risk receipt remained `actualMask: 0x1440`, `returnDeltaFlagsEnabled: []`, `sourceRiskScore.total: 8`, and `sourceRiskBand: medium`. The gas-ceiling guard reported 3 checks passed and 0 failed. Foundry emitted the repository's existing lint warnings; they did not fail compilation or tests.
 
 ## Verified local receipt — December 24, 2026, 4:10 PM PST
 
