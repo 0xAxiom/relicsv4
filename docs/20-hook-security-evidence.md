@@ -7,7 +7,7 @@ The repository remains an unaudited educational template.
 
 ## Snapshot
 
-- **Run date:** December 27, 2026, 4:11 PM PST
+- **Run date:** December 28, 2026, 4:07 PM PST
 - **Source commit:** verify with `git rev-parse HEAD` when reproducing; this human-readable snapshot intentionally avoids pinning a mutable commit hash
 - **Hook permissions:** `afterInitialize`, `afterAddLiquidity`, `afterSwap`
 - **Permission mask:** `0x1440`
@@ -19,8 +19,8 @@ The repository remains an unaudited educational template.
 - **Constructor configuration:** zero PoolManager, art-token, and initial-owner addresses are rejected
   before the hook can be used; a zero owner would strand canonical-pool binding
 - **Token handling in the observation path:** none detected
-- **Full Solidity suite:** `116 passed, 0 failed, 0 skipped`
-- **Focused hook suite:** `64 passed, 0 failed, 0 skipped`
+- **Full Solidity suite:** `117 passed, 0 failed, 0 skipped`
+- **Focused hook suite:** `65 passed, 0 failed, 0 skipped`
 - **Renderer runtime sizes:** `ExampleOnchainRenderer 18,327`, `OrbitalRenderer 18,572`, `StrataRenderer 19,084` bytes
 
 The composite score is an automated triage heuristic based on the local
@@ -101,17 +101,17 @@ npm run secrets:scan
 runtime sizes must remain below the EIP-170 24,576-byte limit; the size command
 is an observation gate, not a substitute for renderer tests.
 
-## Latest core-gate rerun — December 27, 2026, 4:11 PM PST
+## Latest core-gate rerun — December 28, 2026, 4:07 PM PST
 
 The core executable evidence was rerun against the current checkout. The full
 Foundry suite and renderer size gate were also rerun during this refresh:
 
 ```text
 forge test
-10 test suites: 116 passed, 0 failed, 0 skipped
+10 test suites: 117 passed, 0 failed, 0 skipped
 
 forge test --match-path 'test/unit/ExampleV4Hook.t.sol'
-1 test suite: 64 passed, 0 failed, 0 skipped
+1 test suite: 65 passed, 0 failed, 0 skipped
 
 forge build --sizes | grep -E 'Renderer|ExampleV4Hook'
 ExampleV4Hook              16,787 runtime bytes
