@@ -7,7 +7,7 @@ The repository remains an unaudited educational template.
 
 ## Snapshot
 
-- **Run date:** December 28, 2026, 4:07 PM PST
+- **Run date:** December 29, 2026, 10:06 AM PST
 - **Source commit:** verify with `git rev-parse HEAD` when reproducing; this human-readable snapshot intentionally avoids pinning a mutable commit hash
 - **Hook permissions:** `afterInitialize`, `afterAddLiquidity`, `afterSwap`
 - **Permission mask:** `0x1440`
@@ -95,13 +95,13 @@ git diff --check
 npm run secrets:scan
 ```
 
-- The focused hook suite must report **64 passed, 0 failed, 0 skipped**. It includes a direct
+- The focused hook suite must report **65 passed, 0 failed, 0 skipped**. It includes a direct
   regression test proving that a matching sqrt price with a mismatched opening tick is rejected
   before market state writes. Renderer
 runtime sizes must remain below the EIP-170 24,576-byte limit; the size command
 is an observation gate, not a substitute for renderer tests.
 
-## Latest core-gate rerun — December 28, 2026, 4:07 PM PST
+## Latest core-gate rerun — December 29, 2026, 10:06 AM PST
 
 The core executable evidence was rerun against the current checkout. The full
 Foundry suite and renderer size gate were also rerun during this refresh:
