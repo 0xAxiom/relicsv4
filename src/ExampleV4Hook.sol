@@ -12,6 +12,7 @@ import { Currency } from "@uniswap/v4-core/src/types/Currency.sol";
 import { BalanceDelta, BalanceDeltaLibrary } from "@uniswap/v4-core/src/types/BalanceDelta.sol";
 import { SwapParams, ModifyLiquidityParams } from "@uniswap/v4-core/src/types/PoolOperation.sol";
 import { StateLibrary } from "@uniswap/v4-core/src/libraries/StateLibrary.sol";
+import { TickMath } from "@uniswap/v4-core/src/libraries/TickMath.sol";
 import { IExampleHook } from "./interfaces/IExampleHook.sol";
 
 /// @title ExampleV4Hook — the market becomes the art
@@ -68,6 +69,7 @@ contract ExampleV4Hook is BaseHook, Ownable, IExampleHook {
     error InvalidPool();
     error PoolIdMismatch(bytes32 expectedPoolId, bytes32 providedPoolId);
     error InvalidInitialPrice();
+    error InvalidInitialTick(int24 expectedTick, int24 derivedTick);
     error InvalidTickSpacing();
     error PoolAlreadyInitialized();
     error CanonicalPoolAlreadyBound();
@@ -118,7 +120,8 @@ contract ExampleV4Hook is BaseHook, Ownable, IExampleHook {
         Ownable(initialOwner)
     {
         if (
-            address(poolManager_) == address(0) || artToken_ == address(0) || initialOwner == address(0)
+            address(poolManager_) == address(0) || artToken_ == address(0)
+                || initialOwner == address(0)
         ) revert ZeroAddress();
         artToken = artToken_;
         _state.entropy = keccak256(abi.encode(block.chainid, address(this), block.number));
@@ -162,6 +165,10 @@ contract ExampleV4Hook is BaseHook, Ownable, IExampleHook {
             revert InvalidPool();
         }
         if (expectedSqrtPriceX96_ == 0) revert InvalidInitialPrice();
+        int24 derivedInitialTick = TickMath.getTickAtSqrtPrice(expectedSqrtPriceX96_);
+        if (derivedInitialTick != expectedInitialTick_) {
+            revert InvalidInitialTick(expectedInitialTick_, derivedInitialTick);
+        }
         // Mirror PoolManager.initialize bounds so binding cannot record a PoolKey that v4
         // itself would reject later.
         if (tickSpacing <= 0 || tickSpacing > type(int16).max) revert InvalidTickSpacing();

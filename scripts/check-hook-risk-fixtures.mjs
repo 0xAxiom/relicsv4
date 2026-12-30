@@ -254,7 +254,7 @@ const fixtures = [
       'constructor-zero-poolmanager-guard-rejected',
       mutateOnce(
         'zero PoolManager constructor guard',
-        '        if (\n            address(poolManager_) == address(0) || artToken_ == address(0) || initialOwner == address(0)\n        ) revert ZeroAddress();',
+        '        if (\n            address(poolManager_) == address(0) || artToken_ == address(0)\n                || initialOwner == address(0)\n        ) revert ZeroAddress();',
         '        if (\n            artToken_ == address(0) || initialOwner == address(0)\n        ) revert ZeroAddress();',
       ),
     ),
@@ -267,7 +267,7 @@ const fixtures = [
       'constructor-zero-owner-guard-rejected',
       mutateOnce(
         'zero owner constructor guard',
-        '        if (\n            address(poolManager_) == address(0) || artToken_ == address(0) || initialOwner == address(0)\n        ) revert ZeroAddress();',
+        '        if (\n            address(poolManager_) == address(0) || artToken_ == address(0)\n                || initialOwner == address(0)\n        ) revert ZeroAddress();',
         '        if (\n            address(poolManager_) == address(0) || artToken_ == address(0)\n        ) revert ZeroAddress();',
       ),
     ),

@@ -386,6 +386,28 @@ contract ExampleV4HookTest is HookTestBase {
         assertFalse(hook.isPoolBound(), "invalid bind must not write state");
     }
 
+    function test_bindRejectsOpeningTickThatDoesNotMatchSqrtPriceBeforeStateWrite() public {
+        ExampleV4Hook hook = _mineAndDeployHook(address(tokenA));
+        (Currency c0, Currency c1) = _sorted(address(tokenA), address(tokenB));
+        PoolKey memory key = _poolKey(hook, c0, c1);
+        uint160 sqrtPriceX96 = TickMath.getSqrtPriceAtTick(0);
+
+        vm.expectRevert(
+            abi.encodeWithSelector(ExampleV4Hook.InvalidInitialTick.selector, int24(60), int24(0))
+        );
+        hook.bindCanonicalPool(
+            PoolId.unwrap(key.toId()),
+            Currency.unwrap(c0),
+            Currency.unwrap(c1),
+            key.fee,
+            key.tickSpacing,
+            sqrtPriceX96,
+            60
+        );
+
+        _assertPoolBindingUnset(hook);
+    }
+
     function test_bindRejectsInvalidTickSpacingBeforeStateWrite() public {
         ExampleV4Hook hook = _mineAndDeployHook(address(tokenA));
         (Currency c0, Currency c1) = _sorted(address(tokenA), address(tokenB));
@@ -1298,9 +1320,7 @@ contract ExampleV4HookTest is HookTestBase {
             address(swapRouter),
             key,
             SwapParams({
-                zeroForOne: true,
-                amountSpecified: 1,
-                sqrtPriceLimitX96: TickMath.MIN_SQRT_PRICE + 1
+                zeroForOne: true, amountSpecified: 1, sqrtPriceLimitX96: TickMath.MIN_SQRT_PRICE + 1
             }),
             toBalanceDelta(type(int128).min, 0),
             ""
@@ -1308,7 +1328,9 @@ contract ExampleV4HookTest is HookTestBase {
         vm.stopPrank();
 
         IExampleHook.MarketState memory state = hook.getMarketState();
-        assertEq(state.cumulativeBuyVolume, maxSignedMagnitude, "max positive art delta must be a buy");
+        assertEq(
+            state.cumulativeBuyVolume, maxSignedMagnitude, "max positive art delta must be a buy"
+        );
         assertEq(
             state.cumulativeSellVolume,
             maxSignedMagnitude + 1,
@@ -1347,7 +1369,9 @@ contract ExampleV4HookTest is HookTestBase {
         vm.stopPrank();
 
         IExampleHook.MarketState memory state = hook.getMarketState();
-        assertEq(state.cumulativeBuyVolume, maxSignedMagnitude, "max positive art delta must be a buy");
+        assertEq(
+            state.cumulativeBuyVolume, maxSignedMagnitude, "max positive art delta must be a buy"
+        );
         assertEq(
             state.cumulativeSellVolume,
             maxSignedMagnitude + 1,
@@ -1395,7 +1419,9 @@ contract ExampleV4HookTest is HookTestBase {
         vm.stopPrank();
 
         IExampleHook.MarketState memory s = hook.getMarketState();
-        assertEq(s.cumulativeBuyVolume, 6 ether, "sender identity must not alter art-flow classification");
+        assertEq(
+            s.cumulativeBuyVolume, 6 ether, "sender identity must not alter art-flow classification"
+        );
         assertEq(s.cumulativeSellVolume, 0, "sender identity must not create sell volume");
         assertEq(s.swapCount, 2, "both PoolManager observations must be counted");
     }
