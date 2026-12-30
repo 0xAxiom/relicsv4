@@ -7,7 +7,7 @@ The repository remains an unaudited educational template.
 
 ## Snapshot
 
-- **Run date:** December 29, 2026, 10:06 AM PST
+- **Run date:** December 29, 2026, 4:08 PM PST
 - **Source commit:** verify with `git rev-parse HEAD` when reproducing; this human-readable snapshot intentionally avoids pinning a mutable commit hash
 - **Hook permissions:** `afterInitialize`, `afterAddLiquidity`, `afterSwap`
 - **Permission mask:** `0x1440`
@@ -101,7 +101,7 @@ npm run secrets:scan
 runtime sizes must remain below the EIP-170 24,576-byte limit; the size command
 is an observation gate, not a substitute for renderer tests.
 
-## Latest core-gate rerun — December 29, 2026, 10:06 AM PST
+## Latest core-gate rerun — December 29, 2026, 4:08 PM PST
 
 The core executable evidence was rerun against the current checkout. The full
 Foundry suite and renderer size gate were also rerun during this refresh:
