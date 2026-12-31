@@ -232,6 +232,52 @@ contract ExampleV4HookTest is HookTestBase {
         assertEq(state.liquidityEventCount, 1, "liquidity callback must count its event");
     }
 
+    function test_afterAddLiquidityClassificationIgnoresRouterSenderIdentity() public {
+        (ExampleV4Hook hook, PoolKey memory key,) = _boundPool(address(tokenA), 0);
+        ModifyLiquidityParams memory params = ModifyLiquidityParams({
+            tickLower: -600, tickUpper: 600, liquidityDelta: 1e21, salt: bytes32(0)
+        });
+        uint256 snapshot = vm.snapshot();
+
+        vm.prank(address(manager));
+        hook.afterAddLiquidity(
+            address(0x1111),
+            key,
+            params,
+            BalanceDeltaLibrary.ZERO_DELTA,
+            BalanceDeltaLibrary.ZERO_DELTA,
+            hex"0102"
+        );
+        IExampleHook.MarketState memory first = hook.getMarketState();
+
+        vm.revertTo(snapshot);
+        vm.prank(address(manager));
+        hook.afterAddLiquidity(
+            address(0x2222),
+            key,
+            params,
+            BalanceDeltaLibrary.ZERO_DELTA,
+            BalanceDeltaLibrary.ZERO_DELTA,
+            hex"aabb"
+        );
+        IExampleHook.MarketState memory second = hook.getMarketState();
+
+        assertEq(first.swapCount, second.swapCount);
+        assertEq(first.liquidityEventCount, second.liquidityEventCount);
+        assertEq(first.epoch, second.epoch);
+        assertEq(first.lastActivityBlock, second.lastActivityBlock);
+        assertEq(first.cumulativeBuyVolume, second.cumulativeBuyVolume);
+        assertEq(first.cumulativeSellVolume, second.cumulativeSellVolume);
+        assertEq(first.lastTick, second.lastTick);
+        assertEq(first.highTick, second.highTick);
+        assertEq(first.lowTick, second.lowTick);
+        assertEq(first.drawdownBand, second.drawdownBand);
+        assertEq(first.recoveryBand, second.recoveryBand);
+        assertEq(first.volatility, second.volatility);
+        assertEq(first.holderCount, second.holderCount);
+        assertEq(first.entropy, second.entropy);
+    }
+
     // ---- binding + init price ----
 
     function test_bindThenInitAtExpectedPrice() public {
