@@ -7,30 +7,28 @@ and schema from public upstream sources at the time of submission.
 
 The safe default is: **prepare facts locally; submit nothing automatically.**
 
-## Competition-source boundary (checked 2026-12-25)
+## Competition-source boundary (checked 2026-12-31)
 
 Melted identified a possible **$10,000 Uniswap v4 hook competition** as a product axis. A current
-rules intake was re-checked on **December 25, 2026** against the official Uniswap Foundation builder
+rules intake was re-checked on **December 31, 2026** against the official Uniswap Foundation build
 surface, grants, Hook Design Lab / incubator references, current v4 developer resources, and the
-current Uniswap builder-support and routing pages. Those sources **do not establish an open contest,
-current $10,000 prize, deadline, eligibility, or acceptance status for this repository**. An older
-official Uniswap Foundation builder update contains a historical reference to the ETHGlobal New
-Delhi event beginning **October 26, 2025**, where hackers could win *up to* $10,000 for projects
-built with v4 hooks. That historical announcement is **not a current rules page** and does not
-establish that the event is open now.
+current Uniswap builder-support surface. Those sources **do not establish an open contest, current
+$10,000 prize, deadline, eligibility, or acceptance status for this repository**. An older official
+Uniswap Foundation builder update contains a historical reference to the ETHGlobal New Delhi event
+beginning **October 26, 2025**, where hackers could win *up to* $10,000 for projects built with v4
+hooks. That historical announcement is **not a current rules page** and does not establish that the
+event is open now.
 
-The current official Uniswap builder page points builders toward grants, the Hook Incubator
-Speedrun, hook resources, and project support; it does not provide a $10,000 hook-contest rule set
-for this repository. The official v4 security and developer docs describe hook mechanics, risk
-patterns, and deployment requirements, not contest eligibility. The current builder-support and
-routing-allowlist pages describe routing compatibility review and custom-hook support, not a contest
-submission or acceptance path; routing review is explicitly not a security audit and does not confer
-routing status. The current routing page says that a hook using `afterSwap` requires manual review
-and allowlisting before Uniswap Labs routing considers it, which is relevant to this starter's
-observation hook but is not a competition acceptance signal. The official Hooklist describes
-registry submission and separately states that registry submission does not automatically allowlist
-a hook for routing. Keep the local intake absent or `not-verified`; do not convert the historical
-event reference into a live deadline, eligibility, submission, routing, or acceptance claim.
+The current official Uniswap build page points builders toward grants, the Hook Incubator Speedrun,
+hook resources, and project support; it does not provide a $10,000 hook-contest rule set for this
+repository. The official v4 security and developer docs describe hook mechanics, risk patterns, and
+deployment requirements, not contest eligibility. The current builder-support page describes hook
+pages, routing allowlists, and custom-hook support, not a contest submission or acceptance path;
+routing review is compatibility review, not a security audit and not a competition acceptance signal.
+The official Hooklist describes registry submission and separately states that registry submission
+does not automatically allowlist a hook for routing. Keep the local intake absent or `not-verified`;
+do not convert the historical event reference into a live deadline, eligibility, submission, routing,
+or acceptance claim.
 
 Before any contest-specific wording or submission, record a fresh, human-reviewed rules intake with
 an HTTPS source, reviewed-section markers, source digest, access date, deadline state, eligibility,
@@ -42,7 +40,7 @@ Reviewed public sources:
 
 - [Uniswap Foundation builder update #35](https://www.uniswapfoundation.org/blog/builder-update-35) — historical v4-hook hackathon prize reference; not current contest rules.
 - [Uniswap Hooklist](https://github.com/Uniswap/hooklist) — registry scope and routing boundary.
-- [Uniswap builder support](https://developers.uniswap.org/docs/ecosystem/builder-support/build-with-us) — current public builder-support surface; routing review is compatibility-only.
+- [Uniswap builder support](https://developers.uniswap.org/docs/ecosystem/builder-support/build-with-us) — current public builder-support surface; hook pages and routing review are compatibility-only.
 - [Uniswap funding](https://www.uniswapfoundation.org/funding) — current grants and audit-subsidy surface; not a current hook-contest rules page.
 - [Routing for hooked pools](https://support.uniswap.org/hc/en-us/articles/48291859140621-Routing-for-hooked-pools) — current routing criteria and manual-review boundary for hooks using `afterSwap`.
 - [Local rules-intake checker](../scripts/check-competition-rules-intake.mjs) — fail-closed fields and freshness rules.
