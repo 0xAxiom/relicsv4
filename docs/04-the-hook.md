@@ -118,7 +118,10 @@ magnitude, tick, and observation block, while cumulative buy/sell volume follows
 art-token delta. `npm run hook:risk` also rejects unchecked arithmetic blocks inside callbacks or
 `_evolveState`, so counter/epoch wrap cannot hide inside the observation hot path.
 The holder-growth signal is NOT computed here: it is a token fact, so `ExampleArtNFT` reads
-`token.activeHolderCount()` and injects it into `MarketState.holderCount` at render time.
+`token.activeHolderCount()` and injects it into `MarketState.holderCount` at render time. The
+observation callbacks do not use the router `sender` argument; the unit suite runs the
+`afterInitialize`, `afterAddLiquidity`, and `afterSwap` paths with different sender values to pin
+that sender identity cannot alter market state.
 
 ## Buy/sell sign convention
 

@@ -206,6 +206,29 @@ contract ExampleV4HookTest is HookTestBase {
         assertEq(swapDelta, 0, "afterSwap must never return a custom delta");
     }
 
+    function test_afterInitializeIgnoresRouterSenderIdentity() public {
+        (ExampleV4Hook hook, PoolKey memory key, uint160 sqrtPriceX96) =
+            _boundPool(address(tokenA), 0);
+        uint256 snapshot = vm.snapshot();
+
+        vm.prank(address(manager));
+        hook.afterInitialize(address(0x1111), key, sqrtPriceX96, 0);
+        IExampleHook.MarketState memory first = hook.getMarketState();
+
+        vm.revertTo(snapshot);
+        vm.prank(address(manager));
+        hook.afterInitialize(address(0x2222), key, sqrtPriceX96, 0);
+        IExampleHook.MarketState memory second = hook.getMarketState();
+
+        assertEq(first.swapCount, second.swapCount);
+        assertEq(first.liquidityEventCount, second.liquidityEventCount);
+        assertEq(first.lastActivityBlock, second.lastActivityBlock);
+        assertEq(first.lastTick, second.lastTick);
+        assertEq(first.highTick, second.highTick);
+        assertEq(first.lowTick, second.lowTick);
+        assertEq(first.entropy, second.entropy);
+    }
+
     function test_afterAddLiquidityIgnoresHookDataAndBalanceDeltas() public {
         (ExampleV4Hook hook, PoolKey memory key,) = _boundPool(address(tokenA), 0);
 
